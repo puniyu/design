@@ -1,0 +1,53 @@
+@use '../styles';
+
+.p-tabs {
+  min-width: 0;
+  max-width: 100%;
+  font: 400 14px/1.5 var(--p-font-sans);
+  color: var(--p-foreground);
+
+  > [role='tablist'] {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 4px;
+    border-bottom: 1px solid var(--p-border);
+
+    > button {
+      @include styles.control;
+      flex: none;
+      padding: 0 16px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      scroll-margin: 4px;
+
+      &:enabled:hover { background: var(--p-surface-hover); }
+      &:enabled:active { background: var(--p-surface-active); }
+
+      &[aria-selected='true'] {
+        background: var(--p-accent-background);
+        color: var(--p-accent-foreground);
+        font-weight: 600;
+        box-shadow: inset 0 -2px currentColor;
+      }
+
+      &:disabled {
+        background: var(--p-disabled-background);
+        color: var(--p-disabled-foreground);
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  > [role='tabpanel'] {
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+
+    &:focus-visible {
+      outline: 2px solid var(--p-focus);
+      outline-offset: 2px;
+    }
+  }
+}

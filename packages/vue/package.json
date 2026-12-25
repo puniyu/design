@@ -1,0 +1,23 @@
+{
+  "name": "@puniyu/design",
+  "version": "0.1.0",
+  "type": "module",
+  "files": ["dist"],
+  "sideEffects": ["**/*.css", "**/*.scss", "./src/index.ts"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": {
+      "types": "./dist/style.css.d.ts",
+      "default": "./dist/style.css"
+    }
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.1"
+  }
+}

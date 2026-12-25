@@ -1,0 +1,29 @@
+.p-spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 14px/1.5 var(--p-font-sans);
+  color: var(--p-foreground);
+  overflow-wrap: anywhere;
+
+  @each $size in sm, md, lg {
+    &[data-size='#{$size}'] {
+      --icon: var(--p-icon-#{$size});
+    }
+  }
+
+  > svg {
+    flex: none;
+    width: var(--icon);
+    height: var(--icon);
+    color: var(--p-focus);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: p-spin 800ms linear infinite;
+    }
+  }
+}
+
+@keyframes p-spin {
+  to { transform: rotate(1turn); }
+}

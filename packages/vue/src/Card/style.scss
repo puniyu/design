@@ -1,0 +1,25 @@
+.p-card {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--p-border);
+  border-radius: var(--p-radius-lg);
+  background: var(--p-surface);
+  color: var(--p-foreground);
+  font: 400 14px/1.5 var(--p-font-sans);
+  overflow-wrap: anywhere;
+
+  &__header {
+    margin-bottom: 12px;
+    font-family: var(--p-font-heading);
+    font-weight: 600;
+  }
+
+  &__footer {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--p-border);
+    color: var(--p-foreground-secondary);
+  }
+}

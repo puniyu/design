@@ -1,0 +1,46 @@
+@use '../styles';
+
+.p-input {
+  @include styles.text-field;
+}
+
+.p-input-group {
+  @include styles.text-field;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  vertical-align: middle;
+
+  > span {
+    display: inline-flex;
+    color: var(--p-foreground-secondary);
+  }
+
+  > .p-input {
+    flex: 1;
+    min-width: 0;
+    min-height: calc(var(--height) - 2px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+  }
+
+  &:hover { border-color: var(--p-foreground-secondary); }
+
+  &:has(> input:focus-visible) {
+    outline: 2px solid var(--p-focus);
+    outline-offset: 2px;
+  }
+
+  &:has(> input:enabled[aria-invalid='true']) { border-color: var(--p-danger-foreground); }
+
+  &:has(> input:disabled) {
+    border-color: var(--p-border-control);
+    background: var(--p-disabled-background);
+    cursor: not-allowed;
+
+    > span { color: var(--p-disabled-foreground); }
+  }
+}

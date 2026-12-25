@@ -1,0 +1,98 @@
+@use '../styles';
+
+.p-button {
+  --hover: var(--p-surface-hover);
+  --active: var(--p-surface-active);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  gap: 8px;
+  max-width: 100%;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--p-foreground);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  @include styles.control;
+
+  &[data-size='sm'] { padding-inline: 12px; }
+
+  > svg {
+    flex: none;
+    width: var(--icon);
+    height: var(--icon);
+  }
+
+  &:is([aria-label], [aria-labelledby]):has(> svg:only-child) {
+    min-width: var(--height);
+    padding-inline: 0;
+  }
+
+  &[data-variant='primary'] {
+    background: var(--p-primary);
+    color: var(--p-primary-foreground);
+    --hover: var(--p-primary-hover);
+    --active: var(--p-primary-active);
+  }
+
+  &[data-variant='secondary'] {
+    background: var(--p-surface);
+    box-shadow: inset 0 0 0 1px var(--p-border-control);
+  }
+
+  &[data-variant='danger'] {
+    background: var(--p-danger-background);
+    color: var(--p-danger-foreground);
+  }
+
+  &:enabled:not([aria-busy]) {
+    &:not([data-variant='danger']) {
+      &:hover { background: var(--hover); }
+      &:active { background: var(--active); }
+    }
+
+    &[data-variant='secondary']:active {
+      box-shadow: inset 0 0 0 1px var(--p-foreground-secondary);
+    }
+
+    &[data-variant='danger'] {
+      &:hover { box-shadow: inset 0 0 0 1px; }
+      &:active { box-shadow: inset 0 0 0 2px; }
+    }
+  }
+
+  &:disabled {
+    background: var(--p-disabled-background);
+    color: var(--p-disabled-foreground);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  &:enabled[aria-busy] {
+    cursor: progress;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 35% 2px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      animation: p-button-progress 800ms ease-in-out infinite alternate;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:enabled[aria-busy]::after { animation: none; }
+  }
+}
+
+@keyframes p-button-progress {
+  from { transform: translateX(-80%); }
+  to { transform: translateX(80%); }
+}

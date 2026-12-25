@@ -1,0 +1,27 @@
+.p-skeleton {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+
+  &[data-circle='true'] {
+    width: 44px;
+    aspect-ratio: 1;
+    flex: none;
+  }
+
+  > span {
+    min-height: 14px;
+    border-radius: inherit;
+    background: var(--p-border);
+
+    &:last-child:not(:only-child) { width: 64%; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: p-skeleton-pulse 1.6s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes p-skeleton-pulse {
+  50% { opacity: 0.5; }
+}

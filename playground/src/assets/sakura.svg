@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="pink" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop stop-color="#FFB5CD"/>
+      <stop offset=".5" stop-color="#F381AC"/>
+      <stop offset="1" stop-color="#CE487D"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#pink)" fill-rule="evenodd" d="M8 31C8 15 19 5 34 5C48 5 58 14 58 27C58 40 48 49 34 49H25V51C25 57 21 61 15 61C11 61 8 58 8 54ZM25 34C33 36 43 32 43 21L38 22L37 17C28 17 23 25 25 34Z"/>
+  <path fill="#C34274" d="M8 54C10 44 18 40 25 34V51C25 57 21 61 15 61C11 61 8 58 8 54Z"/>
+</svg>

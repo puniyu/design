@@ -1,0 +1,17 @@
+@use '../styles';
+
+.p-radio {
+  @include styles.choice {
+    place-items: center;
+    border-radius: 50%;
+    color: var(--p-border-control);
+
+    &:checked::before {
+      content: '';
+      width: 50%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: currentColor;
+    }
+  }
+}
