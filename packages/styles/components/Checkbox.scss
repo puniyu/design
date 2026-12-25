@@ -1,0 +1,25 @@
+@use '../mixins' as styles;
+
+.p-checkbox {
+  @include styles.choice(':is(:checked, :indeterminate)') {
+    place-items: center;
+    border-radius: 4px;
+    color: var(--p-primary-foreground);
+
+    &:is(:checked, :indeterminate)::before {
+      content: '';
+      width: 60%;
+      height: 2px;
+      background: currentColor;
+    }
+
+    &:checked:not(:indeterminate)::before {
+      height: 32%;
+      box-sizing: border-box;
+      background: none;
+      border: solid currentColor;
+      border-width: 0 0 2px 2px;
+      transform: translateY(-12%) rotate(-45deg);
+    }
+  }
+}

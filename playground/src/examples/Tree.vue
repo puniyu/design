@@ -1,0 +1,66 @@
+<script lang="ts">
+import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
+
+export const meta = { title: '树形控件', group: '展示', order: 113 } satisfies PlaygroundMeta
+</script>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { PTree } from '@puniyu/design/vue'
+
+const selected = ref<string | number | undefined>('草稿')
+const expanded = ref<(string | number)[]>(['文章'])
+const items = [
+  { value: '文章', label: '文章', children: [
+    { value: '草稿', label: '草稿' },
+    { value: '已发布', label: '已发布', children: [
+      { value: '旅行', label: '旅行' },
+      { value: '日常', label: '日常' },
+    ] },
+  ] },
+  { value: '收藏', label: '收藏' },
+  { value: '归档', label: '归档', disabled: true },
+]
+</script>
+
+<template>
+  <div class="sample">
+    <PTree v-model="selected" v-model:expanded="expanded" :items label="文章目录" />
+    <output>当前目录 · {{ selected }}</output>
+  </div>
+</template>
+
+<style scoped>
+.sample {
+  width: min(100%, 400px);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+</style>
+
+<example framework="react">
+import { useState } from 'react'
+import { PTree } from '@puniyu/design/react'
+
+export default function Example() {
+  const [selected, setSelected] = useState('草稿')
+  const [expanded, setExpanded] = useState(['文章'])
+  return (
+    <div style={{ width: 'min(100%, 400px)', minWidth: 0, display: 'grid', gap: 12 }}>
+      <PTree label="文章目录" value={selected} onValueChange={setSelected} expanded={expanded} onExpandedChange={setExpanded} items={[
+        { value: '文章', label: '文章', children: [
+          { value: '草稿', label: '草稿' },
+          { value: '已发布', label: '已发布', children: [
+            { value: '旅行', label: '旅行' },
+            { value: '日常', label: '日常' },
+          ] },
+        ] },
+        { value: '收藏', label: '收藏' },
+        { value: '归档', label: '归档', disabled: true },
+      ]} />
+      <output>当前目录 · {selected}</output>
+    </div>
+  )
+}
+</example>

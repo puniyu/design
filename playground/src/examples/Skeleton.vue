@@ -1,0 +1,45 @@
+<script lang="ts">
+import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
+
+export const meta = { title: '骨架屏', group: '反馈', order: 153 } satisfies PlaygroundMeta
+</script>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { PSkeleton, PButton } from '@puniyu/design/vue'
+
+const loading = ref(true)
+</script>
+
+<template>
+  <div style="display: grid; gap: 16px; width: min(100%, 320px)">
+    <div :aria-busy="loading">
+      <div v-if="loading" style="display: flex; align-items: center; gap: 12px">
+        <PSkeleton circle />
+        <PSkeleton :lines="3" radius="4px" />
+      </div>
+      <div v-else>小林 · 今天分享了《春日散步路线》</div>
+    </div>
+    <span role="status">{{ loading ? '正在加载动态…' : '动态已加载' }}</span>
+    <PButton @click="loading = !loading">{{ loading ? '完成加载' : '重新加载' }}</PButton>
+  </div>
+</template>
+
+<example framework="react">
+import { useState } from 'react'
+import { PButton, PSkeleton } from '@puniyu/design/react'
+
+export default function Example() {
+  const [loading, setLoading] = useState(true)
+  return <div style={{ display: 'grid', gap: 16, width: 'min(100%, 320px)' }}>
+    <div aria-busy={loading}>
+      {loading ? <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <PSkeleton circle />
+        <PSkeleton lines={3} radius="4px" />
+      </div> : <div>小林 · 今天分享了《春日散步路线》</div>}
+    </div>
+    <span role="status">{loading ? '正在加载动态…' : '动态已加载'}</span>
+    <PButton onClick={() => setLoading(!loading)}>{loading ? '完成加载' : '重新加载'}</PButton>
+  </div>
+}
+</example>

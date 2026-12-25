@@ -1,0 +1,89 @@
+@use '../mixins' as styles;
+
+.p-select {
+  @include styles.text-field;
+}
+
+.p-select-wrap {
+  --p-select-action-size: 36px;
+
+  position: relative;
+  display: inline-grid;
+  width: 100%;
+  min-width: 0;
+
+  .p-select { padding-right: var(--p-select-action-size); }
+  .p-select[inputmode='none']:enabled { cursor: pointer; }
+
+  > button, > [aria-hidden] {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: var(--p-select-action-size);
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--p-foreground-secondary);
+    font: inherit;
+  }
+
+  > button:focus-visible {
+    outline: 2px solid var(--p-focus);
+    outline-offset: -3px;
+    border-radius: var(--p-radius-md);
+  }
+
+  @media (width < 768px), (pointer: coarse) {
+    --p-select-action-size: var(--p-size-lg);
+  }
+
+  > button:enabled { cursor: pointer; }
+  > button:disabled { color: var(--p-disabled-foreground); }
+  > [aria-hidden] { pointer-events: none; }
+}
+
+.p-select-panel {
+  --p-panel-max-height: min(280px, 50dvh);
+
+  position: fixed;
+  z-index: 20;
+  inset: auto;
+  box-sizing: border-box;
+  width: var(--p-trigger-width);
+  max-height: var(--p-panel-max-height);
+  overflow: auto;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--p-border-control);
+  border-radius: var(--p-radius-md);
+  background: var(--p-surface-raised);
+  color: var(--p-foreground);
+  box-shadow: var(--p-shadow-md);
+  font: var(--p-font-label);
+  overflow-wrap: anywhere;
+
+  > span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-sizing: border-box;
+    min-height: var(--p-size-md);
+    padding: 4px 8px;
+
+    @media (width < 768px), (pointer: coarse) {
+      min-height: var(--p-size-lg);
+    }
+  }
+
+  [role='option'] { cursor: pointer; }
+  [role='option']:hover { background: var(--p-surface-hover); }
+  [aria-selected='true']::after { content: '✓'; }
+  [data-active='true'] { outline: 2px solid var(--p-focus); outline-offset: -2px; }
+  [aria-disabled='true'][role='option'] {
+    background: var(--p-disabled-background);
+    color: var(--p-disabled-foreground);
+    cursor: not-allowed;
+  }
+}

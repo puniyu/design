@@ -1,0 +1,23 @@
+.p-popconfirm {
+  z-index: 20;
+  box-sizing: border-box;
+  width: 280px;
+  padding: 16px;
+  border: 1px solid var(--p-border);
+  border-radius: var(--p-radius-lg);
+  background: var(--p-surface-raised);
+  color: var(--p-foreground);
+  box-shadow: var(--p-shadow-md);
+  font: 400 14px/1.5 var(--p-font-sans);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+}

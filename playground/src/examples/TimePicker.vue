@@ -1,0 +1,41 @@
+<script lang="ts">
+import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
+
+export const meta = { title: '时间选择器', group: '表单', order: 76 } satisfies PlaygroundMeta
+</script>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { PButton, PTimePicker } from '@puniyu/design/vue'
+
+const value = ref('09:30')
+</script>
+
+<template>
+  <div class="field">
+    <label for="time">预约时间（09:00–18:00）</label>
+    <PTimePicker id="time" v-model="value" min="09:00" max="18:00" :step="900" />
+    <div class="row">
+      <output for="time">{{ value || '未选择' }}</output>
+      <PButton variant="secondary" @click="value = ''">清空</PButton>
+    </div>
+  </div>
+</template>
+
+<example framework="react">
+import { useState } from 'react'
+import { PButton, PTimePicker } from '@puniyu/design/react'
+
+export default function Example() {
+  const [value, setValue] = useState('09:30')
+  return <div className="field">
+    <label htmlFor="time">预约时间（09:00–18:00）</label>
+    <PTimePicker id="time" min="09:00" max="18:00" step={900} value={value}
+      onChange={event => setValue(event.currentTarget.value)} />
+    <div className="row">
+      <output htmlFor="time">{value || '未选择'}</output>
+      <PButton variant="secondary" onClick={() => setValue('')}>清空</PButton>
+    </div>
+  </div>
+}
+</example>

@@ -1,0 +1,146 @@
+@mixin label {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  font: 500 12px/1.5 var(--p-font-sans);
+  overflow-wrap: anywhere;
+  background: var(--p-surface-muted);
+  color: var(--p-foreground-secondary);
+
+  @each $variant in accent, info, success, warning, danger {
+    &[data-variant='#{$variant}'] {
+      background: var(--p-#{$variant}-background);
+      color: var(--p-#{$variant}-foreground);
+    }
+  }
+}
+
+@mixin control {
+  box-sizing: border-box;
+  min-height: var(--height);
+  border-radius: var(--p-radius-md);
+  font: var(--p-font-label);
+  transition: var(--p-transition-fast);
+  transition-property: background-color, color, box-shadow;
+
+  @each $size in sm, md, lg {
+    &[data-size='#{$size}'] {
+      --height: var(--p-size-#{$size});
+      --icon: var(--p-icon-#{$size});
+    }
+  }
+
+  @media (width < 768px), (pointer: coarse) {
+    &[data-size] {
+      --height: var(--p-size-lg);
+      min-width: var(--height);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@mixin choice($selected: ':checked') {
+  @include control;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  gap: 8px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--p-foreground);
+  cursor: pointer;
+
+  > input {
+    flex: none;
+    box-sizing: border-box;
+    width: var(--icon);
+    height: var(--icon);
+    margin: 0;
+    cursor: inherit;
+
+    &:focus-visible {
+      outline: 2px solid var(--p-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  &:has(> input:disabled) {
+    color: var(--p-disabled-foreground);
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: none) {
+    > input {
+      appearance: none;
+      display: grid;
+      border: 1px solid var(--p-border-control);
+      background: var(--p-surface);
+      @content;
+
+      &#{$selected} {
+        background: var(--p-primary);
+        color: var(--p-primary-foreground);
+        border-color: var(--p-checked-border);
+      }
+
+      &:disabled {
+        background: var(--p-disabled-background);
+        color: var(--p-disabled-foreground);
+        border-color: currentColor;
+      }
+    }
+
+    &:hover > input:enabled:not(#{$selected}) {
+      border-color: var(--p-foreground-secondary);
+    }
+
+    &:hover > input:enabled#{$selected} {
+      background: var(--p-primary-hover);
+    }
+  }
+}
+
+@mixin text-field {
+  @include control;
+
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid var(--p-border-control);
+  background: var(--p-surface);
+  color: var(--p-foreground);
+  font-weight: 400;
+  line-height: 1.5;
+  transition-property: background-color, color, border-color;
+
+  &::placeholder {
+    color: var(--p-foreground-secondary);
+    opacity: 1;
+  }
+
+  &:enabled:hover {
+    border-color: var(--p-foreground-secondary);
+  }
+
+  &:enabled[aria-invalid='true'] {
+    border-color: var(--p-danger-foreground);
+  }
+
+  &:disabled {
+    background: var(--p-disabled-background);
+    color: var(--p-disabled-foreground);
+    cursor: not-allowed;
+
+    &::placeholder { color: inherit; }
+  }
+}

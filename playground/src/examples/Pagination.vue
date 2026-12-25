@@ -1,0 +1,46 @@
+<script lang="ts">
+import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
+
+export const meta = { title: '分页', group: '导航', order: 191 } satisfies PlaygroundMeta
+</script>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { PPagination } from '@puniyu/design/vue'
+
+const page = ref(3)
+const total = ref(86)
+</script>
+
+<template>
+  <div class="sample">
+    <label>文章总数 <input v-model.number="total" type="number" min="0" max="999" /></label>
+    <PPagination v-model="page" :total :page-size="10" />
+    <output>第 {{ page }} 页</output>
+  </div>
+</template>
+
+<style scoped>
+.sample {
+  width: min(100%, 400px);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+</style>
+
+<example framework="react">
+import { useState } from 'react'
+import { PPagination } from '@puniyu/design/react'
+
+export default function Example() {
+  const [page, setPage] = useState(3)
+  const [total, setTotal] = useState('86')
+  return <div style={{ width: 'min(100%, 400px)', minWidth: 0, display: 'grid', gap: 12 }}>
+    <label>文章总数 <input type="number" min="0" max="999" value={total}
+      onChange={event => setTotal(event.currentTarget.value)} /></label>
+    <PPagination value={page} onValueChange={setPage} total={Number(total)} pageSize={10} />
+    <output>第 {page} 页</output>
+  </div>
+}
+</example>

@@ -1,0 +1,51 @@
+@use '../mixins' as styles;
+
+.p-breadcrumb {
+  color: var(--p-foreground-secondary);
+  font: var(--p-font-label);
+  overflow-wrap: anywhere;
+
+  > ol {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  [aria-hidden] {
+    margin-inline: 8px;
+  }
+
+  [aria-current] {
+    color: var(--p-foreground);
+    font-weight: 700;
+  }
+
+  :is(a, button) {
+    @include styles.control;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    @media (width < 768px), (pointer: coarse) {
+      min-width: 44px;
+      align-content: center;
+      text-align: center;
+      min-height: 44px;
+    }
+  }
+}

@@ -1,0 +1,38 @@
+@use '../mixins' as styles;
+
+.p-collapse {
+  min-width: 0;
+  max-width: 100%;
+  font: 400 14px/1.5 var(--p-font-sans);
+  color: var(--p-foreground);
+  overflow-wrap: anywhere;
+
+  > div { border-bottom: 1px solid var(--p-border); }
+  > div > h3 { margin: 0; }
+  > div > h3 > button {
+    @include styles.control;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    text-align: start;
+    font-weight: 600;
+
+    &:enabled:hover { background: var(--p-surface-hover); }
+    &:enabled:active { background: var(--p-surface-active); }
+
+    &:disabled {
+      background: var(--p-disabled-background);
+      color: var(--p-disabled-foreground);
+      cursor: not-allowed;
+    }
+  }
+
+  > div > [role='region'] { padding: 12px 8px; }
+}

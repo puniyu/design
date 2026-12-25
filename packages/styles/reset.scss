@@ -1,0 +1,19 @@
+:where(.p-button, .p-input, .p-input-number, .p-textarea, .p-select, .p-date-picker, .p-time-picker, .p-slider) {
+  box-sizing: border-box;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.p-input[type='password']::-ms-reveal {
+  display: none;
+}
+
+.p-input[type='password']::-ms-clear {
+  display: none;
+}
+
+.p-input[type='search']::-webkit-search-cancel-button,
+.p-input[type='search']::-webkit-search-decoration {
+  -webkit-appearance: none;
+}

@@ -1,0 +1,45 @@
+<script lang="ts">
+import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
+
+export const meta = { title: '上传', group: '表单', order: 77 } satisfies PlaygroundMeta
+</script>
+
+<script setup lang="ts">
+import { PUpload } from '@puniyu/design/vue'
+
+function simulateUpload(_file: File, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const timer = window.setTimeout(resolve, 3000)
+    signal.addEventListener('abort', () => {
+      window.clearTimeout(timer)
+      reject(signal.reason)
+    }, { once: true })
+  })
+}
+</script>
+
+<template>
+  <span>仅在本地模拟上传，可多选 PNG 或 JPEG 图片，每张不超过 5 MiB。</span>
+  <PUpload multiple accept="image/png,image/jpeg" :max-size="5 * 1024 * 1024" :request="simulateUpload" />
+</template>
+
+<example framework="react">
+import { PUpload } from '@puniyu/design/react'
+
+function simulateUpload(_file: File, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const timer = window.setTimeout(resolve, 3000)
+    signal.addEventListener('abort', () => {
+      window.clearTimeout(timer)
+      reject(signal.reason)
+    }, { once: true })
+  })
+}
+
+export default function Example() {
+  return <>
+    <span>仅在本地模拟上传，可多选 PNG 或 JPEG 图片，每张不超过 5 MiB。</span>
+    <PUpload multiple accept="image/png,image/jpeg" maxSize={5 * 1024 * 1024} request={simulateUpload} />
+  </>
+}
+</example>

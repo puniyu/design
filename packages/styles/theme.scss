@@ -1,0 +1,100 @@
+:root {
+  --p-primary: #f2a7c3;
+  --p-primary-foreground: #38232d;
+  --p-primary-hover: #ed97b8;
+  --p-primary-active: #e58aaf;
+  --p-size-sm: 28px;
+  --p-size-md: 36px;
+  --p-size-lg: 44px;
+  --p-icon-sm: 16px;
+  --p-icon-md: 20px;
+  --p-icon-lg: 24px;
+  --p-radius-md: 8px;
+  --p-radius-lg: 12px;
+  --p-shadow-md: 0 4px 12px rgb(0 0 0 / 12%);
+  --p-shadow-lg: 0 12px 32px rgb(0 0 0 / 18%);
+  --p-transition-fast: 120ms cubic-bezier(0.2, 0, 0, 1);
+  --p-transition-overlay: 240ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:where(:root, [lang]) {
+  --p-font-cjk: 'Noto Sans SC';
+  --p-font-heading: Nunito, var(--p-font-cjk), system-ui, sans-serif;
+  --p-font-sans: 'Nunito Sans', var(--p-font-cjk), system-ui, sans-serif;
+  --p-font-mono: 'JetBrains Mono', var(--p-font-cjk), ui-monospace, monospace;
+  --p-font-label: 500 14px/1.4 var(--p-font-sans);
+
+  &:where(:lang(zh-Hant, zh-TW, zh-HK, zh-MO)) {
+    --p-font-cjk: 'Noto Sans TC';
+  }
+
+  &:where(:lang(ja)) {
+    --p-font-cjk: 'Zen Maru Gothic';
+  }
+}
+
+:where(:root, [data-theme='light']) {
+  --p-color-scheme: light;
+  --p-surface: #fff;
+  --p-surface-raised: #fff;
+  --p-surface-muted: #f4f4f5;
+  --p-border: #e4e4e7;
+  --p-overlay: #18181b66;
+  --p-accent-background: #fdf0f5;
+  --p-accent-foreground: #98506d;
+  --p-info-background: #eef4ff;
+  --p-info-foreground: #295dad;
+  --p-success-background: #edf8f1;
+  --p-success-foreground: #23734c;
+  --p-warning-background: #fff6e5;
+  --p-warning-foreground: #85550d;
+  --p-surface-hover: #f0f0f2;
+  --p-surface-active: #e8e8eb;
+  --p-border-control: #888891;
+  --p-checked-border: var(--p-primary-foreground);
+  --p-foreground: #242428;
+  --p-foreground-secondary: #62626c;
+  --p-focus: #a34f72;
+  --p-disabled-background: #f0f0f2;
+  --p-disabled-foreground: #a1a1aa;
+  --p-danger-background: #fff0f1;
+  --p-danger-foreground: #b42338;
+}
+
+@mixin dark {
+  --p-color-scheme: dark;
+  --p-surface: #222225;
+  --p-surface-raised: #29292d;
+  --p-surface-muted: #27272a;
+  --p-border: #36363b;
+  --p-overlay: #00000099;
+  --p-accent-background: #332830;
+  --p-accent-foreground: #f2a7c3;
+  --p-info-background: #25334a;
+  --p-info-foreground: #a5c7ff;
+  --p-success-background: #20352a;
+  --p-success-foreground: #83d8a5;
+  --p-warning-background: #382f21;
+  --p-warning-foreground: #f5ca79;
+  --p-surface-hover: #2d2d31;
+  --p-surface-active: #36363b;
+  --p-border-control: #777780;
+  --p-checked-border: var(--p-primary);
+  --p-foreground: #f4f4f5;
+  --p-foreground-secondary: #c4c4cc;
+  --p-focus: #f2a7c3;
+  --p-disabled-background: #2d2d31;
+  --p-disabled-foreground: #71717a;
+  --p-danger-background: #40282e;
+  --p-danger-foreground: #ffa0ad;
+}
+
+:where([data-theme='dark']) {
+  @include dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme='light'])) {
+    @include dark;
+  }
+}

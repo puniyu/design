@@ -1,0 +1,48 @@
+.p-dialog {
+  box-sizing: border-box;
+  width: min(480px, 100% - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--p-border);
+  border-radius: var(--p-radius-lg);
+  background: var(--p-surface-raised);
+  color: var(--p-foreground);
+  box-shadow: var(--p-shadow-lg);
+  font: 400 14px/1.5 var(--p-font-sans);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+
+  &::backdrop { background: var(--p-overlay); }
+
+  @media (width < 768px) { padding: 16px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[open] { animation: p-dialog-enter var(--p-transition-overlay); }
+  }
+}
+
+.p-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  > h2 {
+    margin: 0;
+    font: 600 16px/1.5 var(--p-font-heading);
+  }
+}
+
+.p-dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+@keyframes p-dialog-enter {
+  from { opacity: 0; transform: translateY(8px); }
+}

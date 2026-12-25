@@ -1,0 +1,64 @@
+@use '../mixins' as styles;
+
+.p-menu {
+  width: min(224px, 100%);
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  li > ul {
+    padding-inline-start: 16px;
+  }
+
+  :is(a, button) {
+    @include styles.control;
+    --height: var(--p-size-md);
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 6px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--p-foreground);
+    text-decoration: none;
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    @media (width < 768px), (pointer: coarse) {
+      --height: var(--p-size-lg);
+    }
+
+    &:hover { background: var(--p-surface-hover); }
+    &:active { background: var(--p-surface-active); }
+
+    &[aria-current] {
+      background: var(--p-accent-background);
+      color: var(--p-accent-foreground);
+      font-weight: 700;
+      box-shadow: inset 3px 0 currentColor;
+    }
+
+    &[aria-expanded]::after {
+      content: '';
+      flex: none;
+      width: 6px;
+      height: 6px;
+      margin-inline-start: auto;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      transform: rotate(-45deg);
+    }
+
+    &[aria-expanded='true']::after { transform: rotate(45deg); }
+
+    &:disabled {
+      color: var(--p-disabled-foreground);
+      background: var(--p-disabled-background);
+      cursor: not-allowed;
+    }
+  }
+}

@@ -1,0 +1,14 @@
+@use '../mixins' as styles;
+
+.p-slider {
+  @include styles.control;
+
+  color-scheme: var(--p-color-scheme);
+
+  width: 100%;
+  margin: 0;
+  accent-color: var(--p-focus);
+  cursor: pointer;
+
+  &:disabled { cursor: not-allowed; }
+}

@@ -1,0 +1,17 @@
+@use '../mixins' as styles;
+
+.p-textarea {
+  @include styles.text-field;
+
+  resize: vertical;
+  padding-block: 8px;
+
+  &[data-autosize] {
+    height: var(--p-textarea-height, auto) !important;
+    resize: none;
+    overflow-y: auto;
+  }
+
+  &[data-size='sm'] { padding-block: 4px; }
+  &[data-size='lg'] { padding-block: 12px; }
+}

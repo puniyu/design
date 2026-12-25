@@ -1,0 +1,16 @@
+.p-tooltip {
+  z-index: 30;
+  box-sizing: border-box;
+  width: max-content;
+  max-inline-size: 280px;
+  padding: 6px 10px;
+  border: 1px solid var(--p-border);
+  border-radius: var(--p-radius-md);
+  background: var(--p-surface-raised);
+  color: var(--p-foreground);
+  box-shadow: var(--p-shadow-md);
+  font: 400 12px/1.5 var(--p-font-sans);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}

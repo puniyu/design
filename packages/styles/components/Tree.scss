@@ -1,0 +1,42 @@
+@use '../mixins' as styles;
+
+.p-tree {
+  min-width: 0;
+  max-width: 100%;
+  font: 400 14px/1.5 var(--p-font-sans);
+  color: var(--p-foreground);
+  padding: 4px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+
+  &:focus-visible { outline: 2px solid var(--p-focus); }
+  &:focus-visible > [data-active='true'] { outline: 2px solid var(--p-focus); outline-offset: -2px; }
+
+  > [role='treeitem'] {
+    @include styles.control;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+
+    > span {
+      display: grid;
+      place-items: center;
+      flex: 0 0 var(--height);
+      min-height: var(--height);
+    }
+
+    &:hover { background: var(--p-surface-hover); }
+    &:active { background: var(--p-surface-active); }
+    &[aria-selected='true'] {
+      background: var(--p-accent-background);
+      color: var(--p-accent-foreground);
+      font-weight: 600;
+      box-shadow: inset 2px 0 currentColor;
+    }
+    &[aria-disabled='true'] {
+      background: var(--p-disabled-background);
+      color: var(--p-disabled-foreground);
+      cursor: not-allowed;
+    }
+  }
+}

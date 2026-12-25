@@ -1,0 +1,134 @@
+<script lang="ts">
+import { type PlaygroundMeta, sizes, type Size, formAttrs } from '@/components/Playground/definePlayground'
+
+export const meta = { title: '选择器', group: '表单', order: 70, custom: true } satisfies PlaygroundMeta
+</script>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { PButton, PSelect } from '@puniyu/design/vue'
+import Playground from '@/components/Playground/index.vue'
+
+const options = [5, 15, 30, 60]
+const presets = ['5 分钟', '30 分钟', '禁用', '可搜索', '多选'] as const
+const choices = [0, ...options].map(value => ({
+  value, label: value ? `提前 ${value} 分钟` : '准时', disabled: value === 15,
+}))
+const mode = ref<typeof presets[number]>(presets[0])
+const multiple = computed(() => mode.value === '多选')
+const custom = computed(() => multiple.value || mode.value === '可搜索')
+const reminders = ref([0, 30])
+const minutes = ref(5)
+const values = ref({ size: 'md' as Size, disabled: false })
+
+function reset(preset: typeof presets[number] = presets[0]) {
+  mode.value = preset
+  reminders.value = [0, 30]
+  minutes.value = preset === '30 分钟' ? 30 : 5
+  values.value = { size: 'md', disabled: preset === '禁用' }
+}
+
+const tokens = computed<Record<string, string>>(() => ({
+  attrs: ` size="${values.value.size}"${values.value.disabled ? ' disabled' : ''}`,
+  options: JSON.stringify(custom.value ? choices : options),
+  minutes: String(minutes.value),
+  reminders: JSON.stringify(reminders.value),
+}))
+
+const setupCode = computed(() => `import { ref } from 'vue'
+
+const options = ${JSON.stringify(custom.value ? choices : options)}
+const minutes = ref<number${multiple.value ? '[]' : ''}>(${JSON.stringify(multiple.value ? reminders.value : minutes.value)})`)
+
+const example = computed(() => {
+  const attrs = formAttrs(values.value)
+  if (custom.value) return `<label for="reminder">提醒时间</label>
+<PSelect id="reminder" v-model="minutes" :options="options" searchable${multiple.value ? ' multiple' : ''} placeholder="选择提醒时间"${attrs} />`
+  return `<label>提醒时间
+  <PSelect v-model="minutes"${attrs}>
+    <option v-for="option in options" :key="option" :value="option">提前 {{ option }} 分钟</option>
+  </PSelect>
+</label>`
+})
+</script>
+
+<template>
+  <Playground v-model:values="values" :controls="{ size: sizes, disabled: false }"
+    :tokens="tokens" :variant="multiple ? 'multiple' : custom ? 'searchable' : 'native'"
+    :example="example" :setup-code="setupCode" @reset="reset()">
+    <template #default>
+      <div v-if="custom" class="reminder-demo">
+        <label for="reminder">提醒时间</label>
+        <PSelect v-if="multiple" id="reminder" v-model="reminders" :options="choices" searchable multiple
+          placeholder="选择提醒时间" v-bind="values" />
+        <PSelect v-else id="reminder" v-model="minutes" :options="choices" searchable placeholder="选择提醒时间" v-bind="values" />
+      </div>
+      <label v-else class="reminder-demo">提醒时间
+        <PSelect v-model="minutes" v-bind="values">
+          <option v-for="option in options" :key="option" :value="option">提前 {{ option }} 分钟</option>
+        </PSelect>
+      </label>
+    </template>
+    <template #status>
+      <output>{{ multiple ? JSON.stringify(reminders) : minutes }} 分钟</output>
+    </template>
+    <template #presets>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+    </template>
+  </Playground>
+</template>
+
+<style>
+.reminder-demo, .reminder-demo label { display: grid; gap: 8px; width: min(100%, 320px); }
+</style>
+
+<example framework="react" variant="native">
+import { useState } from 'react'
+import { PSelect } from '@puniyu/design/react'
+
+export default function Example() {
+  const options = %%options%%
+  const [minutes, setMinutes] = useState(%%minutes%%)
+  return (
+    <label>提醒时间
+      <PSelect%%attrs%% value={minutes} onValueChange={(value: string) => setMinutes(Number(value))}>
+        {options.map(option => <option key={option} value={option}>提前 {option} 分钟</option>)}
+      </PSelect>
+    </label>
+  )
+}
+</example>
+
+<example framework="react" variant="searchable">
+import { useState } from 'react'
+import { PSelect } from '@puniyu/design/react'
+
+export default function Example() {
+  const options = %%options%%
+  const [minutes, setMinutes] = useState(%%minutes%%)
+  return (
+    <div>
+      <label htmlFor="reminder">提醒时间</label>
+      <PSelect id="reminder" options={options} searchable placeholder="选择提醒时间"%%attrs%%
+        value={minutes} onValueChange={setMinutes} />
+    </div>
+  )
+}
+</example>
+
+<example framework="react" variant="multiple">
+import { useState } from 'react'
+import { PSelect } from '@puniyu/design/react'
+
+export default function Example() {
+  const options = %%options%%
+  const [reminders, setReminders] = useState<number[]>(%%reminders%%)
+  return (
+    <div>
+      <label htmlFor="reminder">提醒时间</label>
+      <PSelect id="reminder" options={options} searchable placeholder="选择提醒时间"%%attrs%%
+        multiple value={reminders} onValueChange={setReminders} />
+    </div>
+  )
+}
+</example>

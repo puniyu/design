@@ -1,0 +1,29 @@
+<script setup lang="ts">
+import { useTemplateRef } from 'vue'
+
+const { size = 'md' } = defineProps<{
+  size?: 'sm' | 'md' | 'lg'
+}>()
+
+const model = defineModel<number | null>({ default: null })
+const input = useTemplateRef<HTMLInputElement>('input')
+
+function update(event: Event) {
+  const field = event.currentTarget as HTMLInputElement
+  model.value = Number.isNaN(field.valueAsNumber) ? null : field.valueAsNumber
+}
+
+function commit(event: Event) {
+  const field = event.currentTarget as HTMLInputElement
+  if (field.validity.rangeUnderflow) field.value = field.min
+  else if (field.validity.rangeOverflow) field.value = field.max
+  update(event)
+}
+
+defineExpose({ focus: () => input.value?.focus() })
+</script>
+
+<template>
+  <input ref="input" :value="model" type="number" class="p-input-number" :data-size="size"
+    @input="update" @change="commit" @keydown.enter="commit" />
+</template>

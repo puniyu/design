@@ -1,0 +1,34 @@
+@use '../mixins' as styles;
+
+.p-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  color: var(--p-foreground);
+
+  > button {
+    @include styles.control;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    min-width: var(--height);
+
+    &:enabled:hover { background: var(--p-surface-hover); }
+    &:enabled:active { background: var(--p-surface-active); }
+
+    &[aria-current='page'] {
+      background: var(--p-accent-background);
+      color: var(--p-accent-foreground);
+      font-weight: 600;
+      box-shadow: inset 0 -2px currentColor;
+    }
+
+    &:disabled {
+      background: var(--p-disabled-background);
+      color: var(--p-disabled-foreground);
+      cursor: not-allowed;
+    }
+  }
+}

@@ -1,0 +1,16 @@
+.p-divider {
+  flex: none;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--p-border);
+
+  &[aria-orientation='vertical'] {
+    display: inline-block;
+    vertical-align: middle;
+    width: 0;
+    height: 1em;
+    border-top: 0;
+    border-left: 1px solid var(--p-border);
+  }
+}

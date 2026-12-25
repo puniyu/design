@@ -1,0 +1,26 @@
+.p-form-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  > label {
+    color: var(--p-foreground);
+    font: var(--p-font-label);
+
+    > span { color: var(--p-danger-foreground); }
+  }
+}
+
+.p-form-item-description {
+  color: var(--p-foreground-secondary);
+  font: 400 12px/1.5 var(--p-font-sans);
+
+  &[data-error='true'] {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--p-danger-background);
+    color: var(--p-danger-foreground);
+  }
+}

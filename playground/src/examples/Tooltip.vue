@@ -1,0 +1,22 @@
+<script lang="ts">
+import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
+
+export const meta = { title: '文字提示', group: '浮层', order: 160, custom: true } satisfies PlaygroundMeta
+</script>
+
+<script setup lang="ts">
+import { PTooltip } from '@puniyu/design/vue'
+import Playground from '@/components/Playground/index.vue'
+</script>
+
+<template>
+  <Playground :component="PTooltip" :props="{ content: '仅自己可见，发布后所有人可读' }" content="保存草稿" />
+</template>
+
+<example framework="react">
+import { PTooltip } from '@puniyu/design/react'
+
+export default function Example() {
+  return <PTooltip%%attrs%%>{%%text%%}</PTooltip>
+}
+</example>

@@ -1,0 +1,7 @@
+@use '../mixins' as styles;
+
+.p-input-number {
+  @include styles.text-field;
+
+  color-scheme: var(--p-color-scheme);
+}
