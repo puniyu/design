@@ -1,0 +1,66 @@
+<script lang="ts">
+import { type PlaygroundMeta, sizes, type Size, formAttrs } from '@/components/Playground/definePlayground'
+
+export const meta = { title: '树形选择', group: '表单', order: 84, custom: true } satisfies PlaygroundMeta
+</script>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { PButton, PTreeSelect } from '@puniyu/design/vue'
+import Playground from '@/components/Playground/index.vue'
+
+const items = [
+  { label: '设计', value: 'design', children: [{ label: '图标', value: 'icons' }, { label: '颜色', value: 'colors' }] },
+  { label: '开发', value: 'dev', children: [{ label: '组件', value: 'components' }] },
+]
+const presets = ['未选择', '颜色', '组件', '禁用'] as const
+const value = ref<string | number | undefined>(undefined)
+const values = ref({ size: 'md' as Size, disabled: false })
+
+function reset(preset: typeof presets[number] = presets[0]) {
+  value.value = preset === '颜色' ? 'colors' : preset === '组件' ? 'components' : undefined
+  values.value = { size: 'md', disabled: preset === '禁用' }
+}
+
+const tokens = computed(() => ({
+  attrs: formAttrs(values.value),
+  items: JSON.stringify(items),
+  value: JSON.stringify(value.value) ?? 'undefined',
+}))
+
+const setupCode = computed(() => `import { ref } from 'vue'
+
+const items = ${tokens.value.items}
+const value = ref<string | number | undefined>(${tokens.value.value})`)
+
+const example = computed(() => `<label for="treeselect">目录</label>
+<PTreeSelect id="treeselect" v-model="value" :items="items" label="目录"${tokens.value.attrs} />`)
+</script>
+
+<template>
+  <Playground v-model:values="values" :controls="{ size: sizes, disabled: false }"
+    :tokens="tokens" :example="example" :setup-code="setupCode" @reset="reset()">
+    <template #default>
+      <label for="treeselect">目录</label>
+      <PTreeSelect id="treeselect" v-model="value" :items="items" label="目录" v-bind="values" />
+    </template>
+    <template #presets>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+    </template>
+  </Playground>
+</template>
+
+<example framework="react">
+import { useState } from 'react'
+import { PTreeSelect } from '@puniyu/design/react'
+
+const items = %%items%%
+
+export default function Example() {
+  const [value, setValue] = useState<string | number | undefined>(%%value%%)
+  return <>
+    <label htmlFor="treeselect">目录</label>
+    <PTreeSelect id="treeselect" value={value} onValueChange={setValue} items={items} label="目录"%%attrs%% />
+  </>
+}
+</example>

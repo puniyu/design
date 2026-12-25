@@ -1,0 +1,40 @@
+.p-image {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  color: var(--p-foreground-secondary);
+  font: 400 14px/1.5 var(--p-font-sans);
+
+  > button {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--p-radius-md);
+    background: transparent;
+    cursor: zoom-in;
+
+    &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; }
+  }
+
+  > img, > button > img {
+    display: block;
+    width: 100%;
+    border-radius: var(--p-radius-md);
+  }
+}
+
+.p-dialog.p-image__dialog {
+  width: min(960px, 100% - 32px);
+
+  > img {
+    display: block;
+    width: 100%;
+    max-height: 70dvh;
+    object-fit: contain;
+  }
+}

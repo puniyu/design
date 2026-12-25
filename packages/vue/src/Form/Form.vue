@@ -38,8 +38,7 @@ async function validate(): Promise<boolean> {
   const registered = new Map(items.map((item, index) => [item.control(), results[index]]))
   for (const control of Array.from(element.value?.elements ?? [])) {
     if (!(control instanceof HTMLElement)) continue
-    if (registered.has(control)) {
-      if (registered.get(control)) continue
+    if (registered.get(control) === false) {
       control.focus()
       return false
     }

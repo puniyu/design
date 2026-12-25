@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
+import { focusable } from '../overlay/focus'
 import PButton from '../Button/Button.vue'
 import { useFloating } from '../overlay/useFloating'
 
@@ -17,14 +18,7 @@ async function toggle(event: MouseEvent) {
   await nextTick()
   const element = panel.value
   if (!element) return
-  const controls = element.querySelectorAll<HTMLElement>(
-    'button, input, select, textarea, a[href], [tabindex], [contenteditable="true"]',
-  )
-  const first = Array.from(controls).find(node =>
-    node.tabIndex >= 0 && !node.matches(':disabled, [inert], [inert] *') &&
-    node.getClientRects().length && getComputedStyle(node).visibility === 'visible',
-  )
-  const target = first ?? element
+  const target = focusable(element)[0] ?? element
   target.focus({ preventScroll: true })
 }
 

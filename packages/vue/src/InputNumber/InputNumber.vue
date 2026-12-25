@@ -15,6 +15,7 @@ function update(event: Event) {
 
 function commit(event: Event) {
   const field = event.currentTarget as HTMLInputElement
+  if (field.readOnly || field.matches(':disabled') || (event instanceof KeyboardEvent && event.isComposing)) return
   if (field.validity.rangeUnderflow) field.value = field.min
   else if (field.validity.rangeOverflow) field.value = field.max
   update(event)

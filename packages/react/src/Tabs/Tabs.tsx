@@ -22,7 +22,11 @@ export function PTabs<T extends TabItem>({ items, label = '选项卡', value, on
     return id + '-' + typeof key + '-' + encodeURIComponent(key)
   }
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
-    const index = enabled.findIndex(item => item === active)
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    const target = event.target
+    if (!(target instanceof HTMLButtonElement)) return
+    const index = enabled.findIndex(item => tabId(item.value) === target.id)
+    if (index < 0) return
     const last = enabled.length - 1
     let next: number
     switch (event.key) {
@@ -35,7 +39,7 @@ export function PTabs<T extends TabItem>({ items, label = '选项卡', value, on
     event.preventDefault()
     const item = enabled[next]
     if (!item) return
-    onValueChange(item.value)
+    if (value !== item.value) onValueChange(item.value)
     document.getElementById(tabId(item.value))?.focus()
   }
   return (
@@ -44,7 +48,7 @@ export function PTabs<T extends TabItem>({ items, label = '选项卡', value, on
         {items.map(item => (
           <button key={tabId(item.value)} id={tabId(item.value)} type="button" role="tab" data-size="md"
             disabled={item.disabled} aria-selected={item === active} aria-controls={'panel-' + tabId(item.value)}
-            tabIndex={item === active ? 0 : -1} onClick={() => onValueChange(item.value)}>
+            tabIndex={item === active ? 0 : -1} onClick={() => { if (item.value !== value) onValueChange(item.value) }}>
             {item.label}
           </button>
         ))}

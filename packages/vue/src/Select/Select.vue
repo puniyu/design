@@ -56,6 +56,17 @@ watch([active, filtered], () => {
   panel.value?.children[active.value]?.scrollIntoView({ block: 'nearest' })
 }, { flush: 'post' })
 
+async function syncNativeSelection() {
+  await nextTick()
+  if (!select.value) return
+  if (Array.isArray(model.value)) {
+    const values = new Set(model.value.map(String))
+    for (const option of select.value.options) option.selected = values.has(option.value)
+  } else {
+    select.value.value = String(model.value)
+  }
+}
+
 function onInput(event: Event) {
   const input = event.target as HTMLInputElement
   if (!searchable) {
@@ -124,7 +135,7 @@ defineExpose({ focus: () => (trigger.value ?? select.value)?.focus() })
 </script>
 
 <template>
-  <select v-if="!options" ref="select" v-bind="$attrs" v-model="model" class="p-select" :data-size="size"
+  <select v-if="!options" ref="select" v-bind="$attrs" v-model="model" @change="syncNativeSelection" class="p-select" :data-size="size"
     :name="name" :form="form" :disabled="disabled" :multiple="multiple" :required="required">
     <slot />
   </select>

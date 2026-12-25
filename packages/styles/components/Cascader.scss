@@ -1,0 +1,9 @@
+@use 'Select';
+
+.p-cascader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  > select { flex: 1 1 8rem; }
+}

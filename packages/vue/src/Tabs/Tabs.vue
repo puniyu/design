@@ -15,8 +15,12 @@ function tabId(value: T) {
 }
 
 function navigate(event: KeyboardEvent) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
   const tabs = enabled.value
-  const index = tabs.findIndex(item => item === active.value)
+  const target = event.target
+  if (!(target instanceof HTMLButtonElement)) return
+  const index = tabs.findIndex(item => tabId(item.value) === target.id)
+  if (index < 0) return
   const last = tabs.length - 1
   let next: number
   switch (event.key) {

@@ -1,0 +1,62 @@
+@use '../mixins' as styles;
+
+.p-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+
+  > li {
+    min-width: 0;
+  }
+
+  > li > button {
+    @include styles.control;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    color: var(--p-foreground-secondary);
+    background: transparent;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    > span:first-child {
+      flex: none;
+      width: 24px;
+      line-height: 24px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+    }
+
+    &[data-finished] {
+      color: var(--p-success-foreground);
+      background: var(--p-success-background);
+    }
+
+    &[aria-current] {
+      color: var(--p-accent-foreground);
+      background: var(--p-accent-background);
+      font-weight: 700;
+    }
+
+    &:hover:enabled {
+      text-decoration: underline;
+    }
+
+    &:active:enabled {
+      box-shadow: inset 0 0 0 1px currentColor;
+    }
+
+    &:disabled {
+      color: var(--p-disabled-foreground);
+      background: var(--p-disabled-background);
+      cursor: not-allowed;
+    }
+  }
+}

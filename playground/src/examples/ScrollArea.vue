@@ -1,0 +1,62 @@
+<script lang="ts">
+import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
+
+export const meta = { title: '滚动区域', group: '布局', order: 200, custom: true } satisfies PlaygroundMeta
+</script>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { PScrollArea } from '@puniyu/design/vue'
+import { definePlayground } from '@/components/Playground/definePlayground'
+import Playground from '@/components/Playground/index.vue'
+
+const { controls, values } = definePlayground({
+  axis: ['vertical', 'horizontal', 'both'],
+  maxHeight: { default: 144, min: 96, max: 320 },
+})
+const presets = [
+  { label: '纵向目录', values: { axis: 'vertical' } },
+  { label: '横向目录', values: { axis: 'horizontal' } },
+  { label: '双向滚动', values: { axis: 'both', maxHeight: 200 } },
+] as const
+const revision = ref(0)
+const layout = computed(() => ({
+  vertical: '',
+  horizontal: 'display: flex; gap: 24px; width: max-content',
+  both: 'min-width: 1200px',
+})[values.value.axis])
+const tokens = computed(() => ({
+  layout: {
+    vertical: '',
+    horizontal: " style={{ display: 'flex', gap: 24, width: 'max-content' }}",
+    both: ' style={{ minWidth: 1200 }}',
+  }[values.value.axis],
+}))
+const example = computed(() => `<PScrollArea label="文章目录" axis="${values.value.axis}" :max-height="${values.value.maxHeight}">
+  <div${layout.value ? ` style="${layout.value}"` : ''}>
+    <p v-for="chapter in 20" :key="chapter">第 {{ chapter }} 章</p>
+  </div>
+</PScrollArea>`)
+</script>
+
+<template>
+  <Playground v-model:values="values" :controls :presets :example :tokens @reset="revision++">
+    <PScrollArea :key="`${revision}-${values.axis}`" label="文章目录" v-bind="values">
+      <div :style="layout">
+        <p v-for="chapter in 20" :key="chapter">第 {{ chapter }} 章</p>
+      </div>
+    </PScrollArea>
+  </Playground>
+</template>
+
+<example framework="react">
+import { PScrollArea } from '@puniyu/design/react'
+
+export default function Example() {
+  return <PScrollArea label="文章目录"%%attrs%%>
+    <div%%layout%%>
+      {Array.from({ length: 20 }, (_, i) => <p key={i}>第 {i + 1} 章</p>)}
+    </div>
+  </PScrollArea>
+}
+</example>

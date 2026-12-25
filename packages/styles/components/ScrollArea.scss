@@ -1,0 +1,17 @@
+.p-scroll-area {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  overflow: auto;
+  scrollbar-color: var(--p-foreground-secondary) var(--p-surface);
+  scrollbar-width: thin;
+
+  &[data-axis='vertical'] { overflow-x: hidden; }
+  &[data-axis='horizontal'] { overflow-y: hidden; }
+
+  &:focus-visible {
+    outline: 2px solid var(--p-focus);
+    outline-offset: 2px;
+  }
+}

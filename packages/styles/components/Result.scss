@@ -1,0 +1,35 @@
+.p-result {
+  min-width: 0;
+  padding: 24px 16px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font: 400 14px/1.5 var(--p-font-sans);
+  color: var(--p-foreground-secondary);
+
+  > [role='status'] > svg {
+    display: block;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto;
+  }
+
+  @each $status in info, success, warning, danger {
+    &[data-status='#{$status}'] > [role='status'] > svg {
+      color: var(--p-#{$status}-foreground);
+    }
+  }
+
+  h2 {
+    margin: 12px 0 4px;
+    color: var(--p-foreground);
+    font: 600 20px/1.4 var(--p-font-sans);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+}

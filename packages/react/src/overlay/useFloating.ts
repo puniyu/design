@@ -17,6 +17,10 @@ export function useFloating(
 
     const side = placement
     const doc = anchor.ownerDocument
+    const dialog = anchor.closest('dialog')
+    const onClose = () => {
+      if (!dialog?.open) setOpen(false)
+    }
     stack.push(element)
     Object.assign(element.style, { position: 'fixed', inset: 'auto', margin: '0' })
     if (element.showPopover && !element.matches(':popover-open')) element.showPopover()
@@ -44,23 +48,27 @@ export function useFloating(
 
     const outside = (event: PointerEvent) => {
       const path = event.composedPath()
-      if (stack.at(-1) === element && !path.includes(anchor) && !path.includes(element)) {
+      if (!path.includes(anchor) && !path.includes(element)) {
         setOpen(false)
       }
     }
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || stack.at(-1) !== element || event.isComposing) return
+      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return
+      const modal = event.target instanceof Element ? event.target.closest('dialog:modal') : null
+      if (stack.filter(node => node.ownerDocument === doc && node.closest('dialog:modal') === modal).at(-1) !== element) return
       event.preventDefault()
       event.stopPropagation()
-      anchor.focus({ preventScroll: true })
+      if (element.role !== 'tooltip') anchor.focus({ preventScroll: true })
       setOpen(false)
     }
+    dialog?.addEventListener('close', onClose)
     doc.addEventListener('pointerdown', outside, true)
     doc.addEventListener('keydown', escape, true)
     return () => {
       disposed = true
       stop()
       stack.splice(stack.indexOf(element), 1)
+      dialog?.removeEventListener('close', onClose)
       doc.removeEventListener('pointerdown', outside, true)
       doc.removeEventListener('keydown', escape, true)
       if (element.hidePopover && element.matches(':popover-open')) element.hidePopover()

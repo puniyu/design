@@ -48,6 +48,7 @@ function toggle(row: Row) {
 }
 
 function navigate(event: KeyboardEvent) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
   const row = active.value
   if (!row) return
   const rows = enabled.value

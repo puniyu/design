@@ -40,7 +40,7 @@ export default function Example() {
       }}>{sides[direction]}</PButton>
     ))}
     <PDrawer open={open} onOpenChange={setOpen} title="文章详情" side={side}
-      footer={close => <PButton autoFocus onClick={close}>知道了</PButton>}>
+      footer={close => <PButton ref={button => { if (button) button.autofocus = true }} onClick={close}>知道了</PButton>}>
       这篇文章已保存为草稿，仅自己可见。
     </PDrawer>
   </>

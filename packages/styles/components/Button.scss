@@ -50,7 +50,7 @@
     color: var(--p-danger-foreground);
   }
 
-  &:enabled:not([aria-busy]) {
+  &:enabled:not([aria-busy='true']) {
     &:not([data-variant='danger']) {
       &:hover { background: var(--hover); }
       &:active { background: var(--active); }
@@ -73,7 +73,7 @@
     cursor: not-allowed;
   }
 
-  &:enabled[aria-busy] {
+  &:enabled[aria-busy='true'] {
     cursor: progress;
 
     &::after {
@@ -88,7 +88,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &:enabled[aria-busy]::after { animation: none; }
+    &:enabled[aria-busy='true']::after { animation: none; }
   }
 }
 

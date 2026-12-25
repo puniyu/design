@@ -31,7 +31,7 @@ export default function Example() {
   return <>
     <PButton onClick={() => setOpen(true)}>发布文章</PButton>
     <PDialog open={open} onOpenChange={setOpen} title="确认发布" footer={close => <>
-      <PButton variant="secondary" autoFocus onClick={close}>取消</PButton>
+      <PButton variant="secondary" ref={button => { if (button) button.autofocus = true }} onClick={close}>取消</PButton>
       <PButton onClick={close}>确认发布</PButton>
     </>}>
       发布后，所有人都可以阅读这篇文章。

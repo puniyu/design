@@ -1,0 +1,51 @@
+<script lang="ts">
+import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
+
+export const meta = { title: '分隔面板', group: '布局', order: 210, custom: true } satisfies PlaygroundMeta
+</script>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { PSplitter } from '@puniyu/design/vue'
+import { definePlayground } from '@/components/Playground/definePlayground'
+import Playground from '@/components/Playground/index.vue'
+
+const { controls, values } = definePlayground({
+  axis: ['horizontal', 'vertical'],
+  value: { default: 50, min: 20, max: 80 },
+})
+const presets = [
+  { label: '左右均分', values: { value: 50 } },
+  { label: '窄目录', values: { value: 25 } },
+  { label: '上下分栏', values: { axis: 'vertical', value: 35 } },
+] as const
+const label = computed(() => values.value.axis === 'vertical' ? '调整目录高度' : '调整目录宽度')
+const tokens = computed(() => ({ value: String(values.value.value), axis: values.value.axis, label: label.value }))
+const setupCode = computed(() => `import { ref } from 'vue'
+
+const value = ref(${values.value.value})`)
+const example = computed(() => `<PSplitter v-model="value" axis="${values.value.axis}" :min="20" :max="80" label="${label.value}">
+  <template #first>目录 {{ value }}%</template>
+  <template #second>正文 {{ 100 - value }}%</template>
+</PSplitter>`)
+</script>
+
+<template>
+  <Playground v-model:values="values" :controls :presets :example :setup-code="setupCode" :tokens>
+    <PSplitter v-model="values.value" :axis="values.axis" :min="20" :max="80" :label>
+      <template #first>目录 {{ values.value }}%</template>
+      <template #second>正文 {{ 100 - values.value }}%</template>
+    </PSplitter>
+  </Playground>
+</template>
+
+<example framework="react">
+import { useState } from 'react'
+import { PSplitter } from '@puniyu/design/react'
+
+export default function Example() {
+  const [value, setValue] = useState(%%value%%)
+  return <PSplitter value={value} onValueChange={setValue} min={20} max={80} axis="%%axis%%" label="%%label%%"
+    first={<>目录 {value}%</>} second={<>正文 {100 - value}%</>} />
+}
+</example>

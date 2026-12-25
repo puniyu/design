@@ -1,0 +1,41 @@
+.p-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--p-foreground);
+  font: 400 14px/1.5 var(--p-font-sans);
+  overflow-wrap: anywhere;
+
+  > li {
+    position: relative;
+    padding-inline-start: 24px;
+
+    &:not(:last-child) {
+      padding-bottom: 16px;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 12px auto -8px 5px;
+        width: 2px;
+        background: var(--p-border);
+      }
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 5px auto auto 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--p-accent-foreground);
+    }
+
+    > span {
+      display: block;
+      color: var(--p-foreground-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}

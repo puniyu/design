@@ -1,0 +1,13 @@
+.p-statistic {
+  margin: 0;
+  color: var(--p-foreground-secondary);
+  font: var(--p-font-label);
+  overflow-wrap: anywhere;
+
+  dd {
+    margin: 4px 0 0;
+    color: var(--p-foreground);
+    font: 600 24px/1.35 var(--p-font-heading);
+    font-variant-numeric: tabular-nums;
+  }
+}

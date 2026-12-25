@@ -1,0 +1,57 @@
+<script lang="ts">
+import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
+
+export const meta = { title: '统计数值', group: '展示', order: 120, custom: true } satisfies PlaygroundMeta
+</script>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { PButton, PStatistic } from '@puniyu/design/vue'
+import Playground from '@/components/Playground/index.vue'
+import { definePlayground } from '@/components/Playground/definePlayground'
+
+const { controls, values } = definePlayground({ metric: ['本月收入', '退款金额', '累计销售额'], precision: { options: [0, 1, 2, 3], default: 2 }, german: false })
+const presets: { label: string, values: Partial<typeof values.value> }[] = [
+  { label: '本月收入', values: {} },
+  { label: '退款金额', values: { metric: '退款金额', german: true } },
+  { label: '整数销售额', values: { metric: '累计销售额', precision: 0 } },
+]
+
+const amounts = { 本月收入: 12864.5, 退款金额: 349.95, 累计销售额: 1256800.75 }
+
+const tokens = computed(() => ({
+  german: String(values.value.german),
+  label: values.value.metric,
+  amount: String(amounts[values.value.metric]),
+  precision: String(values.value.precision),
+}))
+const setupCode = computed(() => `import { ref } from 'vue'
+
+const german = ref(${tokens.value.german})`)
+const example = computed(() => `<PStatistic label="${tokens.value.label}" :value="${tokens.value.amount}" :precision="${tokens.value.precision}" :locale="german ? 'de-DE' : 'zh-CN'">
+  <template #default="{ formatted }">¥{{ formatted }}</template>
+</PStatistic>
+<PButton @click="german = !german">{{ german ? '使用中文格式' : '使用德语格式' }}</PButton>`)
+</script>
+
+<template>
+  <Playground v-model:values="values" :controls :presets :tokens :example :setup-code="setupCode" :imports="['PButton', 'PStatistic']">
+    <PStatistic :label="values.metric" :value="amounts[values.metric]" :precision="values.precision" :locale="values.german ? 'de-DE' : 'zh-CN'">
+      <template #default="{ formatted }">¥{{ formatted }}</template>
+    </PStatistic>
+    <PButton @click="values.german = !values.german">{{ values.german ? '使用中文格式' : '使用德语格式' }}</PButton>
+  </Playground>
+</template>
+
+<example framework="react">
+import { useState } from 'react'
+import { PButton, PStatistic } from '@puniyu/design/react'
+
+export default function Example() {
+  const [german, setGerman] = useState(%%german%%)
+  return <>
+    <PStatistic label="%%label%%" value={%%amount%%} precision={%%precision%%} locale={german ? 'de-DE' : 'zh-CN'} renderValue={amount => '¥' + amount} />
+    <PButton onClick={() => setGerman(!german)}>{german ? '使用中文格式' : '使用德语格式'}</PButton>
+  </>
+}
+</example>

@@ -41,7 +41,7 @@ function selectFiles() {
       errors.value.push(file.name + ' 过大，请选择不超过 ' + maxSize + ' 字节的文件')
     } else {
       if (!multiple) {
-        entries.value[0]?.controller?.abort()
+        for (const entry of entries.value) entry.controller?.abort()
         entries.value = []
       }
       entries.value.push({ file, id: nextId++, status: '待上传' })
@@ -97,7 +97,7 @@ onBeforeUnmount(() => {
     <PButton
       ref="choose"
       variant="secondary"
-      :disabled="disabled || (!multiple && !!entries[0]?.controller)"
+      :disabled="disabled || (!multiple && entries.some(entry => entry.controller))"
       :aria-invalid="!!errors.length"
       :aria-describedby="errors.length ? errorId : undefined"
       @click="picker?.click()"

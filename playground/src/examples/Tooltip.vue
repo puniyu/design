@@ -10,7 +10,7 @@ import Playground from '@/components/Playground/index.vue'
 </script>
 
 <template>
-  <Playground :component="PTooltip" :props="{ content: '仅自己可见，发布后所有人可读' }" content="保存草稿" />
+  <Playground :component="PTooltip" :props="{ content: '草稿仅自己可见。发布后所有人可读。按 Esc 关闭提示。' }" content="保存草稿" />
 </template>
 
 <example framework="react">

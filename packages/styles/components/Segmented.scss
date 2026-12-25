@@ -1,0 +1,51 @@
+.p-segmented.p-radio-group {
+  box-sizing: border-box;
+  padding: 4px;
+  gap: 4px;
+  background: var(--p-surface-muted);
+  border-radius: var(--p-radius-md);
+
+  > .p-radio {
+    position: relative;
+    flex: 1 1 auto;
+    padding-inline: 12px;
+
+    @media (forced-colors: none) {
+      > input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+      }
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--p-focus);
+      outline-offset: 2px;
+    }
+
+    &:has(:checked) {
+      background: var(--p-primary);
+      color: var(--p-primary-foreground);
+      box-shadow: inset 0 0 0 1px var(--p-checked-border);
+      font-weight: 700;
+    }
+
+    &:hover:has(:enabled) {
+      background: var(--p-surface-hover);
+      &:has(:checked) { background: var(--p-primary-hover); }
+    }
+
+    &:active:has(:enabled) {
+      background: var(--p-surface-active);
+      &:has(:checked) { background: var(--p-primary-active); }
+    }
+
+    &:has(:disabled) {
+      background: var(--p-disabled-background);
+      color: var(--p-disabled-foreground);
+      &:has(:checked) { box-shadow: inset 0 0 0 1px currentColor; }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, useId, useTemplateRef, watch, watchPostEffect } from 'vue'
+import { focusable, showDialog } from '../overlay/focus'
 import PButton from '../Button/Button.vue'
 
 const { beforeClose } = defineProps<{
@@ -10,11 +11,20 @@ const open = defineModel<boolean>({ required: true })
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const titleId = useId()
 
+let restore: (() => void) | undefined
+function restoreFocus() {
+  restore?.()
+  restore = undefined
+}
+
 watchPostEffect(() => {
   const element = dialog.value
   if (!element || element.open === open.value) return
-  if (open.value) element.showModal()
-  else element.close()
+  if (open.value) restore = showDialog(element)
+  else {
+    element.close()
+    restoreFocus()
+  }
 })
 
 let pending: symbol | undefined
@@ -22,6 +32,7 @@ watch(open, () => { pending = undefined }, { flush: 'sync' })
 onBeforeUnmount(() => {
   pending = undefined
   dialog.value?.close()
+  restoreFocus()
 })
 
 async function close() {
@@ -61,12 +72,7 @@ function onKeydown(event: KeyboardEvent) {
     return
   }
   if (event.key !== 'Tab') return
-  const controls = Array.from(element.querySelectorAll<HTMLElement>(
-    'button, input, select, textarea, a[href], [tabindex], [contenteditable="true"]',
-  )).filter(node =>
-    node.tabIndex >= 0 && !node.matches(':disabled, [inert], [inert] *') &&
-    node.getClientRects().length && getComputedStyle(node).visibility === 'visible',
-  )
+  const controls = focusable(element)
   const first = controls[0]
   const last = controls.at(-1)
   const active = element.ownerDocument.activeElement

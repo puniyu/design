@@ -61,6 +61,7 @@ export function PTree<T extends Value>({ items, label = '树形列表', value, o
     onExpandedChange?.(next)
   }
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
     if (!active) return
     const index = enabled.indexOf(active)
     let next: Row<T> | undefined

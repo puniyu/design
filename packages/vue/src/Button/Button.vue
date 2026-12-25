@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, type AriaAttributes } from 'vue'
+
+defineOptions({ inheritAttrs: false })
 
 const {
   variant = 'primary',
@@ -35,8 +37,9 @@ function handleClick(event: MouseEvent) {
     :data-size="size"
     :type
     :disabled
-    :aria-busy="busy"
-    :aria-disabled="busy"
+    v-bind="$attrs"
+    :aria-busy="busy ?? ($attrs['aria-busy'] as AriaAttributes['aria-busy'])"
+    :aria-disabled="busy ?? ($attrs['aria-disabled'] as AriaAttributes['aria-disabled'])"
     @click="handleClick"
   >
     <slot />

@@ -1,0 +1,65 @@
+<script lang="ts">
+import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
+
+export const meta = { title: '步骤条', group: '展示', order: 119, custom: true } satisfies PlaygroundMeta
+</script>
+
+<script setup lang="ts">
+import { computed, watch } from 'vue'
+import { PSteps } from '@puniyu/design/vue'
+import Playground from '@/components/Playground/index.vue'
+import { definePlayground } from '@/components/Playground/definePlayground'
+
+const { controls, values } = definePlayground({ step: [0, 1, 2], disablePublish: true })
+const fields = computed(() => values.value.disablePublish ? { ...controls, step: [0, 1] } : controls)
+const presets: { label: string, values: Partial<typeof values.value> }[] = [
+  { label: '撰写中', values: { step: 0 } },
+  { label: '待发布', values: { step: 1, disablePublish: false } },
+  { label: '已发布', values: { step: 2, disablePublish: false } },
+]
+const items = computed(() => [
+  { label: '撰写', value: 0 },
+  { label: '预览', value: 1 },
+  { label: '发布', value: 2, disabled: values.value.disablePublish },
+] as const)
+const messages = ['编辑文章内容', '预览排版效果', '文章已发布']
+watch(() => values.value.disablePublish, disabled => {
+  if (disabled && values.value.step === 2) values.value.step = 1
+})
+
+const tokens = computed(() => ({
+  items: JSON.stringify(items.value),
+  messages: JSON.stringify(messages),
+  step: String(values.value.step),
+}))
+const setupCode = computed(() => `import { ref } from 'vue'
+
+const items = ${tokens.value.items}
+const messages = ${tokens.value.messages}
+const step = ref<number>(${tokens.value.step})`)
+const example = `<PSteps v-model="step" :items="items" />
+<p>{{ messages[step] }}</p>`
+</script>
+
+<template>
+  <Playground v-model:values="values" :controls="fields" :presets :tokens :example :setup-code="setupCode">
+    <PSteps v-model="values.step" :items="items" />
+    <p>{{ messages[values.step] }}</p>
+  </Playground>
+</template>
+
+<example framework="react">
+import { useState } from 'react'
+import { PSteps } from '@puniyu/design/react'
+
+const items = %%items%%
+const messages = %%messages%%
+
+export default function Example() {
+  const [step, setStep] = useState(%%step%%)
+  return <>
+    <PSteps value={step} onValueChange={setStep} items={items} />
+    <p>{messages[step]}</p>
+  </>
+}
+</example>

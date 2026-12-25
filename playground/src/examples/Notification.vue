@@ -1,0 +1,83 @@
+<script lang="ts">
+import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
+
+export const meta = { title: '通知', group: '反馈', order: 154, custom: true } satisfies PlaygroundMeta
+</script>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { PButton, PNotification } from '@puniyu/design/vue'
+
+import { attributes, definePlayground } from '@/components/Playground/definePlayground'
+import Playground from '@/components/Playground/index.vue'
+
+const { controls, values } = definePlayground({
+  title: '收到新评论',
+  duration: { options: [0, 3000, 6000, 10000], default: 6000 },
+})
+const presets = [
+  { label: '快速提醒', duration: 3000 },
+  { label: '常规通知', duration: 6000 },
+  { label: '手动关闭', duration: 0 },
+] as const
+const count = ref(0)
+const read = ref(false)
+
+function show(duration = values.value.duration) {
+  values.value.duration = duration
+  count.value++
+  read.value = false
+}
+
+function clear() {
+  count.value = 0
+  read.value = false
+}
+
+const setupCode = `import { ref } from 'vue'
+
+const count = ref(0)
+const read = ref(false)`
+const example = computed(() => `<PButton @click="count++; read = false">显示通知</PButton>
+<PNotification v-if="count" :key="count"${attributes(values.value)}>
+  小林评论了你的文章《山间日落》。
+  <template #action>
+    <PButton variant="secondary" @click="read = true">{{ read ? '已读' : '标为已读' }}</PButton>
+  </template>
+</PNotification>`)
+</script>
+
+<template>
+  <Playground v-model:values="values" :controls :example :setup-code="setupCode" :imports="['PButton', 'PNotification']" @reset="clear">
+    <template #default>
+      <PButton @click="show()">显示通知</PButton>
+      <PNotification v-if="count" :key="count" v-bind="values">
+        小林评论了你的文章《山间日落》。
+        <template #action>
+          <PButton variant="secondary" @click="read = true">{{ read ? '已读' : '标为已读' }}</PButton>
+        </template>
+      </PNotification>
+    </template>
+    <template #presets>
+      <PButton v-for="preset in presets" :key="preset.label" variant="secondary" @click="show(preset.duration)">
+        {{ preset.label }}
+      </PButton>
+    </template>
+  </Playground>
+</template>
+
+<example framework="react">
+import { useState } from 'react'
+import { PButton, PNotification } from '@puniyu/design/react'
+
+export default function Example() {
+  const [count, setCount] = useState(0)
+  const [read, setRead] = useState(false)
+  return <>
+    <PButton onClick={() => { setCount(count + 1); setRead(false) }}>显示通知</PButton>
+    {count > 0 && <PNotification key={count}%%attrs%% action={
+      <PButton variant="secondary" onClick={() => setRead(true)}>{read ? '已读' : '标为已读'}</PButton>
+    }>小林评论了你的文章《山间日落》。</PNotification>}
+  </>
+}
+</example>

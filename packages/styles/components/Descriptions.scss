@@ -1,0 +1,23 @@
+.p-descriptions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--p-foreground);
+  font: 400 14px/1.5 var(--p-font-sans);
+  overflow-wrap: anywhere;
+
+  > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 12px;
+    padding-block: 8px;
+  }
+
+  dt {
+    color: var(--p-foreground-secondary);
+  }
+
+  dd {
+    margin: 0;
+  }
+}

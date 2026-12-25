@@ -1,0 +1,21 @@
+.p-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--p-foreground);
+  font: 400 14px/1.5 var(--p-font-sans);
+  overflow-wrap: anywhere;
+
+  > li {
+    padding-block: 12px;
+
+    & + li {
+      border-top: 1px solid var(--p-border);
+    }
+  }
+
+  &--empty {
+    text-align: center;
+    color: var(--p-foreground-secondary);
+  }
+}

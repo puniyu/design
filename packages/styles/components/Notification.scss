@@ -1,0 +1,26 @@
+.p-notification {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(360px, 100%);
+  padding: 16px;
+  border: 1px solid var(--p-border);
+  border-radius: var(--p-radius-lg);
+  background: var(--p-surface-raised);
+  box-shadow: var(--p-shadow-lg);
+  color: var(--p-foreground-secondary);
+  font: 400 14px/1.5 var(--p-font-sans);
+  overflow-wrap: anywhere;
+
+  strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--p-foreground);
+    font-weight: 600;
+  }
+
+  > button { flex: none; min-width: 44px; min-height: 44px; }
+  &__action { margin-top: 12px; }
+}

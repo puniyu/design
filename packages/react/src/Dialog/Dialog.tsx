@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type KeyboardEvent } from 'react'
 import { PButton } from '../Button/Button'
-import { focusable, type Content, renderContent } from '../overlay/content'
+import { focusable, showDialog, type Content, renderContent } from '../overlay/content'
 
 export type DialogProps = Omit<ComponentPropsWithoutRef<'dialog'>, 'children' | 'open'> & {
   open: boolean
@@ -18,10 +18,11 @@ export function PDialog({ open, onOpenChange, title, beforeClose, children, foot
   const pending = useRef<symbol | null>(null)
   useLayoutEffect(() => {
     const element = dialog.current!
-    if (open && !element.open) element.showModal()
+    const restore = open && !element.open ? showDialog(element) : undefined
     return () => {
       pending.current = null
       if (element.open) element.close()
+      restore?.()
     }
   }, [open])
 
