@@ -106,7 +106,7 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{ButtonVariant, Size, button, styles::color};
 
 button(%%text%%)
@@ -117,7 +117,7 @@ button(%%text%%)
     .on_press(|| println!("点击"))
 </example>
 
-<example framework="rust" variant="icon">
+<example framework="nsh" variant="icon">
 use puniyu_design::{ButtonVariant, Size, button, styles::color};
 
 button("+")

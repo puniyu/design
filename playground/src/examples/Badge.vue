@@ -29,7 +29,7 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{LabelVariant, badge, styles::color};
 
 badge(%%text%%).variant(LabelVariant::%%variant%%)

@@ -22,7 +22,7 @@ const value = ref('2026-04-12')
   </div>
 </template>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{button, date_picker, Variant};
 {
     let value = signal("2026-04-12".to_string());

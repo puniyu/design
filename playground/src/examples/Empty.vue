@@ -92,23 +92,23 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{empty};
 
-empty().message(%%rs:message%%)
+empty().message(%%nsh:message%%)
 </example>
 
-<example framework="rust" variant="action">
+<example framework="nsh" variant="action">
 use puniyu_design::{button, empty};
 
 {
     let done = signal(false);
     dynamic(move || {
         if done.get() {
-            text(%%rs:result%%).role(AccessibilityRole::Status).into_element()
+            text(%%nsh:result%%).role(AccessibilityRole::Status).into_element()
         } else {
-            empty().message(%%rs:message%%)
-                .action(button(%%rs:action%%).on_press(move || done.set(true)))
+            empty().message(%%nsh:message%%)
+                .action(button(%%nsh:action%%).on_press(move || done.set(true)))
                 .into_element()
         }
     })

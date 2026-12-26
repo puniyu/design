@@ -50,7 +50,7 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{ToastOptions, ToastType, Variant, button, dialog, toast, toast_host};
 
 {

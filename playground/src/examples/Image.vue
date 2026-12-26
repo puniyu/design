@@ -60,7 +60,7 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{Variant, button};
 
 {
@@ -83,11 +83,11 @@ use puniyu_design::{Variant, button};
         }
     }
     let landscape = nsh_core::element::ImageSrc::rgba(960, 540, pixels);
-    let broken = signal(%%rs:broken%%);
+    let broken = signal(%%nsh:broken%%);
     dynamic(move || {
         let src = if broken.get() { "".into() } else { landscape.clone() };
         view().gap(px(12.0))
-            .child(puniyu_design::image(src, "暮色中的山谷").width(%%rs:width%% as f32).preview(%%rs:preview%%))
+            .child(puniyu_design::image(src, "暮色中的山谷").width(%%nsh:width%% as f32).preview(%%nsh:preview%%))
             .child(button(if broken.get() { "恢复图片" } else { "模拟加载失败" })
                 .variant(Variant::Secondary).on_press(move || broken.set(!broken.get())))
     })

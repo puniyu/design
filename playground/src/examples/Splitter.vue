@@ -50,11 +50,11 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{SplitAxis, splitter};
 
 {
-    let value = signal(%%rs:value%%);
+    let value = signal(%%nsh:value%%);
     splitter(value,
         text(move || format!("目录 {}%", value.get())),
         text(move || format!("正文 {}%", 100 - value.get())),

@@ -54,15 +54,15 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{card};
 
 {
-    let mut report = card(text(%%rustText%%));
-    if %%rs:header%% {
+    let mut report = card(text(%%nshText%%));
+    if %%nsh:header%% {
         report = report.header(text("项目周报"));
     }
-    if %%rs:footer%% {
+    if %%nsh:footer%% {
         report = report.footer(text("更新于今天 10:30"));
     }
     report

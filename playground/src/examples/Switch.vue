@@ -61,15 +61,15 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{switch, Size};
 
 {
     let value = signal(%%enabled%%);
     switch("自动保存")
         .checked(value)
-        .size(Size::%%rustSize%%)
-        .disabled(%%rs:disabled%%)
+        .size(Size::%%nshSize%%)
+        .disabled(%%nsh:disabled%%)
         .on_value_change(move |next| value.set(next))
 }
 </example>

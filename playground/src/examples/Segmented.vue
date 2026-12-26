@@ -61,7 +61,7 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{segmented, ChoiceOption, Size};
 
 {
@@ -72,8 +72,8 @@ use puniyu_design::{segmented, ChoiceOption, Size};
         ChoiceOption::new(2, "网格"),
     ];
     segmented("视图", items, value)
-        .size(Size::%%rustSize%%)
-        .disabled(%%rs:disabled%%)
+        .size(Size::%%nshSize%%)
+        .disabled(%%nsh:disabled%%)
         .on_value_change(move |next| value.set(next))
 }
 </example>

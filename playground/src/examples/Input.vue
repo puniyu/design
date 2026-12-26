@@ -101,11 +101,11 @@ const example = computed(() => fieldExample('PInput', field.value[0],
   </Playground>
 </template>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{input, InputType, styles::color, Size};
 {
     let label = "%%label%%";
-    let invalid = %%rs:aria-invalid%%;
+    let invalid = %%nsh:aria-invalid%%;
     let kind = match "%%type%%" {
         "search" => InputType::Search,
         "password" => InputType::Password,
@@ -124,8 +124,8 @@ use puniyu_design::{input, InputType, styles::color, Size};
             .child(text(label).on_press(move || target.focus()))
             .child(text(move || if kind == InputType::Password { String::new() } else { format!("{} 字符", value.get().chars().count()) })))
         .child(input(value).kind(kind).label(label).element_ref(target)
-            .placeholder(%%rs:placeholder%%).size(Size::%%rustSize%%)
-            .disabled(%%rs:disabled%%).readonly(%%rs:readonly%%).invalid(invalid).described_by(error))
+            .placeholder(%%nsh:placeholder%%).size(Size::%%nshSize%%)
+            .disabled(%%nsh:disabled%%).readonly(%%nsh:readonly%%).invalid(invalid).described_by(error))
         .child(when(move || invalid, move || {
             text("%%error%%").element_ref(&error).text_color(AdaptiveColor::rgb(danger.light, danger.dark))
         }))

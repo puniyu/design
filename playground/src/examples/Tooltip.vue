@@ -21,8 +21,8 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{tooltip};
 
-tooltip(%%rustText%%, %%rs:content%%)
+tooltip(%%nshText%%, %%nsh:content%%)
 </example>

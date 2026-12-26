@@ -61,7 +61,7 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{ScrollAxis, scroll_area};
 
 {
@@ -71,6 +71,6 @@ use puniyu_design::{ScrollAxis, scroll_area};
         ScrollAxis::Both => view().min_w(px(1200.0)),
         ScrollAxis::Vertical => view(),
     }.children((1..=20).map(|i| text(format!("第 {i} 章")).py(px(8.0))));
-    scroll_area(chapters).label("文章目录").axis(axis).max_height(%%rs:maxHeight%% as f32)
+    scroll_area(chapters).label("文章目录").axis(axis).max_height(%%nsh:maxHeight%% as f32)
 }
 </example>

@@ -31,7 +31,7 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{Size, button, popover};
 
 popover("查看权限", |close| {

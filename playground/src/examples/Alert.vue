@@ -28,8 +28,8 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{FeedbackStatus, alert};
 
-alert(%%rustText%%).status(FeedbackStatus::%%case:type%%)
+alert(%%nshText%%).status(FeedbackStatus::%%case:type%%)
 </example>

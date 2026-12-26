@@ -33,7 +33,7 @@ async function checkUsername(value: unknown) {
   </PForm>
 </template>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{form, form_item, input};
 {
     let username = signal(String::new());

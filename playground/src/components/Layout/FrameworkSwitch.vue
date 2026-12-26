@@ -6,7 +6,7 @@ const framework = defineModel<string>('framework', { required: true })
 <template>
   <div class="framework" role="group" aria-label="示例框架">
     <button v-for="name in frameworks" :key="name" class="tool" type="button" :aria-pressed="framework === name" @click="framework = name">
-      {{ name.charAt(0).toUpperCase() + name.slice(1) }}
+      {{ name === 'nsh' ? 'NSH' : name.charAt(0).toUpperCase() + name.slice(1) }}
     </button>
   </div>
 </template>

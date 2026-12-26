@@ -24,8 +24,8 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{spinner};
 
-spinner().label(%%rs:label%%)
+spinner().label(%%nsh:label%%)
 </example>

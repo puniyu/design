@@ -60,15 +60,15 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{button, timeline};
 
 {
-    let events: &[(&str, &str)] = match %%rs:events%% {
+    let events: &[(&str, &str)] = match %%nsh:events%% {
         "订单配送" => &[("08:15", "仓库出库"), ("12:30", "到达配送站"), ("14:10", "正在派送"), ("15:25", "已签收")],
         _ => &[("09:20", "提交初稿"), ("10:30", "完成审核"), ("11:00", "发布文章")],
     };
-    let reverse = signal(%%rs:reverse%%);
+    let reverse = signal(%%nsh:reverse%%);
     dynamic(move || {
         let mut rows = timeline();
         let mut entries = events.to_vec();
@@ -76,7 +76,7 @@ use puniyu_design::{button, timeline};
             entries.reverse();
         }
         for (time, label) in entries {
-            rows = rows.item(%%rs:showTime%%.then_some(time), text(label));
+            rows = rows.item(%%nsh:showTime%%.then_some(time), text(label));
         }
         view().gap(px(12.0)).child(rows)
             .child(button(if reverse.get() { "最早优先" } else { "最新优先" })

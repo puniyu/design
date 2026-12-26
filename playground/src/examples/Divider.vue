@@ -58,13 +58,13 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{divider};
 
 view().w_full().child(text("草稿")).child(divider()).child(text("已发布"))
 </example>
 
-<example framework="rust" variant="vertical">
+<example framework="nsh" variant="vertical">
 use puniyu_design::{DividerOrientation, divider};
 
 view().flex_row().items_center().gap(px(4.0))

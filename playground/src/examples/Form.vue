@@ -32,7 +32,7 @@ function checkEmail(value: unknown) {
   </PForm>
 </template>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{form, form_item, input, InputType};
 {
     let nickname = signal("小樱".to_string());

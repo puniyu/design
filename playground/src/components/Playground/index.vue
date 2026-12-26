@@ -5,7 +5,7 @@ import {
   componentNameKey, examplesKey, frameworkKey,
   controlDefaults, normalizeControls, type Control, type Values,
 } from './definePlayground'
-import { rustSnippets, rustTokens } from './rust'
+import { nshSnippets, nshTokens } from './nsh'
 import Code from './Code.vue'
 import Controls from './Controls.vue'
 
@@ -67,10 +67,10 @@ const selected = computed(() => {
   const blocks = examples.value[framework.value]
   const code = blocks?.[variant] ?? blocks?.default ?? ''
   const attrs = Object.entries(bindings.value).map(([key, value]) => ` ${key}={${JSON.stringify(value)}}`).join('')
-  const replacements: Record<string, string> = framework.value === 'rust'
-    ? { ...tokens, ...rustTokens({ ...bindings.value, ...values.value }, label.value ?? String(values.value.text ?? '')) }
+  const replacements: Record<string, string> = framework.value === 'nsh'
+    ? { ...tokens, ...nshTokens({ ...bindings.value, ...values.value }, label.value ?? String(values.value.text ?? '')) }
     : { attrs, text: JSON.stringify(label.value ?? ''), ...tokens }
-  return code.replace(/%%((?:rs:|case:)?[\w-]+)%%/g, (match, key) => Object.hasOwn(replacements, key) ? replacements[key]! : match)
+  return code.replace(/%%((?:nsh:|case:)?[\w-]+)%%/g, (match, key) => Object.hasOwn(replacements, key) ? replacements[key]! : match)
 })
 
 function update(next: Values) {
@@ -97,7 +97,7 @@ function markup() {
 function snippets() {
   if (framework.value !== 'vue') {
     const full = selected.value
-    if (framework.value === 'rust') return rustSnippets(full)
+    if (framework.value === 'nsh') return nshSnippets(full)
     const short = framework.value === 'react' ? reactTemplate(full) : full
     return { short: short || full, full }
   }

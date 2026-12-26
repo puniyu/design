@@ -22,7 +22,7 @@ const value = ref<number | null>(3)
   </div>
 </template>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{button, input_number, Variant};
 {
     let value = signal(Some(3.0));

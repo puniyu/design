@@ -133,20 +133,20 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust" variant="native">
+<example framework="nsh" variant="native">
 use puniyu_design::{select, ChoiceOption, Size};
 
 {
     let value = signal(%%minutes%%);
     let options = %%options%%.map(|n| ChoiceOption::new(n, format!("提前 {n} 分钟")));
     select("提醒时间", options, value)
-        .size(Size::%%rustSize%%)
-        .disabled(%%rs:disabled%%)
+        .size(Size::%%nshSize%%)
+        .disabled(%%nsh:disabled%%)
         .on_value_change(move |next| value.set(next))
 }
 </example>
 
-<example framework="rust" variant="searchable">
+<example framework="nsh" variant="searchable">
 use puniyu_design::{searchable_select, ChoiceOption, Size};
 
 {
@@ -156,13 +156,13 @@ use puniyu_design::{searchable_select, ChoiceOption, Size};
         ChoiceOption::new(n, label).disabled(n == 15)
     });
     searchable_select("提醒时间", options, value, "选择提醒时间")
-        .size(Size::%%rustSize%%)
-        .disabled(%%rs:disabled%%)
+        .size(Size::%%nshSize%%)
+        .disabled(%%nsh:disabled%%)
         .on_value_change(move |next| value.set(next))
 }
 </example>
 
-<example framework="rust" variant="multiple">
+<example framework="nsh" variant="multiple">
 use puniyu_design::{multiple_select, ChoiceOption, Size};
 
 {
@@ -172,8 +172,8 @@ use puniyu_design::{multiple_select, ChoiceOption, Size};
         ChoiceOption::new(n, label).disabled(n == 15)
     });
     multiple_select("提醒时间", options, value, "选择提醒时间")
-        .size(Size::%%rustSize%%)
-        .disabled(%%rs:disabled%%)
+        .size(Size::%%nshSize%%)
+        .disabled(%%nsh:disabled%%)
         .on_value_change(move |next| value.set(next))
 }
 </example>

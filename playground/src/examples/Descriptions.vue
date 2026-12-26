@@ -65,17 +65,17 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{button, descriptions};
 
 {
-    let contact = %%rs:contact%%;
+    let contact = %%nsh:contact%%;
     let (name, phone) = match contact {
         "寄件人" => ("陆遥", "136 0000 5678"),
         "紧急联系人" => ("陈月", "159 0000 9012"),
         _ => ("林晓", "138 0000 1234"),
     };
-    let show = signal(%%rs:showPhone%%);
+    let show = signal(%%nsh:showPhone%%);
     view().w_full().gap(px(12.0))
         .child(descriptions()
             .item(contact, text(name))

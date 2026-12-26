@@ -82,7 +82,7 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{Variant, button, notification};
 
 {
@@ -91,8 +91,8 @@ use puniyu_design::{Variant, button, notification};
         .child(button("显示通知").on_press(move || count.update(|n| *n += 1)))
         .child(dynamic(move || (count.get() > 0).then(|| {
             let read = signal(false);
-            notification(%%rs:title%%, "小林评论了你的文章《山间日落》。")
-                .duration(%%rs:duration%%)
+            notification(%%nsh:title%%, "小林评论了你的文章《山间日落》。")
+                .duration(%%nsh:duration%%)
                 .action(move || dynamic(move || {
                     button(if read.get() { "已读" } else { "标为已读" })
                         .variant(Variant::Secondary)

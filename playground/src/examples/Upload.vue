@@ -23,7 +23,7 @@ function simulateUpload(_file: File, signal: AbortSignal) {
   <PUpload multiple accept="image/png,image/jpeg" :max-size="5 * 1024 * 1024" :request="simulateUpload" />
 </template>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{upload};
 {
     view().gap(px(8.))

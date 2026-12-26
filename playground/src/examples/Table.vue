@@ -53,7 +53,7 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{TableColumn, table};
 
 {

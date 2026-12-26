@@ -44,13 +44,13 @@ const example = computed(() => `<label for="colorpicker">主题色</label>
   </Playground>
 </template>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{color_picker, Size};
 {
     let value = signal(%%value%%.to_string());
     view().w_full().max_w(px(320.)).gap(px(8.))
         .child(text("主题色"))
-        .child(color_picker(value).label("主题色").size(Size::%%rustSize%%).disabled(%%rs:disabled%%))
+        .child(color_picker(value).label("主题色").size(Size::%%nshSize%%).disabled(%%nsh:disabled%%))
 }
 </example>
 

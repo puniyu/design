@@ -81,13 +81,13 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{radio, Size};
 
 {
     let delivery = signal(%%delivery%%);
     let options = %%options%%;
-    let disabled = %%rs:disabled%%;
+    let disabled = %%nsh:disabled%%;
     let mut group = view()
         .role(AccessibilityRole::Radiogroup)
         .label("配送方式")
@@ -111,7 +111,7 @@ use puniyu_design::{radio, Size};
     for option in options {
         group = group.child(
             radio(option)
-                .size(Size::%%rustSize%%)
+                .size(Size::%%nshSize%%)
                 .disabled(disabled)
                 .checked(move || delivery.get() == option)
                 .on_value_change(move |_| delivery.set(option)),

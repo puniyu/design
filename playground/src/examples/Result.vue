@@ -69,7 +69,7 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{FeedbackStatus, button, result};
 
 {
@@ -82,7 +82,7 @@ use puniyu_design::{FeedbackStatus, button, result};
             FeedbackStatus::Info => ("等待保存", "草稿尚未同步。", "保存"),
         };
         let mut panel = result(title).status(status.get());
-        if %%rs:showMessage%% {
+        if %%nsh:showMessage%% {
             panel = panel.message(message);
         }
         panel.action(button(action).on_press(move || {

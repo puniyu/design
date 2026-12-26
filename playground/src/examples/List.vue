@@ -63,16 +63,16 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{button, list};
 
 {
-    let tasks: &[&str] = match %%rs:tasks%% {
+    let tasks: &[&str] = match %%nsh:tasks%% {
         "会议准备" => &["预订会议室", "发送议程", "检查投影设备"],
         "出行清单" => &["确认车次", "携带证件", "整理行李", "预约接送"],
         _ => &["校对标题", "检查链接"],
     };
-    let done = signal(%%rs:empty%%);
+    let done = signal(%%nsh:empty%%);
     dynamic(move || {
         let mut rows = list().empty(text("全部任务已完成"));
         if !done.get() {

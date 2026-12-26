@@ -22,7 +22,7 @@ const value = ref(50)
   </div>
 </template>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{button, slider, Variant};
 {
     let value = signal(50.0);

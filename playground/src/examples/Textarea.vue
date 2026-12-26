@@ -95,11 +95,11 @@ const example = computed(() => fieldExample('PTextarea', label.value,
   </Playground>
 </template>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{textarea, styles::color, Size};
 {
     let label = "%%label%%";
-    let invalid = %%rs:aria-invalid%%;
+    let invalid = %%nsh:aria-invalid%%;
     let initial = match label {
         "备注" => "周五前完成首页设计。\n记得补充深色主题的截图。",
         "会议纪要" => "本次会议纪要已归档。\n如需更正，请联系记录人。",
@@ -115,9 +115,9 @@ use puniyu_design::{textarea, styles::color, Size};
         .child(view().flex_row().gap(px(8.))
             .child(text(label).on_press(move || target.focus()))
             .child(text(move || format!("{} / 200", value.get().encode_utf16().count()))))
-        .child(textarea(value).rows(%%rs:rows%%).max_length(200).label(label).element_ref(target)
-            .placeholder(%%rs:placeholder%%).size(Size::%%rustSize%%)
-            .disabled(%%rs:disabled%%).readonly(%%rs:readonly%%).invalid(invalid).described_by(error))
+        .child(textarea(value).rows(%%nsh:rows%%).max_length(200).label(label).element_ref(target)
+            .placeholder(%%nsh:placeholder%%).size(Size::%%nshSize%%)
+            .disabled(%%nsh:disabled%%).readonly(%%nsh:readonly%%).invalid(invalid).described_by(error))
         .child(when(move || invalid, move || {
             text("%%error%%").element_ref(&error).text_color(AdaptiveColor::rgb(danger.light, danger.dark))
         }))

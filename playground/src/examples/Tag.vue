@@ -29,7 +29,7 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{LabelVariant, tag, styles::color};
 
 tag(%%text%%).variant(LabelVariant::%%variant%%)

@@ -24,8 +24,8 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{progress};
 
-progress(%%rs:value%% as f32).label(%%rs:label%%)
+progress(%%nsh:value%% as f32).label(%%nsh:label%%)
 </example>

@@ -67,13 +67,13 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{Size, Variant, button, button_group};
 
 {
     let count = signal(%%count%%);
-    let disabled = %%rs:disabled%%;
-    let size = Size::%%rustSize%%;
+    let disabled = %%nsh:disabled%%;
+    let size = Size::%%nshSize%%;
     view().gap(px(12.0))
         .child(button_group("编辑操作", [
             button("添加").variant(Variant::Secondary).size(size).disabled(disabled)

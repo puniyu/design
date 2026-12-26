@@ -61,7 +61,7 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{radio_group, ChoiceOption, Size};
 
 {
@@ -72,8 +72,8 @@ use puniyu_design::{radio_group, ChoiceOption, Size};
         ChoiceOption::new(2, "快递"),
     ];
     radio_group("配送方式", items, value)
-        .size(Size::%%rustSize%%)
-        .disabled(%%rs:disabled%%)
+        .size(Size::%%nshSize%%)
+        .disabled(%%nsh:disabled%%)
         .on_value_change(move |next| value.set(next))
 }
 </example>

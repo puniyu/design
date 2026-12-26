@@ -22,7 +22,7 @@ const value = ref('09:30')
   </div>
 </template>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{button, time_picker, Variant};
 {
     let value = signal("09:30".to_string());

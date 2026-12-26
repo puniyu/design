@@ -65,7 +65,7 @@ export default function Example() {
 }
 </example>
 
-<example framework="rust">
+<example framework="nsh">
 use puniyu_design::{cascader, ChoiceOption, Size};
 
 {
@@ -78,8 +78,8 @@ use puniyu_design::{cascader, ChoiceOption, Size};
         ChoiceOption::new("dev", "开发").children([ChoiceOption::new("components", "组件")]),
     ];
     cascader("分类", items, value)
-        .size(Size::%%rustSize%%)
-        .disabled(%%rs:disabled%%)
+        .size(Size::%%nshSize%%)
+        .disabled(%%nsh:disabled%%)
         .on_value_change(move |next| value.set(next))
 }
 </example>
