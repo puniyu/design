@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
+import 'button.dart';
+
 class PTreeItem<T extends Object> {
   const PTreeItem({
     required this.value,
@@ -179,58 +181,69 @@ class _TreeState<T extends Object> extends State<PTree<T>> {
         onExpand: !disabled && row.open == false ? () => toggle(row) : null,
         onCollapse: !disabled && row.open == true ? () => toggle(row) : null,
         excludeSemantics: true,
-        child: Material(
-          color: disabled
-              ? c.disabledBackground
-              : chosen
-              ? c.accentBackground
-              : Colors.transparent,
-          borderRadius: Sakura.radius,
-          child: InkWell(
-            canRequestFocus: false,
+        child: focusFrame(
+          color: c.focus,
+          focused: highlight && !disabled,
+          radius: 8,
+          child: Material(
+            color: disabled
+                ? c.disabledBackground
+                : chosen
+                ? c.accentBackground
+                : Colors.transparent,
             borderRadius: Sakura.radius,
-            hoverColor: c.surfaceHover,
-            highlightColor: c.surfaceActive,
-            onTap: disabled ? null : () => select(item.value),
-            child: Container(
-              foregroundDecoration: BoxDecoration(
-                border: highlight
-                    ? Border.all(color: c.focus, width: 2)
-                    : chosen
-                    ? BorderDirectional(start: BorderSide(color: fg, width: 2))
-                    : null,
-              ),
-              padding: EdgeInsetsDirectional.only(start: row.depth * 16.0),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: disabled || !branch ? null : () => toggle(row),
-                    child: SizedBox.square(
+            child: InkWell(
+              canRequestFocus: false,
+              borderRadius: Sakura.radius,
+              hoverColor: c.surfaceHover,
+              highlightColor: c.surfaceActive,
+              onTap: disabled ? null : () => select(item.value),
+              child: Container(
+                foregroundDecoration: BoxDecoration(
+                  border: chosen
+                      ? BorderDirectional(
+                          start: BorderSide(color: fg, width: 2),
+                        )
+                      : null,
+                ),
+                padding: EdgeInsetsDirectional.only(start: row.depth * 16.0),
+                child: Row(
+                  children: [
+                    SizedBox.square(
                       dimension: height,
                       child: branch
-                          ? Icon(
-                              row.open!
-                                  ? Icons.expand_more
-                                  : Icons.chevron_right,
-                              color: fg,
-                              size: 20,
+                          ? Focus(
+                              canRequestFocus: false,
+                              descendantsAreFocusable: false,
+                              child: PButton.icon(
+                                variant: PButtonVariant.ghost,
+                                label: row.open! ? '收起' : '展开',
+                                onPressed: disabled ? null : () => toggle(row),
+                                icon: Icon(
+                                  row.open!
+                                      ? Icons.expand_more
+                                      : Icons.chevron_right,
+                                  color: fg,
+                                ),
+                              ),
                             )
                           : null,
                     ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      item.label,
-                      style: TextStyle(
-                        fontSize: 14,
-                        height: 1.5,
-                        color: fg,
-                        fontWeight: chosen ? FontWeight.w600 : FontWeight.w400,
+                    Expanded(
+                      child: Text(
+                        item.label,
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.5,
+                          color: fg,
+                          fontWeight: chosen
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -251,6 +264,7 @@ class _TreeState<T extends Object> extends State<PTree<T>> {
           padding: const EdgeInsets.all(4),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            spacing: 4,
             children: rows.map(buildRow).toList(),
           ),
         ),

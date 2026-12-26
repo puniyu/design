@@ -1,7 +1,8 @@
+@use 'Picker';
 @use '../mixins' as styles;
 
 .p-color-picker {
-  @include styles.text-field;
+  @include styles.picker-field;
 
   color-scheme: var(--p-color-scheme);
   &:enabled { cursor: pointer; }

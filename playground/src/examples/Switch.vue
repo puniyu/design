@@ -40,9 +40,6 @@ const example = computed(() => {
     <template #default>
       <PSwitch v-model="enabled" v-bind="values">自动保存</PSwitch>
     </template>
-    <template #status>
-      <output>{{ enabled ? '已开启' : '已关闭' }}</output>
-    </template>
     <template #presets>
       <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
     </template>

@@ -39,7 +39,7 @@ export function PTreeSelect<T extends Value>({ items, value, onValueChange, disa
     }
   }, [open, id])
 
-  return <div className="p-select-wrap">
+  return <div className="p-select-wrap" data-size={size}>
     <input aria-label={label} {...props} ref={trigger} className={classes('p-select p-tree-select', className)} data-size={size}
       disabled={disabled} form={form} aria-required={required} value={selected?.label ?? ''} inputMode="none"
       autoComplete="off" role="combobox" aria-haspopup="tree" aria-expanded={open} aria-controls={open ? id : undefined}

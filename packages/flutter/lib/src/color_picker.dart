@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
+import 'picker_button.dart';
 
 final _hex = RegExp(r'^#[0-9a-fA-F]{6}$');
 
@@ -42,10 +43,10 @@ class PColorPicker extends StatelessWidget {
         Semantics(
           label: label,
           value: display,
-          child: PButton(
+          child: PickerButton(
             size: size,
             focusNode: focusNode,
-            variant: PButtonVariant.secondary,
+            icon: Icons.palette_outlined,
             disabled: disabled,
             onPressed: onChanged == null
                 ? null
@@ -61,7 +62,7 @@ class PColorPicker extends StatelessWidget {
                     if (result != display) current.onChanged?.call(result);
                   },
             child: Opacity(
-              opacity: disabled ? .5 : 1,
+              opacity: disabled || onChanged == null ? .5 : 1,
               child: Container(
                 width: 48,
                 height: size.heightOf(context) - 14,

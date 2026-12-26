@@ -57,7 +57,7 @@ defineExpose({ focus: () => trigger.value?.focus() })
 </script>
 
 <template>
-  <div class="p-select-wrap">
+  <div class="p-select-wrap" :data-size="size">
     <input ref="trigger" :aria-label="label" v-bind="$attrs" class="p-select p-tree-select" :data-size="size"
       :disabled="disabled" :form="form" :aria-required="required" :value="selected?.label ?? ''" inputmode="none"
       autocomplete="off" role="combobox" aria-haspopup="tree" :aria-expanded="open" :aria-controls="open ? id : undefined"

@@ -7,7 +7,7 @@
   color: var(--p-foreground);
   overflow-x: auto;
 
-  &:focus-visible { outline: 2px solid var(--p-focus); }
+  &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; }
   > table { width: 100%; border-collapse: collapse; }
 
   > table > :is(thead, tbody) > tr > :is(th, td) {

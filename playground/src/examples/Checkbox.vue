@@ -1,5 +1,5 @@
 <script lang="ts">
-import { type PlaygroundMeta, type Values, sizes, type Size, formAttrs } from '@/components/Playground/definePlayground'
+import { type PlaygroundMeta, sizes, type Size, formAttrs } from '@/components/Playground/definePlayground'
 
 export const meta = { title: '复选框', group: '表单', order: 40, custom: true } satisfies PlaygroundMeta
 </script>
@@ -50,19 +50,10 @@ const example = computed(() => {
   >{{ channel }}</PCheckbox>
 </fieldset>`
 })
-
-const share = computed(() => ({
-  controls: { single: false, all: false },
-  values: { single: single.value, all: count.value === channels.length },
-  restore(state: Values) {
-    if (typeof state.single === 'boolean') single.value = state.single
-    if (state.all) selected.value = [...channels]
-  },
-}))
 </script>
 
 <template>
-  <Playground :share v-model:values="values" :controls="{ size: sizes, disabled: false }"
+  <Playground v-model:values="values" :controls="{ size: sizes, disabled: false }"
     :tokens="tokens" :variant="single ? 'single' : 'group'"
     :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
@@ -77,10 +68,6 @@ const share = computed(() => ({
             name="channels" :value="channel" v-bind="values">{{ channel }}</PCheckbox>
         </div>
       </fieldset>
-    </template>
-    <template #status>
-      <output v-if="single">{{ checked ? '已选中' : '未选中' }}</output>
-      <output v-else>已选 {{ count }} / {{ channels.length }}</output>
     </template>
     <template #controls>
       <label>选择模式

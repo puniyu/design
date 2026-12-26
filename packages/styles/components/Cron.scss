@@ -1,0 +1,116 @@
+@use '../mixins' as styles;
+
+.p-cron {
+  gap: var(--p-spacing-sm);
+
+  > .p-input-group, > .p-input-group > .p-input, .p-cron-trigger {
+    transition-property: border-color;
+  }
+
+  > .p-input-group {
+    padding-right: 0;
+    > .p-input { font-family: var(--p-font-mono); }
+  }
+
+  .p-cron-trigger {
+    @include styles.picker-icon;
+
+    margin: -1px;
+    color: var(--p-foreground-secondary);
+  }
+
+  > [role='status']:empty { position: absolute; }
+}
+
+.p-cron-popup.p-popover {
+  container-type: inline-size;
+  width: min(480px, calc(100dvw - 16px));
+  padding: var(--p-spacing-md);
+
+  > * + * { margin-top: var(--p-spacing-md); }
+  code { font-family: var(--p-font-mono); }
+}
+
+.p-cron-overview, .p-cron-row, .p-cron-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p-spacing-sm);
+}
+
+.p-cron-overview {
+  > :first-child {
+    padding: 2px var(--p-spacing-sm);
+    border-radius: var(--p-radius-sm);
+    background: var(--p-surface-muted);
+    color: var(--p-foreground-secondary);
+    font: var(--p-font-small-label);
+  }
+
+  > :last-child { flex: 1 1 12rem; }
+}
+
+.p-cron-fields {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--p-spacing-sm);
+
+  @container (width < 400px) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @container (width < 192px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  > .p-button {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    font: var(--p-font-small-label);
+
+    &[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--p-danger-foreground); }
+  }
+
+  code {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: var(--p-font-code);
+  }
+}
+
+.p-cron-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--p-spacing-md);
+  padding: var(--p-spacing-md);
+  border-radius: var(--p-radius-lg);
+  background: var(--p-surface-muted);
+
+  &:focus-visible {
+    outline: 2px solid var(--p-focus);
+    outline-offset: 2px;
+  }
+
+  code { white-space: pre-wrap; }
+  [role='status'] > div { color: var(--p-danger-foreground); }
+}
+
+.p-cron-row {
+  > label {
+    flex: 1 1 7rem;
+    min-width: 0;
+    font: var(--p-font-label);
+  }
+
+  > .p-button[aria-pressed] {
+    padding-inline: var(--p-spacing-sm);
+    min-width: max(40px, var(--height));
+  }
+
+  > .p-button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px currentColor; }
+}

@@ -34,7 +34,6 @@ select {
   padding-inline: 8px;
   font: inherit;
 }
-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (width < 460px) {
   strong { flex: 1 0 80%; }
   select { margin-left: 0; margin-right: auto; }

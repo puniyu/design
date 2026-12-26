@@ -1,5 +1,5 @@
 <script lang="ts">
-import { type PlaygroundMeta, type Values, sizes, type Size, formAttrs } from '@/components/Playground/definePlayground'
+import { type PlaygroundMeta, sizes, type Size, formAttrs } from '@/components/Playground/definePlayground'
 
 export const meta = { title: '日期范围选择器', group: '表单', order: 76, custom: true } satisfies PlaygroundMeta
 </script>
@@ -14,7 +14,6 @@ const value = ref<[string, string]>(['2026-04-12', '2026-04-18'])
 const values = ref({ size: 'md' as Size, disabled: false, readonly: false, bounded: true })
 
 function reset(preset: typeof presets[number] = presets[0]) {
-  activePreset.value = preset
   value.value = preset === '未选择' ? ['', ''] : preset === '日期倒序' ? ['2026-04-18', '2026-04-12']
     : preset === '超出范围' ? ['2025-12-31', '2026-04-18'] : ['2026-04-12', '2026-04-18']
   values.value = { size: 'md', disabled: preset === '禁用', readonly: preset === '只读', bounded: true }
@@ -34,20 +33,10 @@ const setupCode = computed(() => `import { ref } from 'vue'
 
 const value = ref<[string, string]>([${tokens.value.start}, ${tokens.value.end}])`)
 const example = computed(() => `<PDateRangePicker v-model="value"${tokens.value.attrs}${values.value.readonly ? ' readonly' : ''} />`)
-
-const activePreset = ref<typeof presets[number]>(presets[0])
-const share = computed(() => ({
-  controls: { rangePreset: presets },
-  values: { rangePreset: activePreset.value },
-  restore(state: Values) {
-    const preset = presets.find(item => item === state.rangePreset)
-    if (preset) reset(preset)
-  },
-}))
 </script>
 
 <template>
-  <Playground :share v-model:values="values" :controls="{ size: sizes, disabled: false, readonly: false, bounded: true }"
+  <Playground v-model:values="values" :controls="{ size: sizes, disabled: false, readonly: false, bounded: true }"
     :tokens="tokens" :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
       <PDateRangePicker v-model="value" v-bind="bounds" :size="values.size" :disabled="values.disabled" :readonly="values.readonly" />

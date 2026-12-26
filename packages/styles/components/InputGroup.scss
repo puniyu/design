@@ -6,7 +6,7 @@
   border-radius: var(--p-radius-md);
   background: var(--p-surface);
 
-  &:hover { border-color: var(--p-foreground-secondary); }
+  &:has(input:enabled:not([readonly])):hover { border-color: var(--p-foreground-secondary); }
   &:has(input[aria-invalid='true']:enabled) { border-color: var(--p-danger-foreground); }
   &:has(input:focus-visible) {
     outline: 2px solid var(--p-focus);

@@ -14,3 +14,29 @@
     }
   }
 }
+
+@mixin icon-action {
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: var(--icon-bg);
+    height: var(--icon-bg);
+    border-radius: var(--icon-radius);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  &:not(:disabled, [aria-disabled='true'], [aria-busy='true']) {
+    &:hover::before { background: var(--icon-hover, var(--p-surface-hover)); }
+    &:active::before { background: var(--icon-active, var(--p-surface-active)); }
+  }
+
+  > svg {
+    width: var(--icon);
+    height: var(--icon);
+  }
+}

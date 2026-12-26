@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
+import 'picker_button.dart';
 
 int? _parse(String? text) {
   if (text == null ||
@@ -61,10 +62,10 @@ class PTimePicker extends StatelessWidget {
         const SizedBox(height: 6),
         Semantics(
           label: label,
-          child: PButton(
+          child: PickerButton(
             size: size,
             focusNode: focusNode,
-            variant: PButtonVariant.secondary,
+            icon: Icons.access_time,
             disabled: disabled || step <= 0,
             onPressed: onChanged == null
                 ? null
@@ -90,11 +91,7 @@ class PTimePicker extends StatelessWidget {
                       return;
                     if (result != value) current.onChanged?.call(result);
                   },
-            child: Wrap(
-              spacing: 12,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [Text(display), const Icon(Icons.access_time)],
-            ),
+            child: Text(display),
           ),
         ),
       ],
@@ -125,7 +122,8 @@ class _TimeDialogState extends State<_TimeDialog> {
       (((widget.selected ?? widget.first) - widget.first) %
       86400 ~/
       widget.step);
-  double get extent => MediaQuery.textScalerOf(context).scale(16) * 1.5 + 24;
+  double get extent => (MediaQuery.textScalerOf(context).scale(16) * 1.5 + 24)
+      .clamp(48, double.infinity);
   late final scroll = ScrollController(
     initialScrollOffset: start < count ? start * extent : 0,
   );
@@ -144,10 +142,11 @@ class _TimeDialogState extends State<_TimeDialog> {
       title: Text(widget.label),
       content: SizedBox(
         width: 260,
-        height: (extent * count).clamp(0, 320),
+        height: (extent * count + 8).clamp(0, 320),
         child: ListView.builder(
           controller: scroll,
           itemExtent: extent,
+          padding: const EdgeInsets.all(4),
           itemCount: count,
           itemBuilder: (context, i) {
             final seconds = (widget.first + i * widget.step) % 86400;
@@ -155,19 +154,35 @@ class _TimeDialogState extends State<_TimeDialog> {
             final selected = widget.selected == seconds;
             return Semantics(
               selected: selected,
-              child: TextButton(
-                autofocus: i == (start < count ? start : 0),
-                style: TextButton.styleFrom(
-                  foregroundColor: selected
-                      ? c.primaryForeground
-                      : c.foreground,
-                  backgroundColor: selected ? c.primary : null,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: Sakura.radius,
-                  ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: TextButton(
+                  clipBehavior: Clip.none,
+                  autofocus: i == (start < count ? start : 0),
+                  style:
+                      TextButton.styleFrom(
+                        foregroundColor: selected
+                            ? c.primaryForeground
+                            : c.foreground,
+                        overlayColor: Colors.transparent,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: Sakura.radius,
+                        ),
+                      ).copyWith(
+                        backgroundBuilder: buttonFocusBuilder(c.focus),
+                        backgroundColor: WidgetStateProperty.resolveWith((
+                          states,
+                        ) {
+                          if (states.contains(WidgetState.pressed))
+                            return selected ? c.primaryActive : c.surfaceActive;
+                          if (states.contains(WidgetState.hovered))
+                            return selected ? c.primaryHover : c.surfaceHover;
+                          return selected ? c.primary : Colors.transparent;
+                        }),
+                      ),
+                  onPressed: () => Navigator.pop(context, text),
+                  child: Text(text),
                 ),
-                onPressed: () => Navigator.pop(context, text),
-                child: Text(text),
               ),
             );
           },

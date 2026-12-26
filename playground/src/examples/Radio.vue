@@ -49,9 +49,6 @@ const example = computed(() => {
         <PRadio v-for="option in options" :key="option" v-model="delivery" name="delivery" :value="option" v-bind="values">{{ option }}</PRadio>
       </fieldset>
     </template>
-    <template #status>
-      <output>{{ delivery }}</output>
-    </template>
     <template #presets>
       <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
     </template>

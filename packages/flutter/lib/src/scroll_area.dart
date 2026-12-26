@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
+import 'button.dart';
+
 enum PScrollAxis { vertical, horizontal, both }
 
 class PScrollArea extends StatefulWidget {
@@ -103,16 +105,18 @@ class _ScrollAreaState extends State<PScrollArea> {
       child: Focus(
         onFocusChange: (v) => setState(() => focused = v),
         onKeyEvent: handle,
-        child: Container(
-          width: double.infinity,
-          constraints: BoxConstraints(maxHeight: widget.maxHeight),
-          foregroundDecoration: focused
-              ? BoxDecoration(border: Border.all(color: c.focus, width: 2))
-              : null,
-          child: ScrollConfiguration(
-            behavior: ScrollConfiguration.of(context)
-                .copyWith(scrollbars: false),
-            child: content,
+        child: focusFrame(
+          color: c.focus,
+          focused: focused,
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(maxHeight: widget.maxHeight),
+
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context)
+                  .copyWith(scrollbars: false),
+              child: content,
+            ),
           ),
         ),
       ),

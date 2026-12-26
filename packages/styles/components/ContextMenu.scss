@@ -28,7 +28,8 @@
     cursor: pointer;
 
     &:enabled:hover, &:focus-visible { background: var(--p-surface-hover); }
-    &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: -2px; }
+    &:enabled:active { background: var(--p-surface-active); }
+    &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; scroll-margin: 4px; }
     &:disabled { color: var(--p-foreground-secondary); cursor: not-allowed; }
 
     @media (width < 768px), (pointer: coarse) { min-height: var(--p-size-lg); }

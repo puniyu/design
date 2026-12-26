@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
 import { restoreValue } from '../Input/restoreValue'
+import PickerIndicator from '../Input/PickerIndicator.vue'
+
+defineOptions({ inheritAttrs: false })
 
 const { size = 'md' } = defineProps<{
   size?: 'sm' | 'md' | 'lg'
@@ -14,5 +17,8 @@ defineExpose({ focus: () => input.value?.focus() })
 </script>
 
 <template>
-  <input ref="input" v-model="model" @input="restore" type="date" class="p-date-picker" :data-size="size" />
+  <span class="p-picker-wrap" :data-size="size">
+    <input ref="input" v-bind="$attrs" v-model="model" @input="restore" type="date" class="p-date-picker" :data-size="size" />
+    <PickerIndicator type="date" />
+  </span>
 </template>

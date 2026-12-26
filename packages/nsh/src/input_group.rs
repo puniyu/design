@@ -66,6 +66,7 @@ impl IntoElement for InputGroup {
             .ring(px(1.))
             .ring_color(paint(BORDER_CONTROL))
             .hover(|s| s.ring_color(paint(FOREGROUND_SECONDARY)))
+            .active(|s| s.ring(px(2.)))
             .outline(px(2.))
             .outline_offset(px(2.))
             .outline_color(move || {

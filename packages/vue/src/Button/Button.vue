@@ -20,6 +20,11 @@ const {
 const busy = computed(() => (loading && !disabled) || undefined)
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 
+function vButtonContent(button: HTMLButtonElement) {
+  button.toggleAttribute('data-mixed', !!button.querySelector(':scope > svg') &&
+    Array.from(button.childNodes).some(node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()))
+}
+
 function handleClick(event: MouseEvent) {
   if (disabled || loading) {
     event.preventDefault()
@@ -32,6 +37,7 @@ function handleClick(event: MouseEvent) {
 
 <template>
   <button
+    v-button-content
     class="p-button"
     :data-variant="variant"
     :data-size="size"

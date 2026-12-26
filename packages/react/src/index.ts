@@ -1,5 +1,6 @@
 export { PButton } from './Button/Button'
 export { PButtonGroup } from './ButtonGroup/ButtonGroup'
+export { PCron } from './Cron/Cron'
 export { PInput } from './Input/Input'
 export { PAutocomplete } from './Autocomplete/Autocomplete'
 export { PText } from './Text/Text'

@@ -22,5 +22,5 @@ const framework = defineModel<string>('framework', { required: true })
   background: var(--muted);
   border-radius: 12px;
 }
-.tool { min-height: 44px; padding-inline: 4px; }
+.tool { min-height: var(--p-size-touch); padding-inline: 4px; }
 </style>

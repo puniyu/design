@@ -38,8 +38,13 @@ function setTheme(id: string) {
   border-radius: 12px;
 }
 .tool { width: var(--target); }
-.tool svg { width: 20px; height: 20px; }
+.themes .tool:hover::before {
+  width: var(--p-icon-bg-md);
+  height: var(--p-icon-bg-md);
+  border-radius: var(--p-icon-radius-md);
+}
+.tool svg { width: 18px; height: 18px; }
 @media (width < 900px) {
-  .themes { --target: 44px; }
+  .themes { --target: var(--p-size-touch); }
 }
 </style>

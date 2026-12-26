@@ -24,7 +24,7 @@ watch([model, page], () => {
 
 <template>
   <nav class="p-pagination" :aria-label="label">
-    <button type="button" data-size="md" aria-label="上一页" :disabled="disabled || page === 1" @click="model = page - 1">‹</button>
+    <button type="button" data-size="md" aria-label="上一页" :disabled="disabled || page === 1" @click="model = page - 1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
     <button
       v-for="number in pages"
       :key="number"
@@ -35,6 +35,6 @@ watch([model, page], () => {
       :disabled="disabled"
       @click="model = number"
     >{{ number }}</button>
-    <button type="button" data-size="md" aria-label="下一页" :disabled="disabled || page === count" @click="model = page + 1">›</button>
+    <button type="button" data-size="md" aria-label="下一页" :disabled="disabled || page === count" @click="model = page + 1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
   </nav>
 </template>

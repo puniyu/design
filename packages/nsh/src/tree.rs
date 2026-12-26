@@ -220,29 +220,43 @@ impl<T: Clone + PartialEq + 'static> IntoElement for Tree<T> {
                         });
                     if branch {
                         let v = row.item.value.clone();
-                        let arrow = view()
-                            .w(move || px(crate::Size::Md.height()))
-                            .min_h(move || px(crate::Size::Md.height()))
-                            .items_center()
-                            .justify_center()
-                            .child(caption(
-                                move || if open.get() { "▾" } else { "▸" },
-                                disabled,
-                                move || selected.get(),
-                            ));
-                        node = node.child(if menu {
-                            arrow
+                        let arrow = if menu {
+                            view()
+                                .w(move || px(crate::Size::Md.height()))
+                                .min_h(move || px(crate::Size::Md.height()))
+                                .items_center()
+                                .justify_center()
+                                .child(caption(
+                                    move || if open.get() { "▾" } else { "▸" },
+                                    disabled,
+                                    move || selected.get(),
+                                ))
                         } else {
-                            arrow
-                                .label(format!("展开或收起{}", row.item.label))
-                                .role(AccessibilityRole::Button)
-                                .disabled(disabled)
-                                .on_press(move || {
-                                    if !disabled {
-                                        toggle(expanded, &v, true)
-                                    }
-                                })
-                        });
+                            crate::button::icon_control(
+                                crate::Size::Md,
+                                format!("展开或收起{}", row.item.label),
+                                move || disabled,
+                                text(move || if open.get() { "▾" } else { "▸" })
+                                    .text_size(px(crate::Size::Md.icon()))
+                                    .text_color(move || {
+                                        use crate::styles::color::*;
+                                        crate::paint(if disabled {
+                                            DISABLED_FOREGROUND
+                                        } else if selected.get() {
+                                            ACCENT_FOREGROUND
+                                        } else {
+                                            FOREGROUND
+                                        })
+                                    }),
+                            )
+                            .focusable(false)
+                            .on_press(move || {
+                                if !disabled {
+                                    toggle(expanded, &v, true)
+                                }
+                            })
+                        };
+                        node = node.child(arrow);
                     } else if !menu {
                         node = node.child(view().w(move || px(crate::Size::Md.height())));
                     }

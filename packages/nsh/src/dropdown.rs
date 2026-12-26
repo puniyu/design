@@ -166,10 +166,10 @@ impl IntoElement for Dropdown {
                         .element_ref(&r)
                         .cursor(nsh_core::Cursor::Pointer)
                         .hover(|s| s.bg(paint(SURFACE_HOVER)))
+                        .active(|s| s.bg(paint(SURFACE_ACTIVE)))
                         .focus_visible(|s| {
-                            s.bg(paint(SURFACE_HOVER))
-                                .outline(px(2.0))
-                                .outline_offset(px(-2.0))
+                            s.outline(px(2.0))
+                                .outline_offset(px(2.0))
                                 .outline_color(paint(FOCUS))
                         })
                         .on_focus(move || {

@@ -50,6 +50,16 @@ impl IntoElement for ColorPicker {
                     .rounded(px(radius::MD))
                     .ring(px(1.))
                     .ring_color(paint(BORDER_CONTROL))
+                    .hover(move |s| {
+                        s.ring_color(move || {
+                            paint(if disabled.get() {
+                                BORDER_CONTROL
+                            } else {
+                                FOREGROUND_SECONDARY
+                            })
+                        })
+                    })
+                    .active(move |s| s.ring(move || px(if disabled.get() { 1. } else { 2. })))
                     .bg(move || {
                         let rgb = color(&value.get()).unwrap_or_default();
                         AdaptiveColor::rgb(rgb, rgb)

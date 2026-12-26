@@ -91,6 +91,8 @@ impl IntoElement for DisplayImage {
                         ..Default::default()
                     })
                     .cursor(nsh_core::Cursor::Pointer)
+                    .hover(|s| s.ring(px(1.)).ring_color(paint(FOREGROUND_SECONDARY)))
+                    .active(|s| s.ring(px(2.)).ring_color(paint(FOREGROUND_SECONDARY)))
                     .focus_visible(|s| {
                         s.outline(px(2.))
                             .outline_offset(px(2.))

@@ -61,6 +61,14 @@ impl Popup {
         }
     }
     pub(crate) fn render(self, button: View, content: impl Fn() -> View + 'static) -> AnyElement {
+        self.render_with_outside(button, move || self.open.set(false), content)
+    }
+    pub(crate) fn render_with_outside(
+        self,
+        button: View,
+        outside: impl Fn() + Copy + 'static,
+        content: impl Fn() -> View + 'static,
+    ) -> AnyElement {
         let group = element_ref();
         let open = self.open;
         group.on_focus_out(move || {
@@ -80,7 +88,7 @@ impl Popup {
                         .align(Align::Start)
                         .offset(px(6.0))
                         .margin(px(8.0))
-                        .on_press_outside(move |_: &Point<Points>| open.set(false))
+                        .on_press_outside(move |_: &Point<Points>| outside())
                         .on_cancel(move || self.close.close())
                         .child(
                             scroll()

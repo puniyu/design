@@ -139,7 +139,7 @@ defineExpose({ focus: () => (trigger.value ?? select.value)?.focus() })
     :name="name" :form="form" :disabled="disabled" :multiple="multiple" :required="required">
     <slot />
   </select>
-  <span v-else class="p-select-wrap">
+  <span v-else class="p-select-wrap" :data-size="size">
     <input ref="trigger" v-bind="$attrs" class="p-select" :data-size="size" role="combobox" autocomplete="off"
       :disabled="disabled" :form="form" :aria-required="required" :inputmode="searchable ? undefined : 'none'"
       :placeholder="open && display ? display : placeholder"
@@ -148,8 +148,8 @@ defineExpose({ focus: () => (trigger.value ?? select.value)?.focus() })
       @focus="selectText" @click="open = searchable || !open" @keydown="keydown" @blur="open = false"
       @beforeinput="!searchable && $event.preventDefault()" @input="onInput" />
     <button v-if="multiple && selected.length" type="button" aria-label="清空选择" :disabled="disabled"
-      @mousedown.prevent @click.prevent="clear">×</button>
-    <span v-else aria-hidden="true">▾</span>
+      @mousedown.prevent @click.prevent="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+    <span v-else aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></span>
     <template v-if="name">
       <input v-for="option in selected" :key="option.value" type="hidden" :name="name" :form="form"
         :disabled="disabled || option.disabled" :value="option.value" />

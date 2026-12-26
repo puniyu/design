@@ -1,11 +1,13 @@
+@use 'Icon';
 @use '../mixins' as styles;
 
 .p-select {
-  @include styles.text-field;
+  @include styles.picker-field(':hover, :has(+ button:enabled:hover)');
 }
 
 .p-select-wrap {
-  --p-select-action-size: 36px;
+  @include styles.control;
+  --p-select-action-size: var(--height);
 
   position: relative;
   display: inline-grid;
@@ -28,14 +30,17 @@
     font: inherit;
   }
 
+  > button {
+    @include styles.picker-icon;
+    @include Icon.icon-action;
+  }
+  > .p-select[readonly]:not([inputmode='none']) + button::before { display: none; }
+  > [aria-hidden] > svg { width: var(--icon); height: var(--icon); }
+
   > button:focus-visible {
     outline: 2px solid var(--p-focus);
-    outline-offset: -3px;
+    outline-offset: 2px;
     border-radius: var(--p-radius-md);
-  }
-
-  @media (width < styles.$tablet), (pointer: coarse) {
-    --p-select-action-size: var(--p-size-touch);
   }
 
   > button:enabled { cursor: pointer; }
@@ -78,7 +83,10 @@
   }
 
   [role='option'] { cursor: pointer; }
-  [role='option']:hover { background: var(--p-surface-hover); }
+  [role='option']:not([aria-disabled='true']) {
+    &:hover { background: var(--p-surface-hover); }
+    &:active { background: var(--p-surface-active); }
+  }
   [aria-selected='true']::after { content: '✓'; }
   [data-active='true'] { outline: 2px solid var(--p-focus); outline-offset: -2px; }
   [aria-disabled='true'][role='option'] {

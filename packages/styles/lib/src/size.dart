@@ -1,13 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
 enum PSize {
-  sm(28, 16),
-  md(36, 20),
-  lg(44, 24);
+  sm(28, 16, 24, 6),
+  md(36, 20, 28, 6),
+  lg(44, 24, 32, 8);
 
-  const PSize(this.height, this.iconSize);
+  const PSize(
+    this.height,
+    this.iconSize,
+    this.iconBackgroundSize,
+    this.iconRadius,
+  );
   final double height;
   final double iconSize;
+  final double iconBackgroundSize;
+  final double iconRadius;
 
   static bool isTouch(BuildContext context) =>
       MediaQuery.sizeOf(context).width < SakuraSize.tablet ||

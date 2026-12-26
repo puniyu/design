@@ -114,37 +114,35 @@ impl IntoElement for ContextMenu {
         };
         let point = signal(None);
         let show = move |position| {
+            if self.disabled {
+                return;
+            }
             popup.anchor.focus();
             point.set(Some(position));
             navigate("Home");
         };
-        let trigger = view()
+        let trigger = crate::navigation::control(self.label.clone(), self.disabled, false)
             .element_ref(&popup.anchor)
-            .min_h(|| px(Size::Md.height()))
-            .justify_center()
-            .focusable(!self.disabled)
-            .disabled(self.disabled)
-            .role(AccessibilityRole::Button)
-            .label(self.label.clone())
+            .justify_start()
+            .px(px(0.))
             .accessibility_state(move || AccessibilityState {
                 disabled: self.disabled,
                 expanded: Some(open.get()),
                 ..Default::default()
             })
-            .focus_visible(|s| {
-                s.outline(px(2.))
-                    .outline_offset(px(2.))
-                    .outline_color(paint(FOCUS))
-            })
             .on_context_menu(move |e: &nsh_core::ContextMenuEvent| show(e.page_position))
             .on_long_press(move |e: &nsh_core::PressEvent| show(e.page_position))
             .on_press(move |event: &nsh_core::PressEvent| {
-                if event.clicks == 0 {
+                if !self.disabled && event.clicks == 0 {
                     point.set(None);
                     navigate("Home")
                 }
             })
-            .child(text(self.label.clone()).text_color(paint(FOREGROUND)));
+            .child(text(self.label.clone()).text_color(paint(if self.disabled {
+                DISABLED_FOREGROUND
+            } else {
+                FOREGROUND
+            })));
         let group = element_ref();
         group.on_focus_out(move || {
             open.try_set(false);
@@ -197,10 +195,10 @@ impl IntoElement for ContextMenu {
                                 .element_ref(&r)
                                 .cursor(nsh_core::Cursor::Pointer)
                                 .hover(|s| s.bg(paint(SURFACE_HOVER)))
+                                .active(|s| s.bg(paint(SURFACE_ACTIVE)))
                                 .focus_visible(|s| {
-                                    s.bg(paint(SURFACE_HOVER))
-                                        .outline(px(2.0))
-                                        .outline_offset(px(-2.0))
+                                    s.outline(px(2.0))
+                                        .outline_offset(px(2.0))
                                         .outline_color(paint(FOCUS))
                                 })
                                 .on_focus(move || {

@@ -29,11 +29,13 @@ for (const group of ['size', 'icon', 'spacing', 'radius']) {
     for (const [key, value] of Object.entries(dart(group))) values.Dart[`${group}-${key}`] = Number(value)
   }
 }
-for (const [, key, size, icon] of read('lib/src/size.dart').matchAll(/(\w+)\(([\d.]+), ([\d.]+)\)/g)) {
+const sizes = read('lib/src/size.dart')
+for (const [, key, size, icon, background, radius] of sizes.matchAll(/(\w+)\(([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)\)/g)) {
   values.Dart[`size-${key}`] = Number(size)
   values.Dart[`icon-${key}`] = Number(icon)
+  values.Dart[`icon-bg-${key}`] = Number(background)
+  values.Dart[`icon-radius-${key}`] = Number(radius)
 }
-const sizes = read('lib/src/size.dart')
 for (const [, group, body] of sizes.matchAll(/class Sakura(Size|Icon|Layer) \{([^}]+)\}/g)) {
   for (const [key, value] of Object.entries(entries(body, /static const (\w+) = ([^;]+);/g))) {
     values.Dart[`${group.toLowerCase()}-${key}`] = Number(value)

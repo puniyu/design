@@ -89,6 +89,12 @@ const labels: Record<string, [string, string, string, string]> = {
 
 export function describe(name: string, kind: string, component: string) {
   const key = name.replace(/^(options\.|on(?=[A-Z_]))/, '').replaceAll('_', '').toLowerCase()
+  if (component === 'PCron' && key === 'precision') {
+    return t('省略时自动识别，分钟级需 5 个字段，秒级需 6 个字段', 'Omit to auto-detect. Minute requires 5 fields, second requires 6.', '省略時自動識別，分鐘級需 5 個欄位，秒級需 6 個欄位', '省略時は自動判定。分単位は 5 項目、秒単位は 6 項目')
+  }
+  if (component === 'PCron' && ['modelvalue', 'value', 'update:modelvalue', 'valuechange', 'changed'].includes(key)) {
+    return t('手动输入 Cron 表达式，或点击右侧时钟图标打开选择器。无效输入也会保留。', 'Type a Cron expression or click the clock icon on the right to open the picker. Invalid input is preserved.', '手動輸入 Cron 表達式，或點選右側時鐘圖示開啟選擇器。無效輸入也會保留。', 'Cron 式を直接入力するか、右側の時計アイコンをクリックしてピッカーを開きます。無効な入力も保持されます。')
+  }
   if (key === 'modelvalue' && /Dialog|Drawer/.test(component)) return t(...labels.open!)
   if (key === 'rows') return component === 'PTable' ? t('表格数据', 'Table data', '表格資料', '表のデータ') : t('可见行数', 'Visible rows', '可見行數', '表示行数')
   if (key.startsWith('update:')) return t('同步绑定值', 'Synchronize the bound value', '同步綁定值', 'バインド値の同期')

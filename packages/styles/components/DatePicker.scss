@@ -1,7 +1,6 @@
+@use 'Picker';
 @use '../mixins' as styles;
 
 .p-date-picker {
-  @include styles.text-field;
-
-  color-scheme: var(--p-color-scheme);
+  @include styles.native-picker;
 }

@@ -71,6 +71,8 @@ $desktop: 1024px;
     &[data-size='#{$size}'] {
       --height: var(--p-size-#{$size});
       --icon: var(--p-icon-#{$size});
+      --icon-bg: var(--p-icon-bg-#{$size});
+      --icon-radius: var(--p-icon-radius-#{$size});
     }
   }
 
@@ -151,10 +153,38 @@ $desktop: 1024px;
     &:hover > input:enabled#{$selected} {
       background: var(--p-primary-hover);
     }
+
+    &:active > input:enabled:not(#{$selected}) {
+      background: var(--p-surface-active);
+      border-color: var(--p-foreground-secondary);
+    }
+
+    &:active > input:enabled#{$selected} {
+      background: var(--p-primary-active);
+    }
   }
 }
 
-@mixin text-field {
+@mixin picker-field($hover: ':hover') {
+  @include text-field($hover);
+
+  transition-property: border-color;
+}
+
+@mixin picker-icon {
+  color-scheme: var(--p-color-scheme);
+  --icon-hover: light-dark(var(--p-surface-hover), color-mix(in srgb, var(--p-surface), var(--p-foreground) 20%));
+  --icon-active: light-dark(var(--p-surface-active), color-mix(in srgb, var(--p-surface), var(--p-foreground) 28%));
+}
+
+@mixin native-picker {
+  @include picker-field;
+
+  color-scheme: var(--p-color-scheme);
+  &::-webkit-calendar-picker-indicator { display: none; }
+}
+
+@mixin text-field($hover: ':hover') {
   @include control;
 
   width: 100%;
@@ -172,7 +202,7 @@ $desktop: 1024px;
     opacity: 1;
   }
 
-  &:enabled:hover {
+  &:enabled:where(:not([readonly]), [role='combobox'][inputmode='none']):where(#{$hover}) {
     border-color: var(--p-foreground-secondary);
   }
 

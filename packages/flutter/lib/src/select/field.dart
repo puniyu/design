@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
+import '../button.dart';
 import '../option.dart';
 
 class SelectField<T> extends StatefulWidget {
@@ -205,7 +206,7 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
   }
 
   void toggle(POption<T> item) {
-    if (item.disabled) return;
+    if (widget.disabled || item.disabled) return;
     setState(() {
       if (!expanded.remove(item.value)) expanded.add(item.value);
     });
@@ -292,7 +293,7 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
     final selected = widget.selected.contains(item.value);
     final branch = widget.tree && item.children.isNotEmpty;
     final opened = expanded.contains(item.value);
-    final height = PSize.md.heightOf(context);
+    final height = widget.size.heightOf(context);
     final color = item.disabled ? c.disabledForeground : c.foreground;
     return Semantics(
       key: index == active ? activeKey : null,
@@ -300,60 +301,59 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
       enabled: !item.disabled,
       expanded: branch ? opened : null,
       liveRegion: index == active,
-      child: Ink(
-        decoration: BoxDecoration(
+      child: focusFrame(
+        color: c.focus,
+        focused: index == active && !item.disabled,
+        child: Ink(
           color: item.disabled ? c.disabledBackground : null,
-          border: index == active
-              ? Border.all(
-                  color: c.focus,
-                  width: 2,
-                  strokeAlign: BorderSide.strokeAlignInside,
-                )
-              : null,
-        ),
-        child: InkWell(
-          canRequestFocus: false,
-          hoverColor: c.surfaceHover,
-          highlightColor: c.surfaceActive,
-          onTap: item.disabled ? null : () => pick(item),
-          child: Container(
-            constraints: BoxConstraints(minHeight: height),
-            padding: EdgeInsetsDirectional.only(
-              start: 8 + row.depth * 16,
-              end: 8,
-            ),
-            child: Row(
-              children: [
-                if (branch)
-                  SizedBox.square(
-                    dimension: height,
-                    child: InkWell(
-                      canRequestFocus: false,
-                      onTap: item.disabled ? null : () => toggle(item),
-                      child: Icon(
-                        opened ? Icons.expand_more : Icons.chevron_right,
-                        size: widget.size.iconSize,
-                        color: color,
-                        semanticLabel: opened ? '收起' : '展开',
+          child: InkWell(
+            canRequestFocus: false,
+            hoverColor: c.surfaceHover,
+            highlightColor: c.surfaceActive,
+            onTap: item.disabled ? null : () => pick(item),
+            child: Container(
+              constraints: BoxConstraints(minHeight: height),
+              padding: EdgeInsetsDirectional.only(
+                start: 8 + row.depth * 16,
+                end: 8,
+              ),
+              child: Row(
+                children: [
+                  if (branch)
+                    SizedBox.square(
+                      dimension: height,
+                      child: Focus(
+                        descendantsAreFocusable: false,
+                        canRequestFocus: false,
+                        child: PButton.icon(
+                          size: widget.size,
+                          variant: PButtonVariant.ghost,
+                          label: opened ? '收起' : '展开',
+                          onPressed: item.disabled ? null : () => toggle(item),
+                          icon: Icon(
+                            opened ? Icons.expand_more : Icons.chevron_right,
+                            color: color,
+                          ),
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(
+                        item.label,
+                        style: Sakura.textStyle(
+                          context,
+                          size: 14,
+                          height: 1.5,
+                        ).copyWith(color: color),
                       ),
                     ),
                   ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Text(
-                      item.label,
-                      style: Sakura.textStyle(
-                        context,
-                        size: 14,
-                        height: 1.5,
-                      ).copyWith(color: color),
-                    ),
-                  ),
-                ),
-                if (selected)
-                  Icon(Icons.check, size: widget.size.iconSize, color: color),
-              ],
+                  if (selected)
+                    Icon(Icons.check, size: widget.size.iconSize, color: color),
+                ],
+              ),
             ),
           ),
         ),
@@ -400,6 +400,7 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
               padding: const EdgeInsets.all(4),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                spacing: 4,
                 children: [
                   if (choices.isEmpty)
                     Semantics(
@@ -504,20 +505,21 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
                   suffixIcon: autocomplete
                       ? null
                       : clear
-                      ? IconButton(
-                          tooltip: '清空选择',
-                          padding: EdgeInsets.zero,
-                          icon: Icon(
-                            Icons.close,
-                            size: widget.size.iconSize,
-                            color: color,
+                      ? Tooltip(
+                          message: '清空选择',
+                          excludeFromSemantics: true,
+                          child: PButton.icon(
+                            label: '清空选择',
+                            variant: PButtonVariant.ghost,
+                            size: widget.size,
+                            icon: const Icon(Icons.close),
+                            onPressed: enabled
+                                ? () {
+                                    widget.onClear!();
+                                    close();
+                                  }
+                                : null,
                           ),
-                          onPressed: enabled
-                              ? () {
-                                  widget.onClear!();
-                                  close();
-                                }
-                              : null,
                         )
                       : IgnorePointer(
                           child: Icon(

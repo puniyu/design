@@ -4,6 +4,8 @@ import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 
+import 'button.dart';
+
 class PSplitter extends StatefulWidget {
   const PSplitter({
     super.key,
@@ -138,31 +140,34 @@ class _SplitterState extends State<PSplitter> {
                 onHorizontalDragCancel: vertical ? null : end,
                 onVerticalDragEnd: vertical ? (_) => end() : null,
                 onHorizontalDragEnd: vertical ? null : (_) => end(),
-                child: Container(
-                  width: vertical ? double.infinity : handle,
-                  height: vertical ? handle : null,
-                  constraints: vertical
-                      ? null
-                      : const BoxConstraints(minHeight: 44),
-                  decoration: BoxDecoration(
-                    borderRadius: Sakura.radius,
-                    border: focused
-                        ? Border.all(color: c.focus, width: 2)
-                        : null,
-                    color: origin != null
-                        ? c.surfaceActive
-                        : hovered
-                        ? c.surfaceHover
-                        : null,
-                  ),
-                  child: Center(
-                    heightFactor: 1,
-                    child: Container(
-                      width: vertical ? 32 : 4,
-                      height: vertical ? 4 : 32,
-                      decoration: BoxDecoration(
-                        color: c.foregroundSecondary,
-                        borderRadius: BorderRadius.circular(4),
+                child: focusFrame(
+                  color: c.focus,
+                  focused: focused,
+                  radius: 8,
+                  child: Container(
+                    width: vertical ? double.infinity : handle,
+                    height: vertical ? handle : null,
+                    constraints: vertical
+                        ? null
+                        : const BoxConstraints(minHeight: 44),
+                    decoration: BoxDecoration(
+                      borderRadius: Sakura.radius,
+
+                      color: origin != null
+                          ? c.surfaceActive
+                          : hovered
+                          ? c.surfaceHover
+                          : null,
+                    ),
+                    child: Center(
+                      heightFactor: 1,
+                      child: Container(
+                        width: vertical ? 32 : 4,
+                        height: vertical ? 4 : 32,
+                        decoration: BoxDecoration(
+                          color: c.foregroundSecondary,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
                     ),
                   ),

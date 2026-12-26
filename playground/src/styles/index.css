@@ -29,6 +29,8 @@ body, h2, .snippet pre { margin: 0; }
   gap: 8px;
 }
 .tool {
+  position: relative;
+  isolation: isolate;
   justify-content: center;
   min-height: var(--target);
   padding: 0 8px;
@@ -39,7 +41,17 @@ body, h2, .snippet pre { margin: 0; }
   background: transparent;
   cursor: pointer;
 }
-.tool:hover { background: var(--hover); }
+.tool:where(:enabled:hover:not([aria-pressed='true']))::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 32px;
+  border-radius: var(--p-radius-sm);
+  background: var(--hover);
+  pointer-events: none;
+  z-index: -1;
+}
 .tool svg {
   width: 16px;
   height: 16px;
@@ -50,7 +62,6 @@ body, h2, .snippet pre { margin: 0; }
   stroke-linejoin: round;
 }
 .modes { display: flex; gap: 4px; }
-.tool[aria-pressed] { position: relative; }
 .tool[aria-pressed='true'] {
   color: var(--accent);
   background: var(--surface);
@@ -65,7 +76,17 @@ body, h2, .snippet pre { margin: 0; }
   border-radius: 2px;
   background: currentColor;
 }
-:is(.tool, .controls input, .controls select):focus-visible {
+:is(.brand, .controls) select:enabled { cursor: pointer; }
+:is(.brand, .controls) select:enabled:hover {
+  background-color: var(--p-surface-hover);
+  border-color: var(--p-foreground-secondary);
+}
+:is(.brand, .controls) select:enabled:active {
+  background-color: var(--p-surface-active);
+  border-color: var(--focus);
+}
+:is(.tool, .controls input):focus-visible,
+:is(.brand, .controls) select:enabled:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
@@ -155,7 +176,7 @@ h2 { font: 600 16px/1.5 var(--p-font-heading); }
 .presets { flex-wrap: wrap; gap: 16px; padding: 24px; margin-top: 12px; }
 
 @media (width < 768px), (pointer: coarse) {
-  :root { --target: 44px; }
+  :root { --target: var(--p-size-touch); }
   .controls input[type='text'], .controls select { font-size: 16px; }
 }
 @media (width < 768px) {

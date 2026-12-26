@@ -1,0 +1,29 @@
+@use 'Icon';
+@use '../mixins' as styles;
+
+.p-picker-wrap, .p-color-picker-wrap {
+  @include styles.control;
+
+  position: relative;
+  display: inline-grid;
+  width: 100%;
+  min-width: 0;
+
+  > input { padding-right: var(--height); }
+
+  > span {
+    @include styles.picker-icon;
+    @include Icon.icon-action;
+
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: var(--height);
+    color: var(--p-foreground-secondary);
+    cursor: pointer;
+  }
+
+  > input:is(:disabled, [readonly]) + span { pointer-events: none; }
+  > input:disabled + span { color: var(--p-disabled-foreground); }
+}

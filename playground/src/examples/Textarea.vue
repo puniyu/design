@@ -88,10 +88,8 @@ const example = computed(() => fieldExample('PTextarea', label.value,
         <p v-if="values['aria-invalid']" id="field-error" role="alert">{{ error }}</p>
       </div>
     </template>
-    <template #status>
-      <button class="tool" :disabled="values.disabled || values.readonly || !value" @click="clear">清空</button>
-    </template>
     <template #presets>
+      <PButton variant="secondary" :disabled="values.disabled || values.readonly || !value" @click="clear">清空</PButton>
       <PButton v-for="(_, key) in presets" :key="key" variant="secondary" @click="reset(key)">{{ key }}</PButton>
     </template>
   </Playground>

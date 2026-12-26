@@ -105,7 +105,7 @@ function navigate(event: KeyboardEvent) {
       @click="!row.item.disabled && (focus = selected = row.item.value)"
     >
       <span v-if="row.open !== undefined" aria-hidden="true" @click.stop="!row.item.disabled && toggle(row)">
-        {{ row.open ? '▾' : '▸' }}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
       </span>
       <span v-else aria-hidden="true" />
       {{ row.item.label }}

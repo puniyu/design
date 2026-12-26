@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
+import 'icon.dart';
+
 enum PButtonVariant { primary, secondary, ghost, danger }
 
 class PButton extends StatelessWidget {
@@ -84,7 +86,10 @@ class PButton extends StatelessWidget {
     final c = Sakura.of(context);
     final reduced = MediaQuery.disableAnimationsOf(context);
     final height = size.heightOf(context);
-    final icon = _label != null;
+    final icon =
+        _label != null ||
+        variant == PButtonVariant.ghost && (child is Icon || child is PIcon);
+    final inset = icon && variant == PButtonVariant.ghost;
     final fg = off
         ? c.disabledForeground
         : switch (variant) {
@@ -107,13 +112,12 @@ class PButton extends StatelessWidget {
     BorderSide border(Set<WidgetState> states) {
       if (off) return BorderSide.none;
       final pressed = !busy && states.contains(WidgetState.pressed);
+      final hovered = !busy && states.contains(WidgetState.hovered);
       if (variant == PButtonVariant.secondary)
         return BorderSide(
-          color: pressed ? c.foregroundSecondary : c.borderControl,
+          color: pressed || hovered ? c.foregroundSecondary : c.borderControl,
         );
-      if (variant == PButtonVariant.danger &&
-          !busy &&
-          (pressed || states.contains(WidgetState.hovered)))
+      if (variant == PButtonVariant.danger && (pressed || hovered))
         return BorderSide(color: fg, width: pressed ? 2 : 1);
       return BorderSide.none;
     }
@@ -139,7 +143,9 @@ class PButton extends StatelessWidget {
       iconSize: WidgetStatePropertyAll(size.iconSize),
       iconColor: WidgetStatePropertyAll(fg),
       foregroundColor: WidgetStatePropertyAll(fg),
-      backgroundColor: WidgetStateProperty.resolveWith(background),
+      backgroundColor: inset
+          ? const WidgetStatePropertyAll(Colors.transparent)
+          : WidgetStateProperty.resolveWith(background),
       side: WidgetStateProperty.resolveWith(border),
       shape: const WidgetStatePropertyAll(
         RoundedRectangleBorder(borderRadius: Sakura.radius),
@@ -150,22 +156,23 @@ class PButton extends StatelessWidget {
       backgroundBuilder: (context, states, content) => Stack(
         clipBehavior: Clip.none,
         children: [
-          content!,
-          if (states.contains(WidgetState.focused))
+          if (inset)
             Positioned.fill(
-              left: -4,
-              right: -4,
-              top: -4,
-              bottom: -4,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: c.focus, width: 2),
-                    borderRadius: BorderRadius.circular(12),
+              child: Center(
+                child: SizedBox.square(
+                  dimension: size.iconBackgroundSize,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: background(states),
+                      borderRadius: BorderRadius.circular(size.iconRadius),
+                    ),
                   ),
                 ),
               ),
             ),
+          content!,
+          if (!off && states.contains(WidgetState.focused))
+            _buttonFocusRing(c.focus, radius: inset ? size.iconRadius : 8),
           if (busy)
             Positioned(
               left: 0,
@@ -177,6 +184,46 @@ class PButton extends StatelessWidget {
       ),
     );
   }
+}
+
+ButtonLayerBuilder buttonFocusBuilder(Color color, {double radius = 8}) =>
+    (context, states, content) => focusFrame(
+      color: color,
+      radius: radius,
+      focused:
+          states.contains(WidgetState.focused) &&
+          !states.contains(WidgetState.disabled),
+      child: content!,
+    );
+
+Widget focusFrame({
+  required Color color,
+  required bool focused,
+  required Widget child,
+  double radius = 0,
+}) => Stack(
+  fit: StackFit.passthrough,
+  clipBehavior: Clip.none,
+  children: [
+    child,
+    if (focused) _buttonFocusRing(color, radius: radius),
+  ],
+);
+
+Widget _buttonFocusRing(Color color, {required double radius}) {
+  final ring = DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border.all(color: color, width: 2),
+      borderRadius: BorderRadius.circular(radius + 4),
+    ),
+  );
+  return Positioned.fill(
+    left: -4,
+    right: -4,
+    top: -4,
+    bottom: -4,
+    child: IgnorePointer(child: ring),
+  );
 }
 
 class _Progress extends StatelessWidget {

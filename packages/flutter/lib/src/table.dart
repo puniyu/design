@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
+import 'button.dart';
+
 import 'scroll_area.dart';
 
 class PTableColumn<T> {
@@ -100,6 +102,7 @@ class _TableState<T> extends State<PTable<T>> {
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 )
               : TextButton(
+                  clipBehavior: Clip.none,
                   style: ButtonStyle(
                     foregroundColor: WidgetStatePropertyAll(c.foreground),
                     minimumSize: WidgetStatePropertyAll(
@@ -116,11 +119,10 @@ class _TableState<T> extends State<PTable<T>> {
                           ? c.surfaceHover
                           : null,
                     ),
-                    side: WidgetStateProperty.resolveWith(
-                      (s) => s.contains(WidgetState.focused)
-                          ? BorderSide(color: c.focus, width: 2)
-                          : BorderSide.none,
+                    shape: const WidgetStatePropertyAll(
+                      RoundedRectangleBorder(borderRadius: Sakura.radius),
                     ),
+                    backgroundBuilder: buttonFocusBuilder(c.focus),
                   ),
                   onPressed: () => setState(() {
                     ascending = !active || !ascending;

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { type PlaygroundMeta, type Values, sizes, type Size, fieldExample, fieldSetup } from '@/components/Playground/definePlayground'
+import { type PlaygroundMeta, sizes, type Size, fieldExample, fieldSetup } from '@/components/Playground/definePlayground'
 
 export const meta = { title: '输入框', group: '表单', order: 20, custom: true } satisfies PlaygroundMeta
 </script>
@@ -70,20 +70,10 @@ const example = computed(() => fieldExample('PInput', field.value[0],
     ...values.value,
     message: values.value['aria-invalid'] ? field.value[2] : '',
   }))
-
-const share = computed(() => ({
-  controls: { type: Object.keys(fields), emailError: false },
-  values: { type: type.value, emailError: type.value === 'email' && values.value['aria-invalid'] && value.value === 'sakura@' },
-  restore(state: Values) {
-    if (typeof state.type === 'string' && Object.hasOwn(fields, state.type)) {
-      reset(state.type as FieldType, state.type === 'email' && state.emailError === true)
-    }
-  },
-}))
 </script>
 
 <template>
-  <Playground :share v-model:values="values" :controls="controls"
+  <Playground v-model:values="values" :controls="controls"
     :tokens="tokens"
     :example="example" :setup-code="fieldSetup" @reset="reset()">
     <template #default>
@@ -97,9 +87,6 @@ const share = computed(() => ({
         <p v-if="values['aria-invalid']" id="field-error" role="alert">{{ field[2] }}</p>
       </div>
     </template>
-    <template #status>
-      <button class="tool" :disabled="values.disabled || values.readonly || !value" @click="clear">清空</button>
-    </template>
     <template #controls>
       <label>type
         <select v-model="type" @change="changeType">
@@ -108,6 +95,7 @@ const share = computed(() => ({
       </label>
     </template>
     <template #presets>
+      <PButton variant="secondary" :disabled="values.disabled || values.readonly || !value" @click="clear">清空</PButton>
       <PButton v-for="key in presets" :key="key" variant="secondary" @click="reset(key)">{{ fields[key][0] }}</PButton>
       <PButton variant="secondary" @click="reset('email', true)">邮箱格式错误</PButton>
     </template>

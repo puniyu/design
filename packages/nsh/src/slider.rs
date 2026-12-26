@@ -99,6 +99,7 @@ impl IntoElement for Slider {
                     ..Default::default()
                 })
             })
+            .group()
             .w_full()
             .h(move || px(self.size.height()))
             .justify_center()
@@ -153,6 +154,24 @@ impl IntoElement for Slider {
                             DISABLED_BACKGROUND
                         } else {
                             PRIMARY
+                        })
+                    })
+                    .group_hover(move |s| {
+                        s.bg(move || {
+                            paint(if disabled.get() {
+                                DISABLED_BACKGROUND
+                            } else {
+                                PRIMARY_HOVER
+                            })
+                        })
+                    })
+                    .group_active(move |s| {
+                        s.bg(move || {
+                            paint(if disabled.get() {
+                                DISABLED_BACKGROUND
+                            } else {
+                                PRIMARY_ACTIVE
+                            })
                         })
                     })
                     .ring(px(1.))

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
-import 'button.dart';
+import 'picker_button.dart';
 
 DateTime? _parse(String? text) {
   final date = DateTime.tryParse(text ?? '');
@@ -57,10 +57,10 @@ class PDatePicker extends StatelessWidget {
         const SizedBox(height: 6),
         Semantics(
           label: label,
-          child: PButton(
+          child: PickerButton(
             size: size,
             focusNode: focusNode,
-            variant: PButtonVariant.secondary,
+            icon: Icons.calendar_today,
             disabled: disabled || last.isBefore(first),
             onPressed: onChanged == null
                 ? null
@@ -82,11 +82,7 @@ class PDatePicker extends StatelessWidget {
                     if (_format(result) != value)
                       current.onChanged?.call(_format(result));
                   },
-            child: Wrap(
-              spacing: 12,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [Text(display), const Icon(Icons.calendar_today)],
-            ),
+            child: Text(display),
           ),
         ),
       ],

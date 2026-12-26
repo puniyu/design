@@ -18,7 +18,6 @@ const presets = [
   { text: '编辑', variant: 'ghost' },
   { text: '删除', variant: 'danger' },
 ] as const
-const clicks = ref(0)
 const icon = ref(false)
 type Variant = typeof variants[number]
 const defaults = { text: '保存更改', variant: variants[0] as Variant, size: sizes.default as Size, loading: false, disabled: false }
@@ -26,7 +25,6 @@ const state = ref({ ...defaults })
 
 function choose(preset: { text: string, variant: Variant } = defaults, add = false) {
   icon.value = add
-  clicks.value = 0
   state.value = { ...defaults, ...preset, size: add ? 'sm' : 'md' }
 }
 
@@ -54,13 +52,12 @@ const tokens = computed(() => {
 <template>
   <Playground :tokens="tokens" :variant="icon ? 'icon' : 'default'"
     v-model:values="state" :component="icon ? undefined : PButton" :controls :example
-    :text="icon ? '添加' : '保存更改'" :text-label="icon ? '无障碍名称' : '按钮文字'" @preview-click="clicks++" @reset="choose()">
+    :text="icon ? '添加' : '保存更改'" :text-label="icon ? '无障碍名称' : '按钮文字'" @reset="choose()">
     <template v-if="icon" #default>
-      <PButton v-bind="iconProps" @click="clicks++">
+      <PButton v-bind="iconProps">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path :d="path" /></svg>
       </PButton>
     </template>
-    <template #status><output>点击 {{ clicks }} 次</output></template>
     <template #presets>
       <PButton v-for="item in presets" :key="item.variant" :variant="item.variant" @click="choose(item)">{{ item.text }}</PButton>
       <PButton variant="secondary" size="sm" aria-label="添加" @click="choose({ text: '添加', variant: 'secondary' }, true)">

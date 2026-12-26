@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
+import 'button.dart';
+
 class PContextMenuItem {
   const PContextMenuItem({
     required this.label,
@@ -117,21 +119,17 @@ class _PContextMenuState extends State<PContextMenu> {
             onLongPressStart: widget.disabled
                 ? null
                 : (event) => open(event.localPosition),
-            child: Container(
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              foregroundDecoration: focused
-                  ? BoxDecoration(
-                      border: Border.all(
-                        color: colors.focus,
-                        width: 2,
-                        strokeAlign: BorderSide.strokeAlignOutside,
-                      ),
-                    )
-                  : null,
-              child: Align(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: widget.child,
+            child: focusFrame(
+              color: colors.focus,
+              focused: focused && !widget.disabled,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+
+                child: Align(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: widget.child,
+                ),
               ),
             ),
           ),

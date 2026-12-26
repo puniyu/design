@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
+import 'button.dart';
+
 class PNavigationItem<T> {
   const PNavigationItem({
     required this.value,
@@ -134,6 +136,7 @@ class NavigationButton extends StatelessWidget {
       expanded: expanded,
       link: link ? true : null,
       child: TextButton(
+        clipBehavior: Clip.none,
         isSemanticButton: !link && !tab,
         focusNode: focusNode,
         onPressed: onPressed,
@@ -154,19 +157,17 @@ class NavigationButton extends StatelessWidget {
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
           ),
-          side: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.focused)
-                ? BorderSide(
-                    color: c.focus,
-                    width: 2,
-                    strokeAlign: BorderSide.strokeAlignOutside,
-                  )
-                : BorderSide.none,
-          ),
+          backgroundBuilder: buttonFocusBuilder(c.focus, radius: 6),
           backgroundColor: WidgetStateProperty.resolveWith((s) {
             if (onPressed == null) return c.disabledBackground;
-            if (active) return c.accentBackground;
-            if (finished) return c.successBackground;
+            if (active || finished) {
+              final base = active ? c.accentBackground : c.successBackground;
+              if (s.contains(WidgetState.pressed))
+                return Color.alphaBlend(fg.withValues(alpha: .12), base);
+              if (s.contains(WidgetState.hovered))
+                return Color.alphaBlend(fg.withValues(alpha: .06), base);
+              return base;
+            }
             if (s.contains(WidgetState.pressed)) return c.surfaceActive;
             if (s.contains(WidgetState.hovered)) return c.surfaceHover;
             return Colors.transparent;

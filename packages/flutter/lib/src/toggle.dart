@@ -22,7 +22,13 @@ class Toggle extends StatefulWidget {
 }
 
 class _ToggleState extends State<Toggle> {
-  bool focused = false, hovered = false;
+  bool focused = false, hovered = false, pressed = false;
+  @override
+  void didUpdateWidget(Toggle oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.onChanged == null) pressed = false;
+  }
+
   void toggleValue() => widget.onChanged?.call(!widget.value);
   @override
   Widget build(BuildContext context) {
@@ -53,6 +59,9 @@ class _ToggleState extends State<Toggle> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
+            onTapDown: enabled ? (_) => setState(() => pressed = true) : null,
+            onTapCancel: enabled ? () => setState(() => pressed = false) : null,
+            onTapUp: enabled ? (_) => setState(() => pressed = false) : null,
             onTap: enabled ? toggleValue : null,
             child: ToggleVisual(
               label: widget.label,
@@ -61,6 +70,7 @@ class _ToggleState extends State<Toggle> {
               disabled: !enabled,
               focused: focused,
               hovered: hovered,
+              pressed: pressed,
               isSwitch: widget.isSwitch,
               indeterminate: widget.indeterminate,
             ),
@@ -109,12 +119,12 @@ class ToggleVisual extends StatelessWidget {
               : hovered
               ? c.primaryHover
               : c.primary
+        : pressed
+        ? c.surfaceActive
+        : hovered
+        ? c.surfaceHover
         : segmented
-        ? pressed
-              ? c.surfaceActive
-              : hovered
-              ? c.surfaceHover
-              : Colors.transparent
+        ? Colors.transparent
         : c.surface;
     final fg = disabled
         ? c.disabledForeground
@@ -125,7 +135,7 @@ class ToggleVisual extends StatelessWidget {
         ? c.disabledForeground
         : selected
         ? c.checkedBorder
-        : hovered
+        : hovered || pressed
         ? c.foregroundSecondary
         : c.borderControl;
     final radius = BorderRadius.circular(

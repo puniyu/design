@@ -3,6 +3,8 @@ import 'dart:ui' show SemanticsRole;
 import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
+import 'button.dart';
+
 class PImage extends StatefulWidget {
   const PImage({
     super.key,
@@ -165,6 +167,7 @@ class _PImageState extends State<PImage> {
         return Semantics(
           label: '预览图片 ${widget.alt}',
           child: TextButton(
+            clipBehavior: Clip.none,
             onPressed: open,
             style: ButtonStyle(
               minimumSize: const WidgetStatePropertyAll(Size.square(44)),
@@ -173,27 +176,22 @@ class _PImageState extends State<PImage> {
                 SystemMouseCursors.zoomIn,
               ),
               overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-              backgroundBuilder: (context, states, content) => Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  content!,
-                  if (states.contains(WidgetState.focused))
-                    Positioned.fill(
-                      left: -4,
-                      right: -4,
-                      top: -4,
-                      bottom: -4,
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            border: Border.all(color: c.focus, width: 2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+              foregroundBuilder: (context, states, content) => DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: Sakura.radius,
+                  color: states.contains(WidgetState.pressed)
+                      ? c.foreground.withValues(alpha: .16)
+                      : states.contains(WidgetState.hovered)
+                      ? c.foreground.withValues(alpha: .08)
+                      : Colors.transparent,
+                ),
+                child: content,
               ),
+              shape: const WidgetStatePropertyAll(
+                RoundedRectangleBorder(borderRadius: Sakura.radius),
+              ),
+              backgroundBuilder: buttonFocusBuilder(c.focus),
             ),
             child: picture,
           ),

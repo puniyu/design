@@ -74,7 +74,35 @@ impl IntoElement for Pagination {
             row = row.child(when(
                 move || index == 6 || index <= count.get(),
                 move || {
-                    control(name, blocked, selected)
+                    let target = if index == 0 || index == 6 {
+                        crate::button::icon_control(
+                            crate::Size::Md,
+                            name,
+                            blocked,
+                            text(if index == 0 { "‹" } else { "›" })
+                                .text_size(px(crate::Size::Md.icon()))
+                                .text_color(move || {
+                                    paint(if blocked() {
+                                        DISABLED_FOREGROUND
+                                    } else {
+                                        FOREGROUND
+                                    })
+                                }),
+                        )
+                    } else {
+                        control(name, blocked, selected).child(
+                            text(move || number().to_string()).text_color(move || {
+                                paint(if blocked() {
+                                    DISABLED_FOREGROUND
+                                } else if selected() {
+                                    ACCENT_FOREGROUND
+                                } else {
+                                    FOREGROUND
+                                })
+                            }),
+                        )
+                    };
+                    target
                         .accessibility_state(move || AccessibilityState {
                             disabled: blocked(),
                             current: selected().then_some(Current::Page),
@@ -89,22 +117,6 @@ impl IntoElement for Pagination {
                                 })
                             }
                         })
-                        .child(
-                            text(move || match index {
-                                0 => "‹".into(),
-                                6 => "›".into(),
-                                _ => number().to_string(),
-                            })
-                            .text_color(move || {
-                                paint(if blocked() {
-                                    DISABLED_FOREGROUND
-                                } else if selected() {
-                                    ACCENT_FOREGROUND
-                                } else {
-                                    FOREGROUND
-                                })
-                            }),
-                        )
                 },
             ));
         }

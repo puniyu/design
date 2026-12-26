@@ -1,3 +1,4 @@
+@use 'Icon';
 @use '../mixins' as styles;
 
 .p-pagination {
@@ -15,8 +16,18 @@
     cursor: pointer;
     min-width: var(--height);
 
-    &:enabled:hover { background: var(--p-surface-hover); }
-    &:enabled:active { background: var(--p-surface-active); }
+    &:has(> svg) {
+      @include Icon.icon-action;
+      position: relative;
+      height: var(--height);
+      align-self: center;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    &:enabled:not(:has(> svg)):hover { background: var(--p-surface-hover); }
+    &:enabled:not(:has(> svg)):active { background: var(--p-surface-active); }
 
     &[aria-current='page'] {
       background: var(--p-accent-background);

@@ -11,6 +11,7 @@ export 'src/checkbox_group.dart' show PCheckboxGroup;
 export 'src/collapse.dart' show PCollapse, PCollapseItem;
 export 'src/color_picker.dart' show PColorPicker;
 export 'src/context_menu.dart' show PContextMenu, PContextMenuItem;
+export 'src/cron.dart' show PCron, PCronPrecision;
 export 'src/date_picker.dart' show PDatePicker;
 export 'src/date_range_picker.dart' show PDateRangePicker;
 export 'src/descriptions.dart' show PDescriptions, PDescriptionItem;

@@ -69,9 +69,6 @@ const example = computed(() => {
         </PSelect>
       </label>
     </template>
-    <template #status>
-      <output>{{ multiple ? JSON.stringify(reminders) : minutes }} 分钟</output>
-    </template>
     <template #presets>
       <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
     </template>

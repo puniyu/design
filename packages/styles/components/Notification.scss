@@ -21,6 +21,6 @@
     font-weight: 600;
   }
 
-  > button { flex: none; min-width: var(--p-size-touch); min-height: var(--p-size-touch); }
+  > button { flex: none; }
   &__action { margin-top: var(--p-spacing-md); }
 }

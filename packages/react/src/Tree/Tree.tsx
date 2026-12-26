@@ -102,7 +102,7 @@ export function PTree<T extends Value>({ items, label = '树形列表', value, o
             <span aria-hidden="true" onClick={event => {
               event.stopPropagation()
               if (!row.item.disabled) toggle(row)
-            }}>{row.open ? '▾' : '▸'}</span>
+            }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></span>
           )}
           {row.item.label}
         </div>

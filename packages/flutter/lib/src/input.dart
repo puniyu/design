@@ -303,7 +303,7 @@ class _InputState extends State<PInput> implements PFieldControl {
       onSubmitted: multi
           ? null
           : (_) {
-              if (_composing || disabled) return;
+              if (_composing || disabled || widget.readOnly) return;
               _commit();
               widget.onSubmitted?.call(value);
               if (widget.onSubmitted == null) _form?.submit();
@@ -361,7 +361,7 @@ class _InputState extends State<PInput> implements PFieldControl {
                       ? c.borderControl
                       : invalid
                       ? c.dangerForeground
-                      : _hover
+                      : _hover && !widget.readOnly
                       ? c.foregroundSecondary
                       : c.borderControl,
                 ),

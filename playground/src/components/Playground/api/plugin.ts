@@ -209,6 +209,10 @@ export function apiPlugin(): Plugin {
         flutter: flutter(dart, name),
         nsh: nsh(rust, name),
       }
+      if (name === 'Cron') {
+        const model = data.vue.find(item => item.name === 'modelValue')
+        if (model?.initial) model.initial = model.initial.replace(/^.*=> props\.precision === 'second' \? (.+) : (.+)$/, 'auto / minute → $2, second → $1')
+      }
       if (name === 'Toast') {
         for (const rows of [data.vue, data.react]) rows.push(row('toast(message)', 'string', undefined, true),
           row('options.type', 'ToastOptions["type"]'), row('options.duration', 'number', '3000'))

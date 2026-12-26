@@ -41,6 +41,8 @@
       text-decoration: underline;
     }
 
+    &:active { background: var(--p-surface-active); }
+
     @media (width < styles.$tablet), (pointer: coarse) {
       min-width: var(--p-size-touch);
       align-content: center;

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'button.dart';
 import 'navigation.dart';
 
 class PPagination extends StatefulWidget {
@@ -57,16 +58,29 @@ class _PPaginationState extends State<PPagination> {
       String text,
       String label, {
       bool number = false,
-    }) => NavigationButton(
-      key: ValueKey(text),
-      selected: number ? target == page : null,
-      onPressed: widget.disabled || target < 1 || target > count
+    }) {
+      final VoidCallback? activate =
+          widget.disabled || target < 1 || target > count
           ? null
           : () {
               if (target != widget.value) widget.onChanged(target);
-            },
-      child: Text(text, semanticsLabel: label),
-    );
+            };
+      if (!number)
+        return PButton.icon(
+          key: ValueKey(text),
+          label: label,
+          icon: Icon(target < page ? Icons.chevron_left : Icons.chevron_right),
+          variant: PButtonVariant.ghost,
+          onPressed: activate,
+        );
+      return NavigationButton(
+        key: ValueKey(text),
+        selected: target == page,
+        onPressed: activate,
+        child: Text(text, semanticsLabel: label),
+      );
+    }
+
     return Semantics(
       role: SemanticsRole.navigation,
       explicitChildNodes: true,

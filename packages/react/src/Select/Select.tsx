@@ -113,7 +113,7 @@ function OptionsSelect<T extends Value>({ options, value, onValueChange, searcha
     setActive(-1)
   }
 
-  return <span className="p-select-wrap">
+  return <span className="p-select-wrap" data-size={size}>
     <input {...props} ref={trigger} className={('p-select ' + className).trim()} data-size={size} role="combobox"
       autoComplete="off" disabled={disabled} form={form} aria-required={required} inputMode={searchable ? undefined : 'none'}
       placeholder={open && display ? display : placeholder} value={open && searchable ? query : display}
@@ -139,7 +139,7 @@ function OptionsSelect<T extends Value>({ options, value, onValueChange, searcha
         onValueChange?.([])
         setQuery('')
         trigger.current?.focus()
-      }}>×</button> : <span aria-hidden="true">▾</span>}
+      }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button> : <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></span>}
     {name && selected.map(option => <input key={option.value} type="hidden" name={name} form={form}
       disabled={disabled || option.disabled} value={option.value} />)}
     {open && <span id={id} ref={panel} className="p-select-panel" popover="manual" role="listbox"

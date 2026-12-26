@@ -126,6 +126,11 @@ impl Input {
 }
 impl IntoElement for Input {
     fn into_element(self) -> AnyElement {
+        self.render(false)
+    }
+}
+impl Input {
+    pub(crate) fn render(self, trailing_button: bool) -> AnyElement {
         let disabled = computed(move || self.disabled.get());
         let invalid = computed(move || self.invalid.get());
         let readonly = computed(move || self.readonly.get());
@@ -180,14 +185,12 @@ impl IntoElement for Input {
                     BORDER_CONTROL
                 })
             })
-            .hover(move |s| {
-                s.ring_color(move || {
-                    paint(if disabled.get() {
-                        BORDER_CONTROL
-                    } else if invalid.get() {
-                        DANGER_FOREGROUND
+            .active(move |s| {
+                s.ring(move || {
+                    px(if disabled.get() || readonly.get() {
+                        1.
                     } else {
-                        FOREGROUND_SECONDARY
+                        2.
                     })
                 })
             })
@@ -205,6 +208,23 @@ impl IntoElement for Input {
                     }
                 }
             });
+        let hover = move |s: nsh_core::element::StyleRefinement| {
+            s.ring_color(move || {
+                paint(if disabled.get() {
+                    BORDER_CONTROL
+                } else if invalid.get() {
+                    DANGER_FOREGROUND
+                } else {
+                    FOREGROUND_SECONDARY
+                })
+            })
+        };
+        node = if trailing_button {
+            node.pr(move || px(self.size.height() + 4.))
+                .group_hover(hover)
+        } else {
+            node.hover(hover)
+        };
         if let Some(target) = self.target {
             node = node.element_ref(&target)
         }
@@ -229,7 +249,7 @@ pub(crate) fn stepper(
     let control = |label: &str, action: &str, delta| {
         button(label)
             .aria_label(format!("{action}{}", field.label))
-            .variant(Variant::Secondary)
+            .variant(Variant::Ghost)
             .size(field.size)
             .disabled(blocked)
             .on_press(move || step(delta))

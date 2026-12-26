@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { PlaygroundMeta, Values } from '@/components/Playground/definePlayground'
+import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
 export const meta = { title: '空状态', group: '展示', order: 110, custom: true } satisfies PlaygroundMeta
 </script>
@@ -43,20 +43,10 @@ const tokens = computed(() => ({
   action: state.value.action,
   result: state.value.result,
 }))
-
-const share = computed(() => ({
-  controls: { action: presets.map(item => item.action), message: '' },
-  values: { action: state.value.action, message: text.value },
-  restore(saved: Values) {
-    const item = presets.find(item => item.action === saved.action)
-    if (item) reset(item)
-    if (typeof saved.message === 'string') text.value = saved.message
-  },
-}))
 </script>
 
 <template>
-  <Playground :share :tokens="tokens" :values="{ ...state, message }" :variant="state.action ? 'action' : 'default'"
+  <Playground :tokens="tokens" :values="{ ...state, message }" :variant="state.action ? 'action' : 'default'"
     :example="example" :imports="state.action ? ['PEmpty', 'PButton'] : ['PEmpty']" :setup-code="state.action ? setupCode : undefined" @reset="reset()">
     <template #default>
       <div v-if="done" role="status">{{ state.result }}</div>

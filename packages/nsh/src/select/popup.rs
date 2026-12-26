@@ -108,6 +108,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                     })
                 })
             })
+            .active(move |s| s.ring(move || px(if disabled.get() { 1. } else { 2. })))
             .on_key_down(move |e: &KeyEvent| {
                 if !e.is_composing && (!e.repeat || e.key.starts_with("Arrow")) {
                     raw_key(e.key.as_ref())
@@ -198,33 +199,39 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                 move || !selected.get().is_empty(),
                 move || {
                     let clear = clear.clone();
-                    view()
-                        .role(AccessibilityRole::Button)
-                        .label("清空选择")
-                        .disabled(disabled)
-                        .focusable(move || !disabled.get())
-                        .on_press(move || {
-                            if !disabled.get() {
-                                clear();
-                                close()
-                            }
-                        })
-                        .child(text("×").text_color(fg))
+                    crate::button::icon_control(
+                        size,
+                        "清空选择",
+                        move || disabled.get(),
+                        text("×").text_size(px(size.icon())).text_color(fg),
+                    )
+                    .on_press(move || {
+                        if !disabled.get() {
+                            clear();
+                            close()
+                        }
+                    })
                 },
             ))
         }
         if !auto {
-            let arrow = text(move || if open.get() { "▴" } else { "▾" }).text_color(fg);
+            let arrow = text(move || if open.get() { "▴" } else { "▾" })
+                .text_size(px(size.icon()))
+                .text_color(fg);
             trigger = if searchable {
                 trigger.child(
-                    view()
-                        .on_press(move || {
-                            if !disabled.get() {
-                                field.focus();
-                                show()
-                            }
-                        })
-                        .child(arrow),
+                    crate::button::icon_control(
+                        size,
+                        format!("展开{label}"),
+                        move || disabled.get(),
+                        arrow,
+                    )
+                    .on_press(move || {
+                        if !disabled.get() {
+                            field.focus();
+                            show()
+                        }
+                    }),
                 )
             } else {
                 trigger.child(arrow)
@@ -301,28 +308,26 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                                 let checked = computed(move || selected.get().contains(&value));
                                 let blocked = item.disabled;
                                 let branch = item.branch;
+                                let fill = move |hovered: bool, pressed: bool| {
+                                    if blocked {
+                                        AdaptiveColor::TRANSPARENT
+                                    } else if pressed || (!hovered && active.get() == Some(i)) {
+                                        paint(SURFACE_ACTIVE)
+                                    } else if hovered {
+                                        paint(SURFACE_HOVER)
+                                    } else {
+                                        AdaptiveColor::TRANSPARENT
+                                    }
+                                };
                                 let mut row = view()
                                     .flex_row()
                                     .items_center()
                                     .pl(px(8. + item.depth as f32 * 16.))
                                     .min_h(move || px(size.height()))
                                     .rounded(px(radius::SM))
-                                    .bg(move || {
-                                        if active.get() == Some(i) {
-                                            paint(SURFACE_ACTIVE)
-                                        } else {
-                                            AdaptiveColor::TRANSPARENT
-                                        }
-                                    })
-                                    .hover(move |s| {
-                                        s.bg(move || {
-                                            if blocked {
-                                                AdaptiveColor::TRANSPARENT
-                                            } else {
-                                                paint(SURFACE_HOVER)
-                                            }
-                                        })
-                                    })
+                                    .bg(move || fill(false, false))
+                                    .hover(move |s| s.bg(move || fill(true, false)))
+                                    .active(move |s| s.bg(move || fill(false, true)))
                                     .role(if tree {
                                         AccessibilityRole::TreeItem
                                     } else {
@@ -339,26 +344,33 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                                     });
                                 if branch {
                                     row = row.child(
-                                        view()
-                                            .role(AccessibilityRole::Button)
-                                            .label(format!("展开或收起{}", item.label))
-                                            .w(px(26.))
-                                            .on_press(move || {
+                                        crate::button::icon_control(
+                                            size,
+                                            format!("展开或收起{}", item.label),
+                                            move || blocked,
+                                            text(move || {
+                                                if expanded.get().contains(&i) {
+                                                    "▾"
+                                                } else {
+                                                    "▸"
+                                                }
+                                            })
+                                            .text_size(px(size.icon()))
+                                            .text_color(paint(if blocked {
+                                                DISABLED_FOREGROUND
+                                            } else {
+                                                FOREGROUND
+                                            })),
+                                        )
+                                        .focusable(false)
+                                        .on_press(
+                                            move || {
                                                 if !blocked {
                                                     expanded.set(toggle(expanded.get(), i));
                                                     active.set(Some(i))
                                                 }
-                                            })
-                                            .child(
-                                                text(move || {
-                                                    if expanded.get().contains(&i) {
-                                                        "▾"
-                                                    } else {
-                                                        "▸"
-                                                    }
-                                                })
-                                                .text_color(paint(FOREGROUND)),
-                                            ),
+                                            },
+                                        ),
                                     )
                                 }
                                 let name = item.label.clone();

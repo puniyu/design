@@ -1,4 +1,10 @@
 pub const SM: f32 = 16.0;
 pub const MD: f32 = 20.0;
 pub const LG: f32 = 24.0;
+pub const BG_SM: f32 = 24.0;
+pub const BG_MD: f32 = 28.0;
+pub const BG_LG: f32 = 32.0;
+pub const RADIUS_SM: f32 = 6.0;
+pub const RADIUS_MD: f32 = 6.0;
+pub const RADIUS_LG: f32 = 8.0;
 pub const STROKE: f32 = 2.0;

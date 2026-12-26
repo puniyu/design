@@ -118,6 +118,8 @@ input::placeholder { color: var(--p-foreground-secondary); opacity: 1; }
 section + section { margin-top: 24px; }
 h2, p { color: var(--secondary); font-size: 13px; margin: 0 12px 8px; }
 a {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -129,7 +131,15 @@ a {
   font-weight: 500;
 }
 small { color: var(--secondary); font-size: 12px; font-weight: 400; }
-a:hover { background: var(--hover); }
+a:hover:not([aria-current])::before {
+  content: '';
+  position: absolute;
+  inset: 3px 4px;
+  border-radius: var(--p-radius-sm);
+  background: var(--hover);
+  pointer-events: none;
+  z-index: -1;
+}
 a[aria-current] {
   background: light-dark(#fdf0f5, #332830);
   color: var(--accent);
@@ -144,7 +154,7 @@ a[aria-current]::after {
   background: currentColor;
 }
 @media (width < 900px) {
-  nav { position: static; --target: 44px; }
+  nav { position: static; --target: var(--p-size-touch); }
   .toggle {
     overflow-wrap: anywhere;
     display: flex;
