@@ -64,3 +64,24 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{tree_select, ChoiceOption, Size};
+
+{
+    let undefined = "";
+    let initial = %%value%%;
+    let value = signal((initial != undefined).then_some(initial));
+    let items = [
+        ChoiceOption::new("design", "设计").children([
+            ChoiceOption::new("icons", "图标"),
+            ChoiceOption::new("colors", "颜色"),
+        ]),
+        ChoiceOption::new("dev", "开发").children([ChoiceOption::new("components", "组件")]),
+    ];
+    tree_select("目录", items, value)
+        .size(Size::%%rustSize%%)
+        .disabled(%%rs:disabled%%)
+        .on_value_change(move |next| value.set(next))
+}
+</example>

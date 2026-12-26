@@ -55,3 +55,20 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{button, statistic};
+
+{
+    let german = signal(%%rs:german%%);
+    dynamic(move || {
+        view().gap(px(12.0))
+            .child(statistic(%%rs:metric%%, %%amount%%)
+                .precision(%%rs:precision%%)
+                .locale(if german.get() { "de-DE" } else { "zh-CN" })
+                .render_value(|formatted, _| text(format!("¥{formatted}"))))
+            .child(button(if german.get() { "使用中文格式" } else { "使用德语格式" })
+                .on_press(move || german.set(!german.get())))
+    })
+}
+</example>

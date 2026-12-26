@@ -33,3 +33,23 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{Size, avatar};
+
+{
+    let mut pixels = Vec::new();
+    for y in 0i32..40 {
+        for x in 0i32..40 {
+            let dx = (x - 20).pow(2);
+            let person = dx + (y - 15).pow(2) <= 64 || dx + (y - 40).pow(2) <= 225;
+            pixels.extend(if person { [255; 4] } else { [242, 167, 195, 255] });
+        }
+    }
+    let src = nsh_core::element::ImageSrc::rgba(40, 40, pixels);
+    view().flex_row().items_center().gap(px(12.0))
+        .child(avatar("林遥").size(Size::Sm).text("林"))
+        .child(avatar("个人头像").src(src))
+        .child(avatar("夏宁").size(Size::Lg).text("XN"))
+}
+</example>

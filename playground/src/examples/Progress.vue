@@ -23,3 +23,9 @@ export default function Example() {
   return <PProgress%%attrs%% />
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{progress};
+
+progress(%%rs:value%% as f32).label(%%rs:label%%)
+</example>

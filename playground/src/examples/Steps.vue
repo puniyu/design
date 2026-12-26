@@ -63,3 +63,19 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{NavigationItem, steps};
+
+{
+    let step = signal(%%rs:step%%);
+    let messages = ["编辑文章内容", "预览排版效果", "文章已发布"];
+    view().gap(px(12.0))
+        .child(steps(step, [
+            NavigationItem::new(0, "撰写"),
+            NavigationItem::new(1, "预览"),
+            NavigationItem::new(2, "发布").disabled(%%rs:disablePublish%%),
+        ]))
+        .child(text(move || messages[step.get()]))
+}
+</example>

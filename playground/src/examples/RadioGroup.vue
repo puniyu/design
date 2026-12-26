@@ -60,3 +60,20 @@ export default function Example() {
   return <PRadioGroup value={value} onValueChange={setValue} items={items} name="delivery" aria-label="配送方式"%%attrs%% />
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{radio_group, ChoiceOption, Size};
+
+{
+    let value = signal(%%value%%);
+    let items = [
+        ChoiceOption::new(0, "自提"),
+        ChoiceOption::new(1, "闪送").disabled(true),
+        ChoiceOption::new(2, "快递"),
+    ];
+    radio_group("配送方式", items, value)
+        .size(Size::%%rustSize%%)
+        .disabled(%%rs:disabled%%)
+        .on_value_change(move |next| value.set(next))
+}
+</example>

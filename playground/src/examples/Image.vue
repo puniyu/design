@@ -59,3 +59,37 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{Variant, button};
+
+{
+    let mut pixels = Vec::with_capacity(960 * 540 * 4);
+    for y in 0..540 {
+        for x in 0..960 {
+            let (x, y) = (x as f32, y as f32);
+            let ridge = if x < 250.0 { 345.0 - x * 237.0 / 250.0 }
+                else if x < 614.0 { 108.0 + (x - 250.0) * 336.0 / 364.0 }
+                else { 444.0 - (x - 614.0) * 244.0 / 346.0 };
+            let t = if x < 520.0 { (570.0 - (324900.0 - 200.0 * x).sqrt()) / 100.0 }
+                else { (470.0 - (220900.0 - 120.0 * (x - 520.0)).sqrt()) / 60.0 };
+            let valley = if x < 520.0 { 420.0 + 170.0 * t - 233.0 * t * t }
+                else { 357.0 - 296.0 * t + 265.0 * t * t };
+            let color = if y >= valley { [97, 71, 102, 255] }
+                else if y >= ridge { [186, 129, 150, 255] }
+                else if (x - 675.0).powi(2) + (y - 167.0).powi(2) <= 86.0 * 86.0 { [236, 136, 117, 255] }
+                else { [255, 230, 220, 255] };
+            pixels.extend(color);
+        }
+    }
+    let landscape = nsh_core::element::ImageSrc::rgba(960, 540, pixels);
+    let broken = signal(%%rs:broken%%);
+    dynamic(move || {
+        let src = if broken.get() { "".into() } else { landscape.clone() };
+        view().gap(px(12.0))
+            .child(puniyu_design::image(src, "暮色中的山谷").width(%%rs:width%% as f32).preview(%%rs:preview%%))
+            .child(button(if broken.get() { "恢复图片" } else { "模拟加载失败" })
+                .variant(Variant::Secondary).on_press(move || broken.set(!broken.get())))
+    })
+}
+</example>

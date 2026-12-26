@@ -43,3 +43,28 @@ export default function Example() {
   </div>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{button, skeleton};
+
+{
+    let loading = signal(true);
+    view().w_full().max_w(px(320.0)).gap(px(16.0))
+        .child(view().accessibility_state(move || nsh_core::AccessibilityState {
+            busy: loading.get(), ..Default::default()
+        }).child(dynamic(move || {
+            if loading.get() {
+                view().flex_row().items_center().gap(px(12.0))
+                    .child(skeleton().circle(true))
+                    .child(view().flex_1().child(skeleton().lines(3).radius(4.0)))
+                    .into_element()
+            } else {
+                text("小林 · 今天分享了《春日散步路线》").into_element()
+            }
+        })))
+        .child(text(move || if loading.get() { "正在加载动态…" } else { "动态已加载" })
+            .role(AccessibilityRole::Status))
+        .child(dynamic(move || button(if loading.get() { "完成加载" } else { "重新加载" })
+            .on_press(move || loading.set(!loading.get()))))
+}
+</example>

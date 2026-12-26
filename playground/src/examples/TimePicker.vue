@@ -22,6 +22,19 @@ const value = ref('09:30')
   </div>
 </template>
 
+<example framework="rust">
+use puniyu_design::{button, time_picker, Variant};
+{
+    let value = signal("09:30".to_string());
+    view().w_full().max_w(px(320.)).gap(px(8.))
+        .child(text("预约时间（09:00–18:00）"))
+        .child(time_picker(value).label("预约时间（09:00–18:00）").min("09:00").max("18:00").step(900))
+        .child(view().flex_row().gap(px(8.)).items_center()
+            .child(text(move || if value.get().is_empty() { "未选择".to_string() } else { value.get() }))
+            .child(button("清空").variant(Variant::Secondary).on_press(move || value.set(String::new()))))
+}
+</example>
+
 <example framework="react">
 import { useState } from 'react'
 import { PButton, PTimePicker } from '@puniyu/design/react'

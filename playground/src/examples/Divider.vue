@@ -57,3 +57,18 @@ export default function Example() {
   return <div>草稿 <PDivider orientation="vertical" /> 已发布</div>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{divider};
+
+view().w_full().child(text("草稿")).child(divider()).child(text("已发布"))
+</example>
+
+<example framework="rust" variant="vertical">
+use puniyu_design::{DividerOrientation, divider};
+
+view().flex_row().items_center().gap(px(4.0))
+    .child(text("草稿"))
+    .child(divider().orientation(DividerOrientation::Vertical))
+    .child(text("已发布"))
+</example>

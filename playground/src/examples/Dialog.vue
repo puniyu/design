@@ -39,3 +39,18 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{Variant, button, dialog};
+
+{
+    let open = signal(false);
+    view()
+        .child(button("发布文章").on_press(move || open.set(true)))
+        .child(dialog(open, "确认发布")
+            .body(|_| text("发布后，所有人都可以阅读这篇文章。"))
+            .footer(|close| view().flex_row().gap(px(8.0))
+                .child(button("取消").variant(Variant::Secondary).on_press(move || close.close()))
+                .child(button("确认发布").on_press(move || close.close()))))
+}
+</example>

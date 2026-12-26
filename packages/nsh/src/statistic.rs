@@ -1,0 +1,127 @@
+use crate::paint;
+use nsh_core::prelude::*;
+use puniyu_styles::{color::*, font};
+
+pub struct Statistic {
+    label: String,
+    value: f64,
+    precision: Option<usize>,
+    locale: String,
+    render: Option<Box<dyn FnOnce(String, f64) -> AnyElement>>,
+}
+pub fn statistic(label: impl Into<String>, value: f64) -> Statistic {
+    Statistic {
+        label: label.into(),
+        value,
+        precision: None,
+        locale: String::new(),
+        render: None,
+    }
+}
+impl Statistic {
+    pub fn precision(mut self, precision: usize) -> Self {
+        self.precision = Some(precision.min(100));
+        self
+    }
+    pub fn locale(mut self, locale: impl Into<String>) -> Self {
+        self.locale = locale.into();
+        self
+    }
+    pub fn render_value<E: IntoElement>(
+        mut self,
+        render: impl FnOnce(String, f64) -> E + 'static,
+    ) -> Self {
+        self.render = Some(Box::new(move |s, v| render(s, v).into_element()));
+        self
+    }
+    pub fn formatted(&self) -> String {
+        if self.value.is_nan() {
+            return "NaN".into();
+        }
+        if self.value.is_infinite() {
+            return if self.value.is_sign_negative() {
+                "-∞"
+            } else {
+                "∞"
+            }
+            .into();
+        }
+        let digits = self.precision.unwrap_or(3);
+        let raw = self.value.abs().to_string();
+        let (whole, frac) = raw.split_once('.').unwrap_or((&raw, ""));
+        let mut number =
+            format!("{}{:0<digits$}", whole, &frac[..digits.min(frac.len())]).into_bytes();
+        if frac.as_bytes().get(digits).is_some_and(|d| *d >= b'5') {
+            let mut carry = true;
+            for d in number.iter_mut().rev() {
+                if *d == b'9' {
+                    *d = b'0';
+                } else {
+                    *d += 1;
+                    carry = false;
+                    break;
+                }
+            }
+            if carry {
+                number.insert(0, b'1');
+            }
+        }
+        let number = String::from_utf8(number).unwrap();
+        let (whole, frac) = number.split_at(number.len() - digits);
+        let frac = if self.precision.is_none() {
+            frac.trim_end_matches('0')
+        } else {
+            frac
+        };
+        let (group, decimal) = match self.locale.split('-').next().unwrap_or("") {
+            "de" | "it" | "pt" | "nl" => ('.', ','),
+            "fr" => ('\u{202f}', ','),
+            _ => (',', '.'),
+        };
+        let mut out = String::new();
+        if self.value.is_sign_negative() {
+            out.push('-');
+        }
+        for (i, ch) in whole.chars().enumerate() {
+            if i > 0 && (whole.len() - i) % 3 == 0 {
+                out.push(group);
+            }
+            out.push(ch);
+        }
+        if !frac.is_empty() {
+            out.push(decimal);
+            out.push_str(frac);
+        }
+        out
+    }
+}
+impl IntoElement for Statistic {
+    fn into_element(self) -> AnyElement {
+        let formatted = self.formatted();
+        let value = if let Some(render) = self.render {
+            render(formatted, self.value)
+        } else {
+            text(formatted).into_element()
+        };
+        view()
+            .role(AccessibilityRole::Group)
+            .gap(px(4.))
+            .child(
+                text(self.label)
+                    .text_size(px(font::LABEL_SIZE))
+                    .line_height(px(font::LABEL_SIZE * font::LABEL_LINE_HEIGHT))
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(paint(FOREGROUND_SECONDARY)),
+            )
+            .child(
+                view()
+                    .text_color(paint(FOREGROUND))
+                    .text_size(px(24.))
+                    .line_height(px(32.4))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .tabular_nums()
+                    .child(value),
+            )
+            .into_element()
+    }
+}

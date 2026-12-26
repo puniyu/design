@@ -23,3 +23,9 @@ export default function Example() {
   return <PSpinner%%attrs%% />
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{spinner};
+
+spinner().label(%%rs:label%%)
+</example>

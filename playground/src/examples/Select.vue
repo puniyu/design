@@ -132,3 +132,48 @@ export default function Example() {
   )
 }
 </example>
+
+<example framework="rust" variant="native">
+use puniyu_design::{select, ChoiceOption, Size};
+
+{
+    let value = signal(%%minutes%%);
+    let options = %%options%%.map(|n| ChoiceOption::new(n, format!("提前 {n} 分钟")));
+    select("提醒时间", options, value)
+        .size(Size::%%rustSize%%)
+        .disabled(%%rs:disabled%%)
+        .on_value_change(move |next| value.set(next))
+}
+</example>
+
+<example framework="rust" variant="searchable">
+use puniyu_design::{searchable_select, ChoiceOption, Size};
+
+{
+    let value = signal(%%minutes%%);
+    let options = [0, 5, 15, 30, 60].map(|n| {
+        let label = if n == 0 { "准时".to_owned() } else { format!("提前 {n} 分钟") };
+        ChoiceOption::new(n, label).disabled(n == 15)
+    });
+    searchable_select("提醒时间", options, value, "选择提醒时间")
+        .size(Size::%%rustSize%%)
+        .disabled(%%rs:disabled%%)
+        .on_value_change(move |next| value.set(next))
+}
+</example>
+
+<example framework="rust" variant="multiple">
+use puniyu_design::{multiple_select, ChoiceOption, Size};
+
+{
+    let value = signal(%%reminders%%.to_vec());
+    let options = [0, 5, 15, 30, 60].map(|n| {
+        let label = if n == 0 { "准时".to_owned() } else { format!("提前 {n} 分钟") };
+        ChoiceOption::new(n, label).disabled(n == 15)
+    });
+    multiple_select("提醒时间", options, value, "选择提醒时间")
+        .size(Size::%%rustSize%%)
+        .disabled(%%rs:disabled%%)
+        .on_value_change(move |next| value.set(next))
+}
+</example>

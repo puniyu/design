@@ -33,6 +33,34 @@ async function checkUsername(value: unknown) {
   </PForm>
 </template>
 
+<example framework="rust">
+use puniyu_design::{form, form_item, input};
+{
+    let username = signal(String::new());
+    let available = signal(String::new());
+    let field = input(username).on_change(move |next| {
+        username.set(next);
+        available.set(String::new());
+    });
+    view().w_full().max_w(px(320.)).gap(px(8.))
+        .child(form()
+            .item(form_item("用户名", field).required(true)
+                .help("输入 sakura 可查看用户名被占用时的提示。")
+                .validator(|value| async move {
+                    if !(3..=16).contains(&value.len()) || !value.bytes().all(|c| c.is_ascii_lowercase()) {
+                        return Some("请输入 3 到 16 个小写英文字母".to_string());
+                    }
+                    timer(std::time::Duration::from_millis(400)).await;
+                    (value == "sakura").then(|| "这个用户名已被使用，请换一个".to_string())
+                }))
+            .submit_label("检查用户名").clear_validate_label("清除提示")
+            .on_submit(move || available.set(username.get())))
+        .child(when(move || !available.get().is_empty(), move || {
+            text(move || format!("用户名 {} 可以使用", available.get()))
+        }))
+}
+</example>
+
 <example framework="react">
 import { useState } from 'react'
 import { PButton, PForm, PFormItem, PInput } from '@puniyu/design/react'

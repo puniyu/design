@@ -34,7 +34,7 @@ const tokens = computed(() => ({
 </script>
 
 <template>
-  <Playground :tokens="tokens"
+  <Playground :tokens="tokens" :content="body"
     v-model:values="state" :controls :presets :example>
     <template #default>
       <PCard>
@@ -51,5 +51,20 @@ import { PCard } from '@puniyu/design/react'
 
 export default function Example() {
   return <PCard%%header%%%%footer%%>{%%body%%}</PCard>
+}
+</example>
+
+<example framework="rust">
+use puniyu_design::{card};
+
+{
+    let mut report = card(text(%%rustText%%));
+    if %%rs:header%% {
+        report = report.header(text("项目周报"));
+    }
+    if %%rs:footer%% {
+        report = report.footer(text("更新于今天 10:30"));
+    }
+    report
 }
 </example>

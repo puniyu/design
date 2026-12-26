@@ -1,0 +1,401 @@
+use super::{Mode, Picker, option::flatten, state::State};
+use crate::{
+    Size,
+    choice::{Change, capture, toggle},
+    paint,
+    styles::{color::*, font, radius},
+};
+use nsh_core::{AccessibilityState, KeyEvent, element::input, prelude::*};
+use std::rc::Rc;
+impl<T: Clone + PartialEq + 'static> Picker<T> {
+    pub(crate) fn render(self, size: Size, disabled: Memo<bool>) -> AnyElement {
+        let mut entries = vec![];
+        flatten(self.items, &mut entries, None, 0);
+        let rows = Rc::new(entries);
+        let mode = self.mode;
+        let tree = mode == Mode::Tree;
+        let auto = mode == Mode::Autocomplete;
+        let searchable = matches!(mode, Mode::Search | Mode::Multiple | Mode::Autocomplete);
+        let anchor = element_ref();
+        let field = if searchable { element_ref() } else { anchor };
+        let panel = element_ref();
+        let selected = self.selected;
+        let options = rows.clone();
+        let display = computed(move || {
+            let values = selected.get();
+            options
+                .iter()
+                .filter(|r| values.contains(&r.value))
+                .map(|r| r.label.as_str())
+                .collect::<Vec<_>>()
+                .join("、")
+        });
+        let edit = self.edit.as_ref().map(|(text, _)| *text);
+
+        let navigation = State::new(rows.clone(), selected, edit, auto, disabled);
+        let State {
+            open,
+            query,
+            active,
+            expanded,
+            visible,
+            initial,
+            ..
+        } = navigation;
+        let close = move || navigation.close();
+        let show = move || navigation.show();
+        let options = rows.clone();
+        let pick: Change<usize> = Rc::new(move |i| {
+            if !disabled.get() && !options[i].disabled {
+                (self.pick)(options[i].value.clone());
+                if mode != Mode::Multiple {
+                    close()
+                }
+                if !searchable || mode == Mode::Multiple {
+                    field.focus()
+                }
+            }
+        });
+        let options = rows.clone();
+        let choose = pick.clone();
+
+        let key =
+            Rc::new(move |key: &str| navigation.navigate(key, &options, mode, choose.as_ref()));
+        let showing = move || open.get() && (!auto || !visible.get().is_empty());
+        let state = move || AccessibilityState {
+            disabled: disabled.get(),
+            expanded: Some(showing()),
+            has_popup: true,
+            ..Default::default()
+        };
+        let fg = move || {
+            paint(if disabled.get() {
+                DISABLED_FOREGROUND
+            } else {
+                FOREGROUND
+            })
+        };
+        let raw_key = key.clone();
+        let mut trigger = view()
+            .element_ref(&anchor)
+            .flex_row()
+            .items_center()
+            .min_h(move || px(size.height()))
+            .w(px(240.))
+            .max_w_full()
+            .px(px(12.))
+            .gap(px(8.))
+            .rounded(px(radius::MD))
+            .ring_inset()
+            .ring(px(1.))
+            .ring_color(paint(BORDER_CONTROL))
+            .bg(move || {
+                paint(if disabled.get() {
+                    DISABLED_BACKGROUND
+                } else {
+                    SURFACE
+                })
+            })
+            .hover(move |s| {
+                s.ring_color(move || {
+                    paint(if disabled.get() {
+                        BORDER_CONTROL
+                    } else {
+                        FOREGROUND_SECONDARY
+                    })
+                })
+            })
+            .on_key_down(move |e: &KeyEvent| {
+                if !e.is_composing && (!e.repeat || e.key.starts_with("Arrow")) {
+                    raw_key(e.key.as_ref())
+                }
+            });
+        let label = self.label;
+        if searchable {
+            let placeholder = self.placeholder;
+            trigger = trigger.child(
+                input()
+                    .element_ref(&field)
+                    .role(AccessibilityRole::Combobox)
+                    .label(label.clone())
+                    .accessibility_state(state)
+                    .disabled(disabled)
+                    .flex_1()
+                    .min_h(move || px(size.height()))
+                    .text_size(px(font::LABEL_SIZE))
+                    .text_color(fg)
+                    .placeholder(move || {
+                        if !auto && open.get() && !display.get().is_empty() {
+                            display.get()
+                        } else {
+                            placeholder.to_owned()
+                        }
+                    })
+                    .value(move || {
+                        if let Some(edit) = edit {
+                            edit.get()
+                        } else if open.get() {
+                            query.get()
+                        } else {
+                            display.get()
+                        }
+                    })
+                    .on_focus(show)
+                    .on_press(show)
+                    .on_change(move |s: &str| {
+                        if disabled.get() {
+                            return;
+                        }
+                        show();
+                        if let Some((_, change)) = &self.edit {
+                            change(s.to_owned());
+                            active.set(None)
+                        } else {
+                            query.set(s.to_owned());
+                            active.set(initial.get())
+                        }
+                    })
+                    .focus_visible(|s| {
+                        s.outline(px(2.))
+                            .outline_offset(px(2.))
+                            .outline_color(paint(FOCUS))
+                    }),
+            );
+        } else {
+            trigger = trigger
+                .capture_keys(capture(&[
+                    "enter", "space", "up", "down", "left", "right", "home", "end",
+                ]))
+                .role(AccessibilityRole::Combobox)
+                .label(label.clone())
+                .accessibility_state(state)
+                .accessibility_value(move || {
+                    Some(nsh_core::AccessibilityValue {
+                        text: Some(display.get().into()),
+                        ..Default::default()
+                    })
+                })
+                .focusable(move || !disabled.get())
+                .disabled(disabled)
+                .focus_visible(|s| {
+                    s.outline(px(2.))
+                        .outline_offset(px(2.))
+                        .outline_color(paint(FOCUS))
+                })
+                .on_press(move || if open.get() { close() } else { show() })
+                .child(
+                    text(move || display.get())
+                        .flex_1()
+                        .text_size(px(font::LABEL_SIZE))
+                        .text_color(fg),
+                );
+        }
+        if let Some(clear) = self.clear {
+            trigger = trigger.child(when(
+                move || !selected.get().is_empty(),
+                move || {
+                    let clear = clear.clone();
+                    view()
+                        .role(AccessibilityRole::Button)
+                        .label("清空选择")
+                        .disabled(disabled)
+                        .focusable(move || !disabled.get())
+                        .on_press(move || {
+                            if !disabled.get() {
+                                clear();
+                                close()
+                            }
+                        })
+                        .child(text("×").text_color(fg))
+                },
+            ))
+        }
+        if !auto {
+            let arrow = text(move || if open.get() { "▴" } else { "▾" }).text_color(fg);
+            trigger = if searchable {
+                trigger.child(
+                    view()
+                        .on_press(move || {
+                            if !disabled.get() {
+                                field.focus();
+                                show()
+                            }
+                        })
+                        .child(arrow),
+                )
+            } else {
+                trigger.child(arrow)
+            }
+        }
+        let menu_label = label.clone();
+        let popup = when(showing, move || {
+            if searchable {
+                for (stroke, name) in [
+                    ("down", "ArrowDown"),
+                    ("up", "ArrowUp"),
+                    ("enter", "Enter"),
+                    ("escape", "Escape"),
+                ] {
+                    let key = key.clone();
+                    nsh_core::element::on_key_with(
+                        stroke,
+                        nsh_core::element::KeyOptions {
+                            for_focus: true,
+                            when: nsh_core::keymap::When::Always,
+                            repeat: matches!(stroke, "up" | "down"),
+                            ..Default::default()
+                        },
+                        move |_| key(name),
+                    );
+                }
+            }
+            effect(move || {
+                if let Some(index) = active
+                    .get()
+                    .and_then(|i| visible.get().iter().position(|n| *n == i))
+                {
+                    let h = size.height();
+                    panel.scroll_to_offset(px(((index + 1) as f32 * h + 8. - 280.).max(0.)), false);
+                }
+            });
+            let rows = rows.clone();
+            let pick = pick.clone();
+            let menu_label = menu_label.clone();
+            overlay()
+                .anchor(&anchor)
+                .offset(px(4.))
+                .on_cancel(close)
+                .on_press_outside(move |_: &nsh_core::Point<nsh_core::Points>| close())
+                .child(
+                    scroll()
+                        .element_ref(&panel)
+                        .w(px(240.))
+                        .max_h(px(280.))
+                        .bg(paint(SURFACE))
+                        .rounded(px(radius::MD))
+                        .ring(px(1.))
+                        .ring_color(paint(BORDER))
+                        .role(if tree {
+                            AccessibilityRole::Tree
+                        } else {
+                            AccessibilityRole::Listbox
+                        })
+                        .label(menu_label)
+                        .child(dynamic(move || {
+                            let mut list = view().p(px(4.));
+                            let shown = visible.get();
+                            if shown.is_empty() {
+                                list = list.child(
+                                    text("无匹配选项")
+                                        .role(AccessibilityRole::Status)
+                                        .text_color(paint(FOREGROUND_SECONDARY)),
+                                )
+                            }
+                            for i in shown {
+                                let item = &rows[i];
+                                let pick = pick.clone();
+                                let value = item.value.clone();
+                                let checked = computed(move || selected.get().contains(&value));
+                                let blocked = item.disabled;
+                                let branch = item.branch;
+                                let mut row = view()
+                                    .flex_row()
+                                    .items_center()
+                                    .pl(px(8. + item.depth as f32 * 16.))
+                                    .min_h(move || px(size.height()))
+                                    .rounded(px(radius::SM))
+                                    .bg(move || {
+                                        if active.get() == Some(i) {
+                                            paint(SURFACE_ACTIVE)
+                                        } else {
+                                            AdaptiveColor::TRANSPARENT
+                                        }
+                                    })
+                                    .hover(move |s| {
+                                        s.bg(move || {
+                                            if blocked {
+                                                AdaptiveColor::TRANSPARENT
+                                            } else {
+                                                paint(SURFACE_HOVER)
+                                            }
+                                        })
+                                    })
+                                    .role(if tree {
+                                        AccessibilityRole::TreeItem
+                                    } else {
+                                        AccessibilityRole::Option
+                                    })
+                                    .label(item.label.clone())
+                                    .disabled(blocked)
+                                    .on_press(move || pick(i))
+                                    .accessibility_state(move || AccessibilityState {
+                                        disabled: blocked,
+                                        selected: checked.get(),
+                                        expanded: branch.then(|| expanded.get().contains(&i)),
+                                        ..Default::default()
+                                    });
+                                if branch {
+                                    row = row.child(
+                                        view()
+                                            .role(AccessibilityRole::Button)
+                                            .label(format!("展开或收起{}", item.label))
+                                            .w(px(26.))
+                                            .on_press(move || {
+                                                if !blocked {
+                                                    expanded.set(toggle(expanded.get(), i));
+                                                    active.set(Some(i))
+                                                }
+                                            })
+                                            .child(
+                                                text(move || {
+                                                    if expanded.get().contains(&i) {
+                                                        "▾"
+                                                    } else {
+                                                        "▸"
+                                                    }
+                                                })
+                                                .text_color(paint(FOREGROUND)),
+                                            ),
+                                    )
+                                }
+                                let name = item.label.clone();
+                                list = list.child(
+                                    row.child(
+                                        view()
+                                            .flex_1()
+                                            .min_h(move || px(size.height()))
+                                            .justify_center()
+                                            .child(
+                                                text(move || {
+                                                    format!(
+                                                        "{}{}",
+                                                        name,
+                                                        if checked.get() { " ✓" } else { "" }
+                                                    )
+                                                })
+                                                .text_size(px(font::LABEL_SIZE))
+                                                .text_color(paint(if blocked {
+                                                    DISABLED_FOREGROUND
+                                                } else {
+                                                    FOREGROUND
+                                                })),
+                                            ),
+                                    ),
+                                )
+                            }
+                            list
+                        })),
+                )
+        });
+        view()
+            .gap(px(4.))
+            .child(
+                text(label)
+                    .text_size(px(font::LABEL_SIZE))
+                    .text_color(paint(FOREGROUND)),
+            )
+            .child(trigger)
+            .child(popup)
+            .into_element()
+    }
+}

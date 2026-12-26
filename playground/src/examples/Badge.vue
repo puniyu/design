@@ -28,3 +28,9 @@ export default function Example() {
   return <PBadge%%attrs%%>{%%text%%}</PBadge>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{LabelVariant, badge, styles::color};
+
+badge(%%text%%).variant(LabelVariant::%%variant%%)
+</example>

@@ -64,3 +64,23 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{button, descriptions};
+
+{
+    let contact = %%rs:contact%%;
+    let (name, phone) = match contact {
+        "寄件人" => ("陆遥", "136 0000 5678"),
+        "紧急联系人" => ("陈月", "159 0000 9012"),
+        _ => ("林晓", "138 0000 1234"),
+    };
+    let show = signal(%%rs:showPhone%%);
+    view().w_full().gap(px(12.0))
+        .child(descriptions()
+            .item(contact, text(name))
+            .item("电话", text(move || if show.get() { phone.to_owned() } else { phone.replace(" 0000 ", " **** ") })))
+        .child(dynamic(move || button(if show.get() { "隐藏号码" } else { "显示号码" })
+            .on_press(move || show.set(!show.get()))))
+}
+</example>

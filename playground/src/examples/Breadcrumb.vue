@@ -40,3 +40,18 @@ export default function Example() {
   )
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{Variant, breadcrumb, button};
+
+{
+    let path = ["工作区", "文章", "春日随笔"];
+    let depth = signal(path.len());
+    view().gap(px(12.0))
+        .child(breadcrumb(path).depth(depth))
+        .child(dynamic(move || path.get(depth.get()).map(|label| {
+            button(format!("打开{label}")).variant(Variant::Secondary)
+                .on_press(move || depth.set(depth.get() + 1))
+        })))
+}
+</example>

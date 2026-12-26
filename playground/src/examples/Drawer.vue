@@ -46,3 +46,23 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{DrawerSide, Variant, button, drawer};
+
+{
+    let mut row = view().flex_row().flex_wrap().gap(px(8.0));
+    for (side, label) in [
+        (DrawerSide::Left, "左侧"), (DrawerSide::Right, "右侧"),
+        (DrawerSide::Top, "顶部"), (DrawerSide::Bottom, "底部"),
+    ] {
+        let open = signal(false);
+        row = row
+            .child(button(label).variant(Variant::Secondary).on_press(move || open.set(true)))
+            .child(drawer(open, "文章详情").side(side)
+                .body(|_| text("这篇文章已保存为草稿，仅自己可见。"))
+                .footer(|close| button("知道了").on_press(move || close.close())));
+    }
+    row
+}
+</example>

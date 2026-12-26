@@ -66,3 +66,22 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{Size, Variant, button, button_group};
+
+{
+    let count = signal(%%count%%);
+    let disabled = %%rs:disabled%%;
+    let size = Size::%%rustSize%%;
+    view().gap(px(12.0))
+        .child(button_group("编辑操作", [
+            button("添加").variant(Variant::Secondary).size(size).disabled(disabled)
+                .on_press(move || count.set(count.get() + 1)),
+            button("撤销").variant(Variant::Secondary).size(size)
+                .disabled(move || disabled || count.get() == 0)
+                .on_press(move || count.set(count.get() - 1)),
+        ]))
+        .child(text(move || format!("共 {} 项", count.get())))
+}
+</example>

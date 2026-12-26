@@ -95,6 +95,35 @@ const example = computed(() => fieldExample('PTextarea', label.value,
   </Playground>
 </template>
 
+<example framework="rust">
+use puniyu_design::{textarea, styles::color, Size};
+{
+    let label = "%%label%%";
+    let invalid = %%rs:aria-invalid%%;
+    let initial = match label {
+        "备注" => "周五前完成首页设计。\n记得补充深色主题的截图。",
+        "会议纪要" => "本次会议纪要已归档。\n如需更正，请联系记录人。",
+        "意见反馈" if invalid => "打开页面\n出错了",
+        "意见反馈" => "在手机上编辑长文时，工具栏会挡住最后一行。\n希望输入时能自动留出空间。",
+        _ => "Sakura 是一套轻巧的界面设计系统。\n为桌面和移动端提供一致的交互体验。",
+    };
+    let value = signal(initial.to_string());
+    let target = element_ref();
+    let error = element_ref();
+    let danger = color::DANGER_FOREGROUND;
+    view().w_full().max_w(px(320.)).gap(px(8.))
+        .child(view().flex_row().gap(px(8.))
+            .child(text(label).on_press(move || target.focus()))
+            .child(text(move || format!("{} / 200", value.get().encode_utf16().count()))))
+        .child(textarea(value).rows(%%rs:rows%%).max_length(200).label(label).element_ref(target)
+            .placeholder(%%rs:placeholder%%).size(Size::%%rustSize%%)
+            .disabled(%%rs:disabled%%).readonly(%%rs:readonly%%).invalid(invalid).described_by(error))
+        .child(when(move || invalid, move || {
+            text("%%error%%").element_ref(&error).text_color(AdaptiveColor::rgb(danger.light, danger.dark))
+        }))
+}
+</example>
+
 <example framework="react">
 import { useState } from 'react'
 import { PTextarea } from '@puniyu/design/react'

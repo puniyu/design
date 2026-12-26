@@ -68,3 +68,30 @@ export default function Example() {
   } />
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{FeedbackStatus, button, result};
+
+{
+    let status = signal(FeedbackStatus::%%case:status%%);
+    dynamic(move || {
+        let (title, message, action) = match status.get() {
+            FeedbackStatus::Danger => ("保存失败", "草稿已在本地保留，请重试。", "重试"),
+            FeedbackStatus::Success => ("保存成功", "草稿已同步。", "模拟失败"),
+            FeedbackStatus::Warning => ("同步中断", "请检查网络后重试。", "重试"),
+            FeedbackStatus::Info => ("等待保存", "草稿尚未同步。", "保存"),
+        };
+        let mut panel = result(title).status(status.get());
+        if %%rs:showMessage%% {
+            panel = panel.message(message);
+        }
+        panel.action(button(action).on_press(move || {
+            status.set(if status.get() == FeedbackStatus::Success {
+                FeedbackStatus::Danger
+            } else {
+                FeedbackStatus::Success
+            });
+        }))
+    })
+}
+</example>

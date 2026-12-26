@@ -60,3 +60,20 @@ export default function Example() {
   return <PSegmented value={value} onValueChange={setValue} items={items} name="view" aria-label="视图"%%attrs%% />
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{segmented, ChoiceOption, Size};
+
+{
+    let value = signal(%%value%%);
+    let items = [
+        ChoiceOption::new(0, "列表"),
+        ChoiceOption::new(1, "日历").disabled(true),
+        ChoiceOption::new(2, "网格"),
+    ];
+    segmented("视图", items, value)
+        .size(Size::%%rustSize%%)
+        .disabled(%%rs:disabled%%)
+        .on_value_change(move |next| value.set(next))
+}
+</example>

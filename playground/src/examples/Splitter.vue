@@ -49,3 +49,15 @@ export default function Example() {
     first={<>目录 {value}%</>} second={<>正文 {100 - value}%</>} />
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{SplitAxis, splitter};
+
+{
+    let value = signal(%%rs:value%%);
+    splitter(value,
+        text(move || format!("目录 {}%", value.get())),
+        text(move || format!("正文 {}%", 100 - value.get())),
+    ).axis(SplitAxis::%%case:axis%%).min(20).max(80).label("%%label%%")
+}
+</example>

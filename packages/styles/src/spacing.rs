@@ -1,0 +1,10 @@
+pub const XS: f32 = 4.0;
+pub const SM: f32 = 8.0;
+pub const MD: f32 = 12.0;
+pub const LG: f32 = 16.0;
+pub const XL: f32 = 24.0;
+pub const XL2: f32 = 32.0;
+pub const XL3: f32 = 40.0;
+pub const XL4: f32 = 48.0;
+pub const XL5: f32 = 64.0;
+pub const XL6: f32 = 96.0;

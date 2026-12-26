@@ -28,3 +28,9 @@ export default function Example() {
   return <PTag%%attrs%%>{%%text%%}</PTag>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{LabelVariant, tag, styles::color};
+
+tag(%%text%%).variant(LabelVariant::%%variant%%)
+</example>

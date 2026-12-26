@@ -45,3 +45,23 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{popconfirm};
+
+{
+    let pinned = signal(false);
+    let status = signal("未置顶");
+    view().flex_row().items_center().gap(px(8.0))
+        .child(popconfirm(
+            move || if pinned.get() { "取消置顶" } else { "置顶文章" },
+            move || if pinned.get() { "取消置顶这篇文章？" } else { "将这篇文章置顶？" },
+        )
+        .on_confirm(move || {
+            pinned.update(|value| *value = !*value);
+            status.set(if pinned.get() { "已置顶" } else { "已取消置顶" });
+        })
+        .on_cancel(move || status.set("已取消操作")))
+        .child(text(move || status.get()).role(AccessibilityRole::Status))
+}
+</example>

@@ -101,6 +101,37 @@ const example = computed(() => fieldExample('PInput', field.value[0],
   </Playground>
 </template>
 
+<example framework="rust">
+use puniyu_design::{input, InputType, styles::color, Size};
+{
+    let label = "%%label%%";
+    let invalid = %%rs:aria-invalid%%;
+    let kind = match "%%type%%" {
+        "search" => InputType::Search,
+        "password" => InputType::Password,
+        "email" => InputType::Email,
+        "url" => InputType::Url,
+        "tel" => InputType::Tel,
+        _ => InputType::Text,
+    };
+    let initial = if invalid && kind == InputType::Email { "sakura@" } else { "" };
+    let value = signal(initial.to_string());
+    let target = element_ref();
+    let error = element_ref();
+    let danger = color::DANGER_FOREGROUND;
+    view().w_full().max_w(px(320.)).gap(px(8.))
+        .child(view().flex_row().gap(px(8.))
+            .child(text(label).on_press(move || target.focus()))
+            .child(text(move || if kind == InputType::Password { String::new() } else { format!("{} 字符", value.get().chars().count()) })))
+        .child(input(value).kind(kind).label(label).element_ref(target)
+            .placeholder(%%rs:placeholder%%).size(Size::%%rustSize%%)
+            .disabled(%%rs:disabled%%).readonly(%%rs:readonly%%).invalid(invalid).described_by(error))
+        .child(when(move || invalid, move || {
+            text("%%error%%").element_ref(&error).text_color(AdaptiveColor::rgb(danger.light, danger.dark))
+        }))
+}
+</example>
+
 <example framework="react">
 import { useState } from 'react'
 import { PInput } from '@puniyu/design/react'

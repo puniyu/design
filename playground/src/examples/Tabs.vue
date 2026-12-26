@@ -49,3 +49,22 @@ export default function Example() {
   )
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{NavigationItem, tabs};
+
+{
+    let active = signal("drafts");
+    tabs(active, [
+        NavigationItem::new("drafts", "草稿"),
+        NavigationItem::new("review", "待审核").disabled(true),
+        NavigationItem::new("published", "已发布"),
+    ]).label("文章状态").panel(|item| {
+        if item == "drafts" {
+            view().child(text("春日散步路线")).child(text("周末读书笔记"))
+        } else {
+            view().child(text("山间旅行日记"))
+        }
+    })
+}
+</example>

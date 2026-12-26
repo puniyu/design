@@ -38,3 +38,20 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{DropdownItem, dropdown};
+
+{
+    let selected = signal(String::new());
+    view().flex_row().items_center().gap(px(8.0))
+        .child(dropdown("更多操作", [
+            DropdownItem::new("复制", "copy"),
+            DropdownItem::new("移动", "move").disabled(true),
+            DropdownItem::new("归档", "archive"),
+        ]).on_select(move |value| selected.set(value)))
+        .child(text(move || match selected.get().as_str() {
+            "copy" => "复制", "archive" => "归档", _ => "",
+        }).role(AccessibilityRole::Status))
+}
+</example>

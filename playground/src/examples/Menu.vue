@@ -45,3 +45,20 @@ export default function Example() {
   )
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{TreeNode, menu};
+
+{
+    let page = signal("草稿");
+    view().gap(px(12.0))
+        .child(menu(page, [
+            TreeNode::new("概览", "概览"),
+            TreeNode::new("文章", "文章").children([
+                TreeNode::new("草稿", "草稿"), TreeNode::new("已发布", "已发布"),
+            ]),
+            TreeNode::new("团队设置", "团队设置").disabled(true),
+        ]).label("工作区"))
+        .child(view().role(AccessibilityRole::Status).child(text(move || format!("当前页面为{}", page.get()))))
+}
+</example>

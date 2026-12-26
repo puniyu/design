@@ -52,3 +52,19 @@ export default function Example() {
   </div>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{TableColumn, table};
+
+{
+    type Article = (&'static str, &'static str, u32);
+    let rows = [("春日摄影指南", "小林", 1280), ("城市漫步", "阿遥", 362), ("海边的清晨", "小林", 856)];
+    table(rows, [
+        TableColumn::new("文章", |r: &Article| r.0.into()).sort_by(|a, b| a.0.cmp(b.0)),
+        TableColumn::new("作者", |r: &Article| r.1.into()),
+        TableColumn::new("阅读量", |r: &Article| {
+            if r.2 < 1000 { r.2.to_string() } else { format!("{},{:03}", r.2 / 1000, r.2 % 1000) }
+        }).numeric(true).sort_by(|a, b| a.2.cmp(&b.2)),
+    ]).label("文章统计")
+}
+</example>

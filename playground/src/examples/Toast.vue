@@ -49,3 +49,21 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{ToastOptions, ToastType, Variant, button, dialog, toast, toast_host};
+
+{
+    let open = signal(false);
+    let save = || toast("草稿已保存", ToastOptions { kind: ToastType::Success, duration: 3000 });
+    view().flex_row().flex_wrap().gap(px(8.0))
+        .child(toast_host())
+        .child(button("保存草稿").on_press(save))
+        .child(button("编辑文章").variant(Variant::Secondary).on_press(move || open.set(true)))
+        .child(dialog(open, "编辑文章")
+            .body(|_| text("保存后可以继续编辑。"))
+            .footer(move |close| view().flex_row().gap(px(8.0))
+                .child(button("关闭").variant(Variant::Secondary).on_press(move || close.close()))
+                .child(button("保存草稿").on_press(save))))
+}
+</example>

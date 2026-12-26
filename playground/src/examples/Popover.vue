@@ -30,3 +30,13 @@ export default function Example() {
   </PPopover>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{Size, button, popover};
+
+popover("查看权限", |close| {
+    view().gap(px(12.0)).items_start()
+        .child(text("团队成员可以查看和编辑这篇文章。"))
+        .child(button("知道了").size(Size::Sm).on_press(move || close.close()))
+})
+</example>

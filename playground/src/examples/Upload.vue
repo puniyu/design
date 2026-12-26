@@ -23,6 +23,18 @@ function simulateUpload(_file: File, signal: AbortSignal) {
   <PUpload multiple accept="image/png,image/jpeg" :max-size="5 * 1024 * 1024" :request="simulateUpload" />
 </template>
 
+<example framework="rust">
+use puniyu_design::{upload};
+{
+    view().gap(px(8.))
+        .child(text("仅在本地模拟上传，可多选 PNG 或 JPEG 图片，每张不超过 5 MiB。"))
+        .child(upload(|_| async {
+            timer(std::time::Duration::from_secs(3)).await;
+            Ok(())
+        }).multiple(true).accept("image/png,image/jpeg").max_size(5 * 1024 * 1024))
+}
+</example>
+
 <example framework="react">
 import { PUpload } from '@puniyu/design/react'
 

@@ -1,0 +1,8 @@
+[package]
+name = "puniyu-design"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+puniyu-styles.workspace = true
+nsh-core = "=0.11.0"

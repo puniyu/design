@@ -1,0 +1,9 @@
+pub const CJK: &str = "Noto Sans SC";
+pub const CJK_TC: &str = "Noto Sans TC";
+pub const JA: &str = "Zen Maru Gothic";
+pub const HEADING: &str = "Nunito";
+pub const SANS: &str = "Nunito Sans";
+pub const MONO: &str = "JetBrains Mono";
+pub const LABEL_WEIGHT: u16 = 500;
+pub const LABEL_SIZE: f32 = 14.0;
+pub const LABEL_LINE_HEIGHT: f32 = 1.4;

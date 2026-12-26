@@ -60,3 +60,20 @@ export default function Example() {
   return <PCheckboxGroup value={value} onValueChange={setValue} items={items} name="notify" aria-label="通知方式"%%attrs%% />
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{checkbox_group, ChoiceOption, Size};
+
+{
+    let value = signal(%%value%%.to_vec());
+    let items = [
+        ChoiceOption::new(0, "邮件"),
+        ChoiceOption::new(1, "短信").disabled(true),
+        ChoiceOption::new(2, "站内信"),
+    ];
+    checkbox_group("通知方式", items, value)
+        .size(Size::%%rustSize%%)
+        .disabled(%%rs:disabled%%)
+        .on_value_change(move |next| value.set(next))
+}
+</example>

@@ -20,3 +20,9 @@ export default function Example() {
   return <PTooltip%%attrs%%>{%%text%%}</PTooltip>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{tooltip};
+
+tooltip(%%rustText%%, %%rs:content%%)
+</example>

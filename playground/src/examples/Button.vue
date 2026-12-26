@@ -105,3 +105,26 @@ export default function Example() {
   )
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{ButtonVariant, Size, button, styles::color};
+
+button(%%text%%)
+    .variant(ButtonVariant::%%variant%%)
+    .size(Size::%%size%%)
+    .loading(%%loading%%)
+    .disabled(%%disabled%%)
+    .on_press(|| println!("点击"))
+</example>
+
+<example framework="rust" variant="icon">
+use puniyu_design::{ButtonVariant, Size, button, styles::color};
+
+button("+")
+    .aria_label(%%text%%)
+    .variant(ButtonVariant::%%variant%%)
+    .size(Size::%%size%%)
+    .loading(%%loading%%)
+    .disabled(%%disabled%%)
+    .on_press(|| println!("点击"))
+</example>

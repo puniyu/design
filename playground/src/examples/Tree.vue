@@ -64,3 +64,24 @@ export default function Example() {
   )
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{TreeNode, tree};
+
+{
+    let selected = signal("草稿");
+    let expanded = signal(vec!["文章"]);
+    view().w_full().max_w(px(400.0)).gap(px(12.0))
+        .child(tree(selected, [
+            TreeNode::new("文章", "文章").children([
+                TreeNode::new("草稿", "草稿"),
+                TreeNode::new("已发布", "已发布").children([
+                    TreeNode::new("旅行", "旅行"), TreeNode::new("日常", "日常"),
+                ]),
+            ]),
+            TreeNode::new("收藏", "收藏"),
+            TreeNode::new("归档", "归档").disabled(true),
+        ]).expanded(expanded).label("文章目录"))
+        .child(text(move || format!("当前目录 · {}", selected.get())))
+}
+</example>

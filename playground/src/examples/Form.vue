@@ -32,6 +32,32 @@ function checkEmail(value: unknown) {
   </PForm>
 </template>
 
+<example framework="rust">
+use puniyu_design::{form, form_item, input, InputType};
+{
+    let nickname = signal("小樱".to_string());
+    let email = signal(String::new());
+    let saved = signal(String::new());
+    view().w_full().max_w(px(320.)).gap(px(8.))
+        .child(form()
+            .item(form_item("昵称", input(nickname)).required(true))
+            .item(form_item("联系邮箱", input(email).kind(InputType::Email)
+                .placeholder("you@example.com")).required(true).validator(|value| async move {
+                let valid = value.split_once('@').is_some_and(|(name, domain)| {
+                    !name.is_empty() && !domain.contains('@') && !value.contains(char::is_whitespace)
+                        && domain.split_once('.').is_some_and(|(host, suffix)| !host.is_empty() && !suffix.is_empty())
+                });
+                (!valid).then(|| "请输入完整的邮箱地址".to_string())
+            }))
+            .submit_label("保存资料").reset_label("重置")
+            .on_submit(move || saved.set(email.get()))
+            .on_reset(move || saved.set(String::new())))
+        .child(when(move || !saved.get().is_empty(), move || {
+            text(move || format!("已保存联系邮箱 {}", saved.get()))
+        }))
+}
+</example>
+
 <example framework="react">
 import { useState } from 'react'
 import { PButton, PForm, PFormItem, PInput } from '@puniyu/design/react'

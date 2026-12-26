@@ -46,7 +46,7 @@ const tokens = computed(() => ({
 </script>
 
 <template>
-  <Playground :tokens="tokens" :variant="state.action ? 'action' : 'default'"
+  <Playground :tokens="tokens" :values="{ ...state, message }" :variant="state.action ? 'action' : 'default'"
     :example="example" :imports="state.action ? ['PEmpty', 'PButton'] : ['PEmpty']" :setup-code="state.action ? setupCode : undefined" @reset="reset()">
     <template #default>
       <div v-if="done" role="status">{{ state.result }}</div>
@@ -89,5 +89,28 @@ export default function Example() {
 
   if (done) return <div role="status">%%result%%</div>
   return <PEmpty message={%%message%%} action={<PButton onClick={() => setDone(true)}>%%action%%</PButton>} />
+}
+</example>
+
+<example framework="rust">
+use puniyu_design::{empty};
+
+empty().message(%%rs:message%%)
+</example>
+
+<example framework="rust" variant="action">
+use puniyu_design::{button, empty};
+
+{
+    let done = signal(false);
+    dynamic(move || {
+        if done.get() {
+            text(%%rs:result%%).role(AccessibilityRole::Status).into_element()
+        } else {
+            empty().message(%%rs:message%%)
+                .action(button(%%rs:action%%).on_press(move || done.set(true)))
+                .into_element()
+        }
+    })
 }
 </example>

@@ -44,3 +44,21 @@ export default function Example() {
   </div>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{pagination, styles::color};
+
+{
+    let page = signal(3);
+    let total = signal(String::from("86"));
+    let border = color::BORDER_CONTROL;
+    view().w_full().max_w(px(400.0)).gap(px(12.0))
+        .child(text("文章总数"))
+        .child(nsh_core::element::input().label("文章总数").keyboard_type(KeyboardType::Number)
+            .min_h(px(36.0)).px(px(8.0)).border(px(1.0))
+            .border_color(AdaptiveColor::rgb(border.light, border.dark))
+            .value(total).on_change(move |s: &str| total.set(s.chars().filter(char::is_ascii_digit).take(3).collect())))
+        .child(pagination(page, move || total.get().parse::<usize>().unwrap_or(0)).page_size(10))
+        .child(text(move || format!("第 {} 页", page.get())))
+}
+</example>

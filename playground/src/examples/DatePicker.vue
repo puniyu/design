@@ -22,6 +22,19 @@ const value = ref('2026-04-12')
   </div>
 </template>
 
+<example framework="rust">
+use puniyu_design::{button, date_picker, Variant};
+{
+    let value = signal("2026-04-12".to_string());
+    view().w_full().max_w(px(320.)).gap(px(8.))
+        .child(text("出发日期"))
+        .child(date_picker(value).label("出发日期").min("2026-01-01").max("2026-12-31"))
+        .child(view().flex_row().gap(px(8.)).items_center()
+            .child(text(move || if value.get().is_empty() { "未选择".to_string() } else { value.get() }))
+            .child(button("清空").variant(Variant::Secondary).on_press(move || value.set(String::new()))))
+}
+</example>
+
 <example framework="react">
 import { useState } from 'react'
 import { PButton, PDatePicker } from '@puniyu/design/react'

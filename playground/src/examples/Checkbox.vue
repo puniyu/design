@@ -127,3 +127,37 @@ export default function Example() {
   )
 }
 </example>
+
+<example framework="rust" variant="single">
+use puniyu_design::{checkbox, Size};
+
+{
+    let value = signal(%%checked%%);
+    checkbox("接收更新通知")
+        .checked(value)
+        .size(Size::%%rustSize%%)
+        .disabled(%%rs:disabled%%)
+        .on_value_change(move |next| value.set(next))
+}
+</example>
+
+<example framework="rust" variant="group">
+use puniyu_design::{checkbox, checkbox_group, ChoiceOption, Size};
+
+{
+    let channels = %%channels%%;
+    let value = signal(%%selected%%.to_vec());
+    view()
+        .gap(px(8.0))
+        .child(checkbox("全选")
+            .size(Size::%%rustSize%%)
+            .disabled(%%rs:disabled%%)
+            .checked(move || value.get().len() == channels.len())
+            .indeterminate(move || !value.get().is_empty() && value.get().len() < channels.len())
+            .on_value_change(move |all| value.set(if all { channels.to_vec() } else { vec![] })))
+        .child(checkbox_group("通知渠道", channels.map(|name| ChoiceOption::new(name, name)), value)
+            .size(Size::%%rustSize%%)
+            .disabled(%%rs:disabled%%)
+            .on_value_change(move |next| value.set(next)))
+}
+</example>

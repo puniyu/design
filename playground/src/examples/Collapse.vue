@@ -44,3 +44,15 @@ export default function Example() {
   </div>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{CollapseItem, collapse};
+
+{
+    let expanded = signal(vec!["save"]);
+    view().w_full().max_w(px(400.0)).child(collapse(expanded, [
+        CollapseItem::new("save", "如何保存草稿？", || text("编辑时会自动保存，也可以按下保存按钮。")),
+        CollapseItem::new("edit", "发布后还能修改吗？", || text("在已发布列表中打开文章，选择编辑即可。")),
+    ]).multiple(true))
+}
+</example>

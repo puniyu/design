@@ -80,3 +80,43 @@ export default function Example() {
   )
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{radio, Size};
+
+{
+    let delivery = signal(%%delivery%%);
+    let options = %%options%%;
+    let disabled = %%rs:disabled%%;
+    let mut group = view()
+        .role(AccessibilityRole::Radiogroup)
+        .label("配送方式")
+        .flex_row()
+        .flex_wrap()
+        .gap(px(16.0))
+        .on_key_down(move |event: &nsh_core::KeyEvent| {
+            if disabled || event.is_composing {
+                return;
+            }
+            let count = options.len();
+            let step = match event.key.as_ref() {
+                "ArrowUp" | "ArrowLeft" => count - 1,
+                "ArrowDown" | "ArrowRight" => 1,
+                _ => return,
+            };
+            if let Some(index) = options.iter().position(|&option| option == delivery.get()) {
+                delivery.set(options[(index + step) % count]);
+            }
+        });
+    for option in options {
+        group = group.child(
+            radio(option)
+                .size(Size::%%rustSize%%)
+                .disabled(disabled)
+                .checked(move || delivery.get() == option)
+                .on_value_change(move |_| delivery.set(option)),
+        );
+    }
+    group
+}
+</example>

@@ -27,3 +27,9 @@ export default function Example() {
   return <PAlert%%attrs%%>{%%text%%}</PAlert>
 }
 </example>
+
+<example framework="rust">
+use puniyu_design::{FeedbackStatus, alert};
+
+alert(%%rustText%%).status(FeedbackStatus::%%case:type%%)
+</example>
