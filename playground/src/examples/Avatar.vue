@@ -53,3 +53,15 @@ use puniyu_design::{Size, avatar};
         .child(avatar("夏宁").size(Size::Lg).text("XN"))
 }
 </example>
+
+<example framework="flutter">
+Wrap(
+  spacing: 12,
+  crossAxisAlignment: WrapCrossAlignment.center,
+  children: const [
+    PAvatar(size: PSize.sm, text: '林', alt: '林遥'),
+    PAvatar(src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAADFBMVEXyqMP52OT99Pj///8K/9feAAAAdklEQVQ4y+2SQRKAIAwDSfL/PzsOBwWlrHdz3tlQ2tb+fIsca485Pd5wuUK5kvQAGgoLpSZwObsncNmdwG5sxG/EU/N/xJvhu+bX0/A98ugs3yqFvhtvJs9Q7pVMGJkwUktQUDgpVYCCwlFJQZXgrdslaNjcuw/IxAaR2jiLCAAAAABJRU5ErkJggg==', alt: '个人头像'),
+    PAvatar(size: PSize.lg, alt: '夏宁', child: Text('XN')),
+  ],
+)
+</example>

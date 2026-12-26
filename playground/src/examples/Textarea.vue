@@ -52,6 +52,7 @@ function reset(key: keyof typeof presets = '项目简介') {
 }
 
 const tokens = computed<Record<string, string>>(() => ({
+  fieldValue: JSON.stringify(value.value),
   attrs: ` size="${values.value.size}"${values.value.disabled ? ' disabled' : ''}`,
   label: label.value,
   rows: String(values.value.rows),
@@ -60,6 +61,7 @@ const tokens = computed<Record<string, string>>(() => ({
   placeholder: JSON.stringify(values.value.placeholder),
   invalid: values.value['aria-invalid'] ? ' aria-invalid aria-describedby="field-error"' : '',
   error: error,
+  flutterError: JSON.stringify(values.value['aria-invalid'] ? error : null),
   showError: String(values.value['aria-invalid']),
 }))
 
@@ -94,6 +96,20 @@ const example = computed(() => fieldExample('PTextarea', label.value,
     </template>
   </Playground>
 </template>
+
+<example framework="flutter">
+String value = %%dart:fieldValue%%;
+// ---
+SizedBox(width: 320, child: PFormItem(
+  name: 'field', label: %%dart:label%%,
+  caption: '${value.length} / %%maxlength%%',
+  error: %%dart:flutterError%%,
+  child: PTextarea(value: value, rows: %%dart:rows%%, maxLength: %%dart:maxlength%%,
+    size: PSize.%%enum:size%%, placeholder: %%dart:placeholder%%,
+    disabled: %%dart:disabled%%, readOnly: %%dart:readonly%%,
+    onChanged: (next) => setState(() => value = next)),
+))
+</example>
 
 <example framework="nsh">
 use puniyu_design::{textarea, styles::color, Size};

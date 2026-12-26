@@ -68,3 +68,30 @@ use puniyu_design::{button, skeleton};
             .on_press(move || loading.set(!loading.get()))))
 }
 </example>
+
+<example framework="flutter">
+bool loading = true;
+// ---
+SizedBox(
+  width: 320,
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 16,
+    children: [
+      if (loading)
+        const Row(spacing: 12, children: [
+          PSkeleton(circle: true),
+          Expanded(child: PSkeleton(lines: 3, radius: 4)),
+        ])
+      else
+        const Text('小林 · 今天分享了《春日散步路线》'),
+      Semantics(liveRegion: true, child: Text(loading ? '正在加载动态…' : '动态已加载')),
+      PButton(
+        onPressed: () => setState(() => loading = !loading),
+        child: Text(loading ? '完成加载' : '重新加载'),
+      ),
+    ],
+  ),
+)
+</example>

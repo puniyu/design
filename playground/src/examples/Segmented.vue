@@ -49,6 +49,21 @@ const example = computed(() => `<PSegmented v-model="value" :items="items" name=
   </Playground>
 </template>
 
+<example framework="flutter">
+int value = %%dart:value%%;
+// ---
+PSegmented<int>(
+  label: '视图', value: value,
+  size: PSize.%%enum:size%%, disabled: %%dart:disabled%%,
+  items: const [
+    POption(value: 0, label: '列表'),
+    POption(value: 1, label: '日历', disabled: true),
+    POption(value: 2, label: '网格'),
+  ],
+  onChanged: (next) => setState(() => value = next),
+)
+</example>
+
 <example framework="react">
 import { useState } from 'react'
 import { PSegmented } from '@puniyu/design/react'

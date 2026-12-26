@@ -68,3 +68,23 @@ use puniyu_design::{NavigationItem, tabs};
     })
 }
 </example>
+
+<example framework="flutter">
+String active = 'drafts';
+// ---
+PTabs<String>(
+  value: active,
+  label: '文章状态',
+  items: const [
+    PNavigationItem(label: '草稿', value: 'drafts'),
+    PNavigationItem(label: '待审核', value: 'review', disabled: true),
+    PNavigationItem(label: '已发布', value: 'published'),
+  ],
+  onChanged: (value) => setState(() => active = value),
+  panelBuilder: (item) => item.value == 'drafts'
+      ? const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('春日散步路线'), Text('周末读书笔记'),
+        ])
+      : const Text('山间旅行日记'),
+)
+</example>

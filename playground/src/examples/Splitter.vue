@@ -50,6 +50,21 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+double value = %%dart:value%%;
+// ---
+PSplitter(
+  value: value,
+  onValueChange: (next) => setState(() => value = next),
+  axis: Axis.%%enum:axis%%,
+  label: '%%label%%',
+  min: 20,
+  max: 80,
+  first: Text('目录 ${value.round()}%'),
+  second: Text('正文 ${100 - value.round()}%'),
+)
+</example>
+
 <example framework="nsh">
 use puniyu_design::{SplitAxis, splitter};
 

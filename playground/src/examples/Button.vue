@@ -128,3 +128,26 @@ button("+")
     .disabled(%%disabled%%)
     .on_press(|| println!("点击"))
 </example>
+
+<example framework="flutter">
+PButton(
+  variant: PButtonVariant.%%variant%%,
+  size: PSize.%%size%%,
+  loading: %%loading%%,
+  disabled: %%disabled%%,
+  onPressed: () {},
+  child: const Text(%%text%%),
+)
+</example>
+
+<example framework="flutter" variant="icon">
+PButton.icon(
+  variant: PButtonVariant.%%variant%%,
+  size: PSize.%%size%%,
+  loading: %%loading%%,
+  disabled: %%disabled%%,
+  onPressed: () {},
+  icon: const Icon(Icons.add),
+  label: %%text%%,
+)
+</example>

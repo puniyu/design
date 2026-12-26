@@ -22,6 +22,22 @@ const value = ref(50)
   </div>
 </template>
 
+<example framework="flutter">
+double volume = 50;
+// ---
+SizedBox(width: 320, child: Column(mainAxisSize: MainAxisSize.min,
+  crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
+    PFormItem(name: 'range', label: '音量',
+      child: PSlider(value: volume, min: 0, max: 100, step: 5,
+        onChanged: (next) => setState(() => volume = next))),
+    Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      Text('${volume.round()}%'),
+      PButton(variant: PButtonVariant.secondary,
+        onPressed: () => setState(() => volume = 50), child: const Text('重置')),
+    ]),
+  ]))
+</example>
+
 <example framework="nsh">
 use puniyu_design::{button, slider, Variant};
 {

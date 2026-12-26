@@ -21,6 +21,7 @@ function reset(preset: typeof presets[number] = presets[0]) {
 const tokens = computed(() => ({
   count: String(count.value),
   attrs: formAttrs(values.value),
+  flutterUndo: values.value.disabled ? 'true' : 'count == 0',
   undo: values.value.disabled ? '' : ' disabled={count === 0}',
 }))
 
@@ -84,4 +85,32 @@ use puniyu_design::{Size, Variant, button, button_group};
         ]))
         .child(text(move || format!("共 {} 项", count.get())))
 }
+</example>
+
+<example framework="flutter">
+int count = %%dart:count%%;
+// ---
+Wrap(
+  spacing: 12,
+  crossAxisAlignment: WrapCrossAlignment.center,
+  children: [
+    PButtonGroup(label: '编辑操作', children: [
+      PButton(
+        size: PSize.%%enum:size%%,
+        variant: PButtonVariant.secondary,
+        disabled: %%dart:disabled%%,
+        onPressed: () => setState(() => count++),
+        child: const Text('添加'),
+      ),
+      PButton(
+        size: PSize.%%enum:size%%,
+        variant: PButtonVariant.secondary,
+        disabled: %%flutterUndo%%,
+        onPressed: () => setState(() => count--),
+        child: const Text('撤销'),
+      ),
+    ]),
+    Text('共 $count 项'),
+  ],
+)
 </example>

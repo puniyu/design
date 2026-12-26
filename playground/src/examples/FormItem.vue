@@ -33,6 +33,33 @@ async function checkUsername(value: unknown) {
   </PForm>
 </template>
 
+<example framework="flutter">
+final form = GlobalKey<PFormState>();
+String available = '';
+Future<String?> checkUsername(String value) async {
+  if (!RegExp(r'^[a-z]{3,16}$').hasMatch(value)) return '请输入 3 到 16 个小写英文字母';
+  await Future<void>.delayed(const Duration(milliseconds: 400));
+  return value == 'sakura' ? '这个用户名已被使用，请换一个' : null;
+}
+// ---
+SizedBox(width: 320, child: PForm(
+  key: form,
+  onSubmit: (data) => setState(() => available = data['username']!),
+  children: [
+    PFormItem(name: 'username', label: '用户名', required: true,
+      help: '输入 sakura 可查看用户名被占用时的提示。', validator: checkUsername,
+      child: PInput(autofillHints: const ['username'],
+        onChanged: (_) => setState(() => available = ''))),
+    Wrap(spacing: 8, runSpacing: 8, children: [
+      PButton(onPressed: () => form.currentState!.submit(), child: const Text('检查用户名')),
+      PButton(variant: PButtonVariant.secondary,
+        onPressed: () => form.currentState!.clearValidate(), child: const Text('清除提示')),
+    ]),
+    if (available.isNotEmpty) Text('用户名 $available 可以使用'),
+  ],
+))
+</example>
+
 <example framework="nsh">
 use puniyu_design::{form, form_item, input};
 {

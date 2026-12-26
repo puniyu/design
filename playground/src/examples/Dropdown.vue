@@ -39,6 +39,20 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+String selected = '';
+static const items = [
+  PDropdownItem(label: '复制', value: 'copy'),
+  PDropdownItem(label: '移动', value: 'move', disabled: true),
+  PDropdownItem(label: '归档', value: 'archive'),
+];
+// ---
+Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+  PDropdown(items: items, onSelect: (value) => setState(() => selected = value), child: const Text('更多操作')),
+  Semantics(liveRegion: true, child: Text(selected.isEmpty ? '' : items.firstWhere((item) => item.value == selected).label)),
+])
+</example>
+
 <example framework="nsh">
 use puniyu_design::{DropdownItem, dropdown};
 

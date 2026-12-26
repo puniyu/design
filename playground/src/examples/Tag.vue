@@ -34,3 +34,7 @@ use puniyu_design::{LabelVariant, tag, styles::color};
 
 tag(%%text%%).variant(LabelVariant::%%variant%%)
 </example>
+
+<example framework="flutter">
+PTag(%%text%%, variant: PLabelVariant.%%variant%%)
+</example>

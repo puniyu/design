@@ -72,3 +72,25 @@ use puniyu_design::{button, statistic};
     })
 }
 </example>
+
+<example framework="flutter">
+bool german = %%dart:german%%;
+// ---
+Column(
+  mainAxisSize: MainAxisSize.min,
+  spacing: 12,
+  children: [
+    PStatistic(
+      label: %%dart:metric%%,
+      value: %%amount%%,
+      precision: %%dart:precision%%,
+      locale: german ? 'de-DE' : 'zh-CN',
+      renderValue: (amount, _) => Text('¥$amount'),
+    ),
+    PButton(
+      onPressed: () => setState(() => german = !german),
+      child: Text(german ? '使用中文格式' : '使用德语格式'),
+    ),
+  ],
+)
+</example>

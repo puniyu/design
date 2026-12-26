@@ -79,3 +79,20 @@ use puniyu_design::{NavigationItem, steps};
         .child(text(move || messages[step.get()]))
 }
 </example>
+
+<example framework="flutter">
+int step = %%dart:step%%;
+// ---
+Column(mainAxisSize: MainAxisSize.min, children: [
+  PSteps<int>(
+    value: step,
+    items: const [
+      PNavigationItem(label: '撰写', value: 0),
+      PNavigationItem(label: '预览', value: 1),
+      PNavigationItem(label: '发布', value: 2, disabled: %%dart:disablePublish%%),
+    ],
+    onChanged: (value) => setState(() => step = value),
+  ),
+  Text(%%dart:messages%%[step]),
+])
+</example>

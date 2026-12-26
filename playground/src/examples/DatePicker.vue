@@ -52,3 +52,34 @@ export default function Example() {
   </div>
 }
 </example>
+
+<example framework="flutter">
+String value = '2026-04-12';
+// ---
+Column(
+  mainAxisSize: MainAxisSize.min,
+  crossAxisAlignment: CrossAxisAlignment.start,
+  spacing: 8,
+  children: [
+    PDatePicker(
+      label: '出发日期',
+      value: value,
+      min: '2026-01-01',
+      max: '2026-12-31',
+      onChanged: (next) => setState(() => value = next),
+    ),
+    Wrap(
+      spacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(value.isEmpty ? '未选择' : value),
+        PButton(
+          variant: PButtonVariant.secondary,
+          onPressed: () => setState(() => value = ''),
+          child: const Text('清空'),
+        ),
+      ],
+    ),
+  ],
+)
+</example>

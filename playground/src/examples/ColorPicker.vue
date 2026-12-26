@@ -66,3 +66,15 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="flutter">
+String value = %%dart:value%%;
+// ---
+PColorPicker(
+  label: '主题色',
+  value: value,
+  size: PSize.%%enum:size%%,
+  disabled: %%dart:disabled%%,
+  onChanged: (next) => setState(() => value = next),
+)
+</example>

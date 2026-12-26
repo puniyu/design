@@ -55,3 +55,28 @@ export default function Example() {
   </>
 }
 </example>
+
+<example framework="flutter">
+Column(
+  mainAxisSize: MainAxisSize.min,
+  crossAxisAlignment: CrossAxisAlignment.start,
+  spacing: 8,
+  children: [
+    const Text('仅在本地模拟上传，可多选 PNG 或 JPEG 图片，每张不超过 5 MiB。'),
+    PUpload(
+      multiple: true,
+      accept: 'image/png,image/jpeg',
+      maxSize: 5 * 1024 * 1024,
+      request: (file, cancelled) {
+        final done = Completer<void>();
+        final timer = Timer(const Duration(seconds: 3), done.complete);
+        cancelled.then((_) {
+          timer.cancel();
+          if (!done.isCompleted) done.complete();
+        });
+        return done.future;
+      },
+    ),
+  ],
+)
+</example>

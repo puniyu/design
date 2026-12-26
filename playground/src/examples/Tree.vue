@@ -65,6 +65,36 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+String selected = '草稿';
+List<String> expanded = ['文章'];
+// ---
+ConstrainedBox(
+  constraints: const BoxConstraints(maxWidth: 400),
+  child: Column(mainAxisSize: MainAxisSize.min, spacing: 12, children: [
+    PTree<String>(
+      label: '文章目录',
+      value: selected,
+      expanded: expanded,
+      onValueChange: (value) => setState(() => selected = value),
+      onExpandedChange: (value) => setState(() => expanded = value),
+      items: const [
+        PTreeItem(value: '文章', label: '文章', children: [
+          PTreeItem(value: '草稿', label: '草稿'),
+          PTreeItem(value: '已发布', label: '已发布', children: [
+            PTreeItem(value: '旅行', label: '旅行'),
+            PTreeItem(value: '日常', label: '日常'),
+          ]),
+        ]),
+        PTreeItem(value: '收藏', label: '收藏'),
+        PTreeItem(value: '归档', label: '归档', disabled: true),
+      ],
+    ),
+    Text('当前目录 · $selected'),
+  ]),
+)
+</example>
+
 <example framework="nsh">
 use puniyu_design::{TreeNode, tree};
 

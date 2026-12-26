@@ -29,7 +29,11 @@ ${Object.entries(states).map(([key, { title, message }]) =>
   `  ${key}: { title: '${title}'${values.value.showMessage ? `, message: '${message}'` : ''} },`,
 ).join('\n')}
 }`)
-const tokens = computed(() => ({ states: stateCode.value, status: values.value.status }))
+const tokens = computed(() => ({
+  states: stateCode.value,
+  status: values.value.status,
+  flutterMessage: values.value.showMessage ? 'states[status]!.$2' : 'null',
+}))
 const setupCode = computed(() => `import { ref } from 'vue'
 
 ${stateCode.value}
@@ -94,4 +98,30 @@ use puniyu_design::{FeedbackStatus, button, result};
         }))
     })
 }
+</example>
+
+<example framework="flutter">
+var status = PFeedbackStatus.%%enum:status%%;
+final states = {
+  PFeedbackStatus.danger: ('保存失败', '草稿已在本地保留，请重试。', '重试'),
+  PFeedbackStatus.success: ('保存成功', '草稿已同步。', '模拟失败'),
+  PFeedbackStatus.warning: ('同步中断', '请检查网络后重试。', '重试'),
+  PFeedbackStatus.info: ('等待保存', '草稿尚未同步。', '保存'),
+};
+// ---
+PResult(
+  status: status,
+  title: states[status]!.$1,
+  message: %%flutterMessage%%,
+  actions: [
+    PButton(
+      onPressed: () => setState(() {
+        status = status == PFeedbackStatus.success
+            ? PFeedbackStatus.danger
+            : PFeedbackStatus.success;
+      }),
+      child: Text(states[status]!.$3),
+    ),
+  ],
+)
 </example>

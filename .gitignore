@@ -1,2 +1,5 @@
 node_modules/
 /target/
+/.dart_tool/
+/.flutter-plugins-dependencies
+/build/

@@ -49,6 +49,21 @@ const example = computed(() => `<PRadioGroup v-model="value" :items="items" name
   </Playground>
 </template>
 
+<example framework="flutter">
+int value = %%dart:value%%;
+// ---
+PRadioGroup<int>(
+  label: '配送方式', value: value,
+  size: PSize.%%enum:size%%, disabled: %%dart:disabled%%,
+  items: const [
+    POption(value: 0, label: '自提'),
+    POption(value: 1, label: '闪送', disabled: true),
+    POption(value: 2, label: '快递'),
+  ],
+  onChanged: (next) => setState(() => value = next),
+)
+</example>
+
 <example framework="react">
 import { useState } from 'react'
 import { PRadioGroup } from '@puniyu/design/react'

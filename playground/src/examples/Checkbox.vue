@@ -93,6 +93,39 @@ const example = computed(() => {
 .notification-demo .channels { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 </style>
 
+<example framework="flutter" variant="single">
+bool checked = %%dart:checked%%;
+// ---
+PCheckbox(
+  label: '接收更新通知', value: checked,
+  size: PSize.%%enum:size%%, disabled: %%dart:disabled%%,
+  onChanged: (next) => setState(() => checked = next),
+)
+</example>
+
+<example framework="flutter" variant="group">
+final channels = <String>%%dart:channels%%;
+List<String> selected = %%dart:selected%%;
+// ---
+Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+  const Text('通知方式'),
+  PCheckbox(
+    label: '全选', value: selected.length == channels.length,
+    indeterminate: selected.isNotEmpty && selected.length < channels.length,
+    size: PSize.%%enum:size%%, disabled: %%dart:disabled%%,
+    onChanged: (next) => setState(() => selected = next ? [...channels] : []),
+  ),
+  for (final channel in channels)
+    PCheckbox(
+      label: channel, value: selected.contains(channel),
+      size: PSize.%%enum:size%%, disabled: %%dart:disabled%%,
+      onChanged: (next) => setState(() {
+        if (next) { selected.add(channel); } else { selected.remove(channel); }
+      }),
+    ),
+])
+</example>
+
 <example framework="react" variant="single">
 import { useState } from 'react'
 import { PCheckbox } from '@puniyu/design/react'

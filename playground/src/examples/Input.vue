@@ -51,14 +51,17 @@ function reset(next: FieldType = 'text', error = false) {
 }
 
 const tokens = computed<Record<string, string>>(() => ({
+  fieldValue: JSON.stringify(type.value === 'password' ? '' : value.value),
   attrs: ` size="${values.value.size}"${values.value.disabled ? ' disabled' : ''}`,
   label: field.value[0],
   type: type.value,
+  flutterCaption: type.value === 'password' ? 'null' : "'${value.runes.length} 字符'",
   caption: type.value === 'password' ? '' : '\n        <span className="caption">{Array.from(value).length} 字符</span>',
   readonly: values.value.readonly ? ' readOnly' : '',
   placeholder: JSON.stringify(values.value.placeholder),
   invalid: values.value['aria-invalid'] ? ' aria-invalid aria-describedby="field-error"' : '',
   error: field.value[2],
+  flutterError: JSON.stringify(values.value['aria-invalid'] ? field.value[2] : null),
   showError: String(values.value['aria-invalid']),
 }))
 
@@ -100,6 +103,20 @@ const example = computed(() => fieldExample('PInput', field.value[0],
     </template>
   </Playground>
 </template>
+
+<example framework="flutter">
+String value = %%dart:fieldValue%%;
+// ---
+SizedBox(width: 320, child: PFormItem(
+  name: 'field', label: %%dart:label%%,
+  caption: %%flutterCaption%%,
+  error: %%dart:flutterError%%,
+  child: PInput(value: value, type: PInputType.%%enum:type%%,
+    size: PSize.%%enum:size%%, placeholder: %%dart:placeholder%%,
+    disabled: %%dart:disabled%%, readOnly: %%dart:readonly%%,
+    onChanged: (next) => setState(() => value = next)),
+))
+</example>
 
 <example framework="nsh">
 use puniyu_design::{input, InputType, styles::color, Size};

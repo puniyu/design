@@ -84,3 +84,31 @@ use puniyu_design::{button, descriptions};
             .on_press(move || show.set(!show.get()))))
 }
 </example>
+
+<example framework="flutter">
+bool showPhone = %%dart:showPhone%%;
+final items = [
+  for (final item in %%dart:items%%)
+    PDescriptionItem(label: item['label']!, value: item['value']!),
+];
+// ---
+Column(
+  mainAxisSize: MainAxisSize.min,
+  spacing: 12,
+  children: [
+    PDescriptions(
+      items: items,
+      renderItem: (item, index) {
+        final value = item.value.toString();
+        return Text(item.label == '电话' && !showPhone
+            ? value.replaceFirst(RegExp(r' [0-9]{4} '), ' **** ')
+            : value);
+      },
+    ),
+    PButton(
+      onPressed: () => setState(() => showPhone = !showPhone),
+      child: Text(showPhone ? '隐藏号码' : '显示号码'),
+    ),
+  ],
+)
+</example>

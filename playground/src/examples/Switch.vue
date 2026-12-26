@@ -49,6 +49,16 @@ const example = computed(() => {
   </Playground>
 </template>
 
+<example framework="flutter">
+bool enabled = %%dart:enabled%%;
+// ---
+PSwitch(
+  label: '自动保存', value: enabled,
+  size: PSize.%%enum:size%%, disabled: %%dart:disabled%%,
+  onChanged: (next) => setState(() => enabled = next),
+)
+</example>
+
 <example framework="react">
 import { useState } from 'react'
 import { PSwitch } from '@puniyu/design/react'

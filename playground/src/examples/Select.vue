@@ -133,6 +133,73 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter" variant="native">
+int value = %%dart:minutes%%;
+// ---
+Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  const Text('提醒时间'),
+  const SizedBox(height: 8),
+  PSelect<int>(
+    label: '提醒时间',
+    options: [for (final n in <int>%%dart:options%%) POption(value: n, label: '提前 $n 分钟')],
+    value: value,
+    size: PSize.%%enum:size%%,
+    disabled: %%dart:disabled%%,
+    onChanged: (next) => setState(() => value = next),
+  ),
+])
+</example>
+
+<example framework="flutter" variant="searchable">
+int value = %%dart:minutes%%;
+// ---
+Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  const Text('提醒时间'),
+  const SizedBox(height: 8),
+  PSelect<int>(
+    label: '提醒时间',
+    options: const [
+      POption(value: 0, label: '准时'),
+      POption(value: 5, label: '提前 5 分钟'),
+      POption(value: 15, label: '提前 15 分钟', disabled: true),
+      POption(value: 30, label: '提前 30 分钟'),
+      POption(value: 60, label: '提前 60 分钟'),
+    ],
+    searchable: true,
+    placeholder: '选择提醒时间',
+    value: value,
+    size: PSize.%%enum:size%%,
+    disabled: %%dart:disabled%%,
+    onChanged: (next) => setState(() => value = next),
+  ),
+])
+</example>
+
+<example framework="flutter" variant="multiple">
+List<int> value = %%dart:reminders%%;
+// ---
+Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  const Text('提醒时间'),
+  const SizedBox(height: 8),
+  PSelect<int>.multiple(
+    label: '提醒时间',
+    options: const [
+      POption(value: 0, label: '准时'),
+      POption(value: 5, label: '提前 5 分钟'),
+      POption(value: 15, label: '提前 15 分钟', disabled: true),
+      POption(value: 30, label: '提前 30 分钟'),
+      POption(value: 60, label: '提前 60 分钟'),
+    ],
+    searchable: true,
+    placeholder: '选择提醒时间',
+    value: value,
+    size: PSize.%%enum:size%%,
+    disabled: %%dart:disabled%%,
+    onChanged: (next) => setState(() => value = next),
+  ),
+])
+</example>
+
 <example framework="nsh" variant="native">
 use puniyu_design::{select, ChoiceOption, Size};
 

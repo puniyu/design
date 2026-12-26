@@ -61,6 +61,26 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+final axis = PScrollAxis.%%enum:axis%%;
+final chapters = [
+  for (var i = 1; i <= 20; i++)
+    Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text('第 $i 章')),
+];
+// ---
+PScrollArea(
+  axis: axis,
+  label: '文章目录',
+  maxHeight: %%dart:maxHeight%%,
+  child: axis == PScrollAxis.horizontal
+      ? Row(spacing: 24, children: chapters)
+      : SizedBox(
+          width: axis == PScrollAxis.both ? 1200 : null,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: chapters),
+        ),
+)
+</example>
+
 <example framework="nsh">
 use puniyu_design::{ScrollAxis, scroll_area};
 

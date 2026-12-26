@@ -29,6 +29,8 @@ const example = computed(() => [
 const tokens = computed(() => ({
   header: state.value.header ? ' header="项目周报"' : '',
   footer: state.value.footer ? ' footer="更新于今天 10:30"' : '',
+  flutterHeader: state.value.header ? "const Text('项目周报')" : 'null',
+  flutterFooter: state.value.footer ? "const Text('更新于今天 10:30')" : 'null',
   body: JSON.stringify(body.value),
 }))
 </script>
@@ -67,4 +69,12 @@ use puniyu_design::{card};
     }
     report
 }
+</example>
+
+<example framework="flutter">
+PCard(
+  header: %%flutterHeader%%,
+  footer: %%flutterFooter%%,
+  child: Text(%%dart:body%%),
+)
 </example>

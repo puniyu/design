@@ -31,6 +31,16 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+PPopover(
+  builder: (close) => Column(mainAxisSize: MainAxisSize.min, spacing: 12, children: [
+    const Text('团队成员可以查看和编辑这篇文章。'),
+    PButton(size: PSize.sm, onPressed: close, child: const Text('知道了')),
+  ]),
+  child: const Text('查看权限'),
+)
+</example>
+
 <example framework="nsh">
 use puniyu_design::{Size, button, popover};
 

@@ -72,3 +72,19 @@ view().flex_row().items_center().gap(px(4.0))
     .child(divider().orientation(DividerOrientation::Vertical))
     .child(text("已发布"))
 </example>
+
+<example framework="flutter">
+Column(
+  mainAxisSize: MainAxisSize.min,
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: const [Text('草稿'), PDivider(), Text('已发布')],
+)
+</example>
+
+<example framework="flutter" variant="vertical">
+Wrap(
+  spacing: 4,
+  crossAxisAlignment: WrapCrossAlignment.center,
+  children: const [Text('草稿'), PDivider(orientation: Axis.vertical), Text('已发布')],
+)
+</example>

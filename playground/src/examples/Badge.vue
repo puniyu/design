@@ -34,3 +34,7 @@ use puniyu_design::{LabelVariant, badge, styles::color};
 
 badge(%%text%%).variant(LabelVariant::%%variant%%)
 </example>
+
+<example framework="flutter">
+PBadge(%%text%%, variant: PLabelVariant.%%variant%%)
+</example>

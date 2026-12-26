@@ -1,0 +1,178 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_styles/puniyu_styles.dart';
+
+import 'button.dart';
+
+int? _parse(String? text) {
+  if (text == null ||
+      !RegExp(r'^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$').hasMatch(text))
+    return null;
+  final p = text.split(':').map(int.parse).toList();
+  return p[0] * 3600 + p[1] * 60 + (p.length == 3 ? p[2] : 0);
+}
+
+String _two(int value) => value.toString().padLeft(2, '0');
+String _format(int s, bool precise) =>
+    [_two(s ~/ 3600), _two(s ~/ 60 % 60), if (precise) _two(s % 60)].join(':');
+
+class PTimePicker extends StatelessWidget {
+  const PTimePicker({
+    super.key,
+    required this.label,
+    required this.onChanged,
+    this.value = '',
+    this.size = PSize.md,
+    this.disabled = false,
+    this.focusNode,
+    this.min,
+    this.max,
+    this.step = 60,
+  }) : assert(step > 0);
+  final String label, value;
+  final ValueChanged<String>? onChanged;
+  final PSize size;
+  final bool disabled;
+  final FocusNode? focusNode;
+  final String? min, max;
+  final int step;
+  @override
+  Widget build(BuildContext context) {
+    final first = _parse(min) ?? 0;
+    final last = _parse(max) ?? 86399;
+    final precise =
+        step % 60 != 0 || first % 60 != 0 || (_parse(value) ?? 0) % 60 != 0;
+    final display = _parse(value) == null
+        ? (precise ? 'HH:mm:ss' : 'HH:mm')
+        : value;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(
+          child: Text(
+            label,
+            style: Sakura.textStyle(
+              context,
+              size: 14,
+              height: 1.5,
+            ).copyWith(color: Sakura.of(context).foreground),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Semantics(
+          label: label,
+          child: PButton(
+            size: size,
+            focusNode: focusNode,
+            variant: PButtonVariant.secondary,
+            disabled: disabled || step <= 0,
+            onPressed: onChanged == null
+                ? null
+                : () async {
+                    final result = await showDialog<String>(
+                      context: context,
+                      builder: (context) => _TimeDialog(
+                        first: first,
+                        last: last,
+                        step: step,
+                        precise: precise,
+                        selected: _parse(value),
+                        label: label,
+                      ),
+                    );
+                    if (result != null && context.mounted && result != value)
+                      onChanged!(result);
+                  },
+            child: Wrap(
+              spacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [Text(display), const Icon(Icons.access_time)],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TimeDialog extends StatefulWidget {
+  const _TimeDialog({
+    required this.first,
+    required this.last,
+    required this.step,
+    required this.precise,
+    required this.selected,
+    required this.label,
+  });
+  final int first, last, step;
+  final int? selected;
+  final bool precise;
+  final String label;
+  @override
+  State<_TimeDialog> createState() => _TimeDialogState();
+}
+
+class _TimeDialogState extends State<_TimeDialog> {
+  late final count = (widget.last - widget.first) % 86400 ~/ widget.step + 1;
+  late final start =
+      (((widget.selected ?? widget.first) - widget.first) %
+      86400 ~/
+      widget.step);
+  double get extent => MediaQuery.textScalerOf(context).scale(16) * 1.5 + 24;
+  late final scroll = ScrollController(
+    initialScrollOffset: start < count ? start * extent : 0,
+  );
+  @override
+  void dispose() {
+    scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Sakura.of(context);
+
+    return AlertDialog(
+      backgroundColor: c.surfaceRaised,
+      title: Text(widget.label),
+      content: SizedBox(
+        width: 260,
+        height: (extent * count).clamp(0, 320),
+        child: ListView.builder(
+          controller: scroll,
+          itemExtent: extent,
+          itemCount: count,
+          itemBuilder: (context, i) {
+            final seconds = (widget.first + i * widget.step) % 86400;
+            final text = _format(seconds, widget.precise);
+            final selected = widget.selected == seconds;
+            return Semantics(
+              selected: selected,
+              child: TextButton(
+                autofocus: i == (start < count ? start : 0),
+                style: TextButton.styleFrom(
+                  foregroundColor: selected
+                      ? c.primaryForeground
+                      : c.foreground,
+                  backgroundColor: selected ? c.primary : null,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: Sakura.radius,
+                  ),
+                ),
+                onPressed: () => Navigator.pop(context, text),
+                child: Text(text),
+              ),
+            );
+          },
+        ),
+      ),
+      actions: [
+        PButton(
+          variant: PButtonVariant.ghost,
+          onPressed: () => Navigator.pop(context),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+      ],
+    );
+  }
+}

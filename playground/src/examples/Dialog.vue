@@ -40,6 +40,21 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+bool open = false;
+void change(bool value) => setState(() => open = value);
+// ---
+Wrap(children: [
+  PButton(onPressed: () => change(true), child: const Text('发布文章')),
+  PDialog(open: open, onOpenChange: change, title: '确认发布',
+    footer: (close) => Wrap(spacing: 8, runSpacing: 8, children: [
+      PButton(variant: PButtonVariant.secondary, onPressed: close, child: const Text('取消')),
+      PButton(onPressed: close, child: const Text('确认发布')),
+    ]),
+    child: const Text('发布后，所有人都可以阅读这篇文章。')),
+])
+</example>
+
 <example framework="nsh">
 use puniyu_design::{Variant, button, dialog};
 

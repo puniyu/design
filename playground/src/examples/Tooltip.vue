@@ -21,6 +21,10 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+PTooltip(content: %%dart:content%%, child: Text(%%text%%))
+</example>
+
 <example framework="nsh">
 use puniyu_design::{tooltip};
 

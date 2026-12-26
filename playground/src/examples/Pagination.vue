@@ -62,3 +62,25 @@ use puniyu_design::{pagination, styles::color};
         .child(text(move || format!("第 {} 页", page.get())))
 }
 </example>
+
+<example framework="flutter">
+int page = 3;
+int total = 86;
+// ---
+SizedBox(width: 400, child: Column(mainAxisSize: MainAxisSize.min, spacing: 12, children: [
+  TextFormField(
+    initialValue: '86',
+    decoration: const InputDecoration(labelText: '文章总数'),
+    keyboardType: TextInputType.number,
+    maxLength: 3,
+    onChanged: (text) => setState(() => total = (int.tryParse(text) ?? 0).clamp(0, 999)),
+  ),
+  PPagination(
+    value: page,
+    total: total,
+    pageSize: 10,
+    onChanged: (value) => setState(() => page = value),
+  ),
+  Semantics(liveRegion: true, child: Text('第 $page 页')),
+]))
+</example>

@@ -29,3 +29,7 @@ use puniyu_design::{spinner};
 
 spinner().label(%%nsh:label%%)
 </example>
+
+<example framework="flutter">
+PSpinner(label: %%dart:label%%)
+</example>

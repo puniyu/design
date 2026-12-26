@@ -114,3 +114,21 @@ use puniyu_design::{button, empty};
     })
 }
 </example>
+
+<example framework="flutter">
+PEmpty(message: %%dart:message%%)
+</example>
+
+<example framework="flutter" variant="action">
+bool done = false;
+// ---
+done
+    ? Semantics(liveRegion: true, child: Text(%%dart:result%%))
+    : PEmpty(
+        message: %%dart:message%%,
+        action: PButton(
+          onPressed: () => setState(() => done = true),
+          child: Text(%%dart:action%%),
+        ),
+      )
+</example>

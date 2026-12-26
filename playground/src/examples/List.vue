@@ -86,3 +86,23 @@ use puniyu_design::{button, list};
     })
 }
 </example>
+
+<example framework="flutter">
+bool empty = %%dart:empty%%;
+final items = [
+  for (final item in %%dart:items%%)
+    PListItem(label: item['label']!),
+];
+// ---
+Column(
+  mainAxisSize: MainAxisSize.min,
+  spacing: 12,
+  children: [
+    PList<PListItem>(items: empty ? [] : items, empty: const Text('全部任务已完成')),
+    PButton(
+      onPressed: () => setState(() => empty = !empty),
+      child: Text(empty ? '恢复任务' : '全部完成'),
+    ),
+  ],
+)
+</example>

@@ -52,3 +52,35 @@ export default function Example() {
   </div>
 }
 </example>
+
+<example framework="flutter">
+String value = '09:30';
+// ---
+Column(
+  mainAxisSize: MainAxisSize.min,
+  crossAxisAlignment: CrossAxisAlignment.start,
+  spacing: 8,
+  children: [
+    PTimePicker(
+      label: '预约时间（09:00–18:00）',
+      value: value,
+      min: '09:00',
+      max: '18:00',
+      step: 900,
+      onChanged: (next) => setState(() => value = next),
+    ),
+    Wrap(
+      spacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(value.isEmpty ? '未选择' : value),
+        PButton(
+          variant: PButtonVariant.secondary,
+          onPressed: () => setState(() => value = ''),
+          child: const Text('清空'),
+        ),
+      ],
+    ),
+  ],
+)
+</example>

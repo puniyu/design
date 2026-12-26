@@ -47,6 +47,24 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+bool open = false;
+void change(bool value) => setState(() => open = value);
+PDrawerSide side = PDrawerSide.right;
+static const sides = {PDrawerSide.left: '左侧', PDrawerSide.right: '右侧', PDrawerSide.top: '顶部', PDrawerSide.bottom: '底部'};
+// ---
+Wrap(spacing: 8, runSpacing: 8, children: [
+  for (final item in sides.entries)
+    PButton(variant: PButtonVariant.secondary, onPressed: () {
+      side = item.key;
+      change(true);
+    }, child: Text(item.value)),
+  PDrawer(open: open, onOpenChange: change, title: '文章详情', side: side,
+    footer: (close) => PButton(onPressed: close, child: const Text('知道了')),
+    child: const Text('这篇文章已保存为草稿，仅自己可见。')),
+])
+</example>
+
 <example framework="nsh">
 use puniyu_design::{DrawerSide, Variant, button, drawer};
 

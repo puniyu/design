@@ -1,0 +1,199 @@
+import 'dart:ui' show SemanticsRole;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_styles/puniyu_styles.dart';
+
+class PImage extends StatefulWidget {
+  const PImage({
+    super.key,
+    required this.src,
+    required this.alt,
+    this.preview = false,
+    this.fallback,
+  });
+  final String src, alt;
+  final bool preview;
+  final Widget? fallback;
+  static ImageProvider? provider(String src) {
+    if (src.isEmpty) return null;
+    if (!src.startsWith('data:')) return NetworkImage(src);
+    try {
+      final bytes = UriData.parse(src).contentAsBytes();
+      return bytes.isEmpty ? null : MemoryImage(bytes);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
+  State<PImage> createState() => _PImageState();
+}
+
+class _PImageState extends State<PImage> {
+  late ImageProvider? source = PImage.provider(widget.src);
+  DialogRoute<void>? route;
+  void close() {
+    final current = route;
+    route = null;
+    if (current != null)
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (current.isActive) current.navigator?.removeRoute(current);
+      });
+  }
+
+  @override
+  void didUpdateWidget(PImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.src != oldWidget.src) {
+      source = PImage.provider(widget.src);
+      close();
+    } else if (!widget.preview || oldWidget.alt != widget.alt) {
+      close();
+    }
+  }
+
+  @override
+  void dispose() {
+    close();
+    super.dispose();
+  }
+
+  void open() {
+    if (route != null || source == null) return;
+    final image = source!;
+    final alt = widget.alt;
+    final dialog = DialogRoute<void>(
+      context: context,
+      barrierColor: Sakura.of(context).overlay,
+      builder: (context) {
+        final c = Sakura.of(context);
+        return Dialog(
+          backgroundColor: c.surfaceRaised,
+          insetPadding: const EdgeInsets.all(16),
+          constraints: const BoxConstraints(maxWidth: 960),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          alt.isEmpty ? '图片预览' : alt,
+                          style:
+                              Sakura.textStyle(
+                                context,
+                                size: 16,
+                                height: 1.5,
+                              ).copyWith(
+                                color: c.foreground,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                      ),
+                    ),
+                    const CloseButton(),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * .7,
+                  ),
+                  child: Image(
+                    image: image,
+                    width: double.infinity,
+                    fit: BoxFit.contain,
+                    semanticLabel: alt,
+                    errorBuilder: (_, _, _) {
+                      if (mounted && source == image) close();
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    route = dialog;
+    Navigator.of(context, rootNavigator: true).push(dialog).whenComplete(() {
+      if (route == dialog) route = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Sakura.of(context);
+    Widget failure() => Semantics(
+      role: SemanticsRole.status,
+      child: DefaultTextStyle(
+        style: Sakura.textStyle(
+          context,
+          size: 14,
+          height: 1.5,
+        ).copyWith(color: c.foregroundSecondary, fontWeight: FontWeight.w400),
+        child: widget.fallback ?? Text('${widget.alt} 图片加载失败'),
+      ),
+    );
+    if (source == null) return failure();
+    return Image(
+      image: source!,
+      key: ValueKey(widget.src),
+      semanticLabel: widget.alt,
+      excludeFromSemantics: widget.preview || widget.alt.isEmpty,
+      fit: BoxFit.contain,
+      errorBuilder: (_, _, _) {
+        close();
+        return failure();
+      },
+      frameBuilder: (context, child, frame, sync) {
+        final picture = ClipRRect(borderRadius: Sakura.radius, child: child);
+        if (!widget.preview || frame == null) return picture;
+        return Semantics(
+          label: '预览图片 ${widget.alt}',
+          child: TextButton(
+            onPressed: open,
+            style: ButtonStyle(
+              minimumSize: const WidgetStatePropertyAll(Size.square(44)),
+              padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+              mouseCursor: const WidgetStatePropertyAll(
+                SystemMouseCursors.zoomIn,
+              ),
+              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+              backgroundBuilder: (context, states, content) => Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  content!,
+                  if (states.contains(WidgetState.focused))
+                    Positioned.fill(
+                      left: -4,
+                      right: -4,
+                      top: -4,
+                      bottom: -4,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: c.focus, width: 2),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            child: picture,
+          ),
+        );
+      },
+    );
+  }
+}

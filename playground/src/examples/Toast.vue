@@ -50,6 +50,24 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+bool open = false;
+void change(bool value) => setState(() => open = value);
+void save() => toast('草稿已保存', type: PToastType.success, duration: const Duration(seconds: 3));
+// ---
+Wrap(spacing: 8, runSpacing: 8, children: [
+  const PToast(),
+  PButton(onPressed: save, child: const Text('保存草稿')),
+  PButton(variant: PButtonVariant.secondary, onPressed: () => change(true), child: const Text('编辑文章')),
+  PDialog(open: open, onOpenChange: change, title: '编辑文章',
+    footer: (close) => Wrap(spacing: 8, runSpacing: 8, children: [
+      PButton(variant: PButtonVariant.secondary, onPressed: close, child: const Text('关闭')),
+      PButton(onPressed: save, child: const Text('保存草稿')),
+    ]),
+    child: const Text('保存后可以继续编辑。')),
+])
+</example>
+
 <example framework="nsh">
 use puniyu_design::{ToastOptions, ToastType, Variant, button, dialog, toast, toast_host};
 

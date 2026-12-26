@@ -29,3 +29,7 @@ use puniyu_design::{progress};
 
 progress(%%nsh:value%% as f32).label(%%nsh:label%%)
 </example>
+
+<example framework="flutter">
+PProgress(value: %%dart:value%%, label: %%dart:label%%)
+</example>

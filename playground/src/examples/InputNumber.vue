@@ -22,6 +22,22 @@ const value = ref<number | null>(3)
   </div>
 </template>
 
+<example framework="flutter">
+double? quantity = 3;
+// ---
+SizedBox(width: 320, child: Column(mainAxisSize: MainAxisSize.min,
+  crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
+    PFormItem(name: 'number', label: '购买数量（1–20 件）',
+      child: PInputNumber(value: quantity, min: 1, max: 20, step: 1,
+        onChanged: (next) => setState(() => quantity = next))),
+    Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      Text(quantity == null ? '未填写' : '${quantity!.toStringAsFixed(0)} 件'),
+      PButton(variant: PButtonVariant.secondary,
+        onPressed: () => setState(() => quantity = null), child: const Text('清空')),
+    ]),
+  ]))
+</example>
+
 <example framework="nsh">
 use puniyu_design::{button, input_number, Variant};
 {

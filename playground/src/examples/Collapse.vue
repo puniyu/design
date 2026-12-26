@@ -56,3 +56,17 @@ use puniyu_design::{CollapseItem, collapse};
     ]).multiple(true))
 }
 </example>
+
+<example framework="flutter">
+List<String> expanded = ['save'];
+// ---
+SizedBox(width: 400, child: PCollapse<String>(
+  value: expanded,
+  multiple: true,
+  onChanged: (value) => setState(() => expanded = value),
+  items: const [
+    PCollapseItem(value: 'save', label: '如何保存草稿？', content: Text('编辑时会自动保存，也可以按下保存按钮。')),
+    PCollapseItem(value: 'edit', label: '发布后还能修改吗？', content: Text('在已发布列表中打开文章，选择编辑即可。')),
+  ],
+))
+</example>

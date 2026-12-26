@@ -64,6 +64,23 @@ const example = computed(() => {
 .delivery-demo .p-radio { margin-inline-end: 16px; }
 </style>
 
+<example framework="flutter">
+String delivery = %%dart:delivery%%;
+final options = <String>%%dart:options%%;
+// ---
+Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+  const Text('配送方式'),
+  RadioGroup<String>(
+    groupValue: delivery,
+    onChanged: (next) { if (next != null) setState(() => delivery = next); },
+    child: Wrap(spacing: 16, runSpacing: 4, children: [
+      for (final option in options)
+        PRadio(value: option, label: option, size: PSize.%%enum:size%%, disabled: %%dart:disabled%%,),
+    ]),
+  ),
+])
+</example>
+
 <example framework="react">
 import { useState } from 'react'
 import { PRadio } from '@puniyu/design/react'

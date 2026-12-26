@@ -53,6 +53,29 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+Builder(builder: (context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 560),
+    child: PTable<(int, String, String, int)>(
+      label: '文章统计',
+      rows: const [
+        (1, '春日摄影指南', '小林', 1280),
+        (2, '城市漫步', '阿遥', 362),
+        (3, '海边的清晨', '小林', 856),
+      ],
+      rowKey: (row) => row.$1,
+      columns: [
+        PTableColumn(key: 'title', label: '文章', value: (row) => row.$2, sortable: true),
+        PTableColumn(key: 'author', label: '作者', value: (row) => row.$3),
+        PTableColumn(key: 'views', label: '阅读量', value: (row) => row.$4, sortable: true, numeric: true),
+      ],
+      renderCell: (row, column, value) => Text(column.numeric
+          ? MaterialLocalizations.of(context).formatDecimal(row.$4)
+          : '$value'),
+    ),
+  ))
+</example>
+
 <example framework="nsh">
 use puniyu_design::{TableColumn, table};
 

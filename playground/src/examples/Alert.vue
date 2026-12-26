@@ -33,3 +33,7 @@ use puniyu_design::{FeedbackStatus, alert};
 
 alert(%%nshText%%).status(FeedbackStatus::%%case:type%%)
 </example>
+
+<example framework="flutter">
+PAlert(type: PFeedbackStatus.%%enum:type%%, child: Text(%%text%%))
+</example>

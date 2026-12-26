@@ -82,6 +82,19 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+int count = 0;
+bool read = false;
+// ---
+Wrap(spacing: 12, runSpacing: 12, children: [
+  PButton(onPressed: () => setState(() { count++; read = false; }), child: const Text('显示通知')),
+  if (count > 0)
+    PNotification(key: ValueKey(count), title: %%dart:title%%, duration: Duration(milliseconds: %%dart:duration%%),
+      action: PButton(variant: PButtonVariant.secondary, onPressed: () => setState(() => read = true), child: Text(read ? '已读' : '标为已读')),
+      child: const Text('小林评论了你的文章《山间日落》。')),
+])
+</example>
+
 <example framework="nsh">
 use puniyu_design::{Variant, button, notification};
 

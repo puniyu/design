@@ -49,6 +49,21 @@ const example = computed(() => `<PCheckboxGroup v-model="value" :items="items" n
   </Playground>
 </template>
 
+<example framework="flutter">
+List<int> value = %%dart:value%%;
+// ---
+PCheckboxGroup<int>(
+  label: '通知方式', value: value,
+  size: PSize.%%enum:size%%, disabled: %%dart:disabled%%,
+  items: const [
+    POption(value: 0, label: '邮件'),
+    POption(value: 1, label: '短信', disabled: true),
+    POption(value: 2, label: '站内信'),
+  ],
+  onChanged: (next) => setState(() => value = next),
+)
+</example>
+
 <example framework="react">
 import { useState } from 'react'
 import { PCheckboxGroup } from '@puniyu/design/react'

@@ -32,6 +32,31 @@ function checkEmail(value: unknown) {
   </PForm>
 </template>
 
+<example framework="flutter">
+final form = GlobalKey<PFormState>();
+String saved = '';
+// ---
+SizedBox(width: 320, child: PForm(
+  key: form,
+  onSubmit: (data) => setState(() => saved = data['email']!),
+  onReset: () => setState(() => saved = ''),
+  children: [
+    const PFormItem(name: 'nickname', label: '昵称', required: true,
+      child: PInput(initialValue: '小樱')),
+    PFormItem(name: 'email', label: '联系邮箱', required: true,
+      validator: (value) => RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value)
+          ? null : '请输入完整的邮箱地址',
+      child: const PInput(type: PInputType.email, placeholder: 'you@example.com')),
+    Wrap(spacing: 8, runSpacing: 8, children: [
+      PButton(onPressed: () => form.currentState!.submit(), child: const Text('保存资料')),
+      PButton(variant: PButtonVariant.secondary,
+        onPressed: () => form.currentState!.reset(), child: const Text('重置')),
+    ]),
+    if (saved.isNotEmpty) Text('已保存联系邮箱 $saved'),
+  ],
+))
+</example>
+
 <example framework="nsh">
 use puniyu_design::{form, form_item, input, InputType};
 {

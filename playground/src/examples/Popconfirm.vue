@@ -46,6 +46,22 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+bool pinned = false;
+String status = '未置顶';
+// ---
+Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+  PPopconfirm(title: pinned ? '取消置顶这篇文章？' : '将这篇文章置顶？',
+    onConfirm: () => setState(() {
+      pinned = !pinned;
+      status = pinned ? '已置顶' : '已取消置顶';
+    }),
+    onCancel: () => setState(() => status = '已取消操作'),
+    child: Text(pinned ? '取消置顶' : '置顶文章')),
+  Semantics(liveRegion: true, child: Text(status)),
+])
+</example>
+
 <example framework="nsh">
 use puniyu_design::{popconfirm};
 

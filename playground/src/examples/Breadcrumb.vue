@@ -55,3 +55,29 @@ use puniyu_design::{Variant, breadcrumb, button};
         })))
 }
 </example>
+
+<example framework="flutter">
+final path = const [
+  PBreadcrumbItem(label: '工作区'),
+  PBreadcrumbItem(label: '文章'),
+  PBreadcrumbItem(label: '春日随笔'),
+];
+int depth = 3;
+// ---
+Column(mainAxisSize: MainAxisSize.min, children: [
+  PBreadcrumb(
+    items: path.take(depth).toList(),
+    itemBuilder: (item, index) => PButton(
+      variant: PButtonVariant.ghost,
+      onPressed: () => setState(() => depth = index + 1),
+      child: Text(item.label),
+    ),
+  ),
+  if (depth < path.length)
+    PButton(
+      variant: PButtonVariant.secondary,
+      onPressed: () => setState(() => depth++),
+      child: Text('打开${path[depth].label}'),
+    ),
+])
+</example>

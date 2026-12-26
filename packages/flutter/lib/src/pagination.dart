@@ -1,0 +1,85 @@
+import 'dart:ui' show SemanticsRole;
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'navigation.dart';
+
+class PPagination extends StatefulWidget {
+  const PPagination({
+    super.key,
+    required this.total,
+    required this.value,
+    required this.onChanged,
+    this.pageSize = 10,
+    this.disabled = false,
+    this.label = '分页',
+  });
+  final int total, pageSize, value;
+  final ValueChanged<int> onChanged;
+  final bool disabled;
+  final String label;
+  int get count => math.max(1, (total / math.max(1, pageSize)).ceil());
+  int get page => value.clamp(1, count);
+  @override
+  State<PPagination> createState() => _PPaginationState();
+}
+
+class _PPaginationState extends State<PPagination> {
+  void normalize() {
+    if (widget.value != widget.page) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.value != widget.page)
+          widget.onChanged(widget.page);
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    normalize();
+  }
+
+  @override
+  void didUpdateWidget(PPagination oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value != oldWidget.value || widget.page != oldWidget.page)
+      normalize();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final page = widget.page, count = widget.count;
+    final start = math.max(1, math.min(page - 2, count - 4));
+    Widget button(
+      int target,
+      String text,
+      String label, {
+      bool number = false,
+    }) => NavigationButton(
+      key: ValueKey(text),
+      selected: number ? target == page : null,
+      onPressed: widget.disabled || target < 1 || target > count
+          ? null
+          : () => widget.onChanged(target),
+      child: Text(text, semanticsLabel: label),
+    );
+    return Semantics(
+      role: SemanticsRole.navigation,
+      explicitChildNodes: true,
+      container: true,
+      label: widget.label,
+      child: Wrap(
+        spacing: 4,
+        runSpacing: 4,
+        children: [
+          button(page - 1, '‹', '上一页'),
+          for (var n = start; n <= math.min(count, start + 4); n++)
+            button(n, '$n', '第 $n 页，共 $count 页', number: true),
+          button(page + 1, '›', '下一页'),
+        ],
+      ),
+    );
+  }
+}

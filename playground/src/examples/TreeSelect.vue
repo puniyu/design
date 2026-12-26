@@ -65,6 +65,31 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+String? value = %%dart:value%%;
+// ---
+Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  const Text('目录'),
+  const SizedBox(height: 8),
+  PTreeSelect<String>(
+    label: '目录',
+    items: const [
+      POption(value: 'design', label: '设计', children: [
+        POption(value: 'icons', label: '图标'),
+        POption(value: 'colors', label: '颜色'),
+      ]),
+      POption(value: 'dev', label: '开发', children: [
+        POption(value: 'components', label: '组件'),
+      ]),
+    ],
+    value: value,
+    size: PSize.%%enum:size%%,
+    disabled: %%dart:disabled%%,
+    onChanged: (next) => setState(() => value = next),
+  ),
+])
+</example>
+
 <example framework="nsh">
 use puniyu_design::{tree_select, ChoiceOption, Size};
 

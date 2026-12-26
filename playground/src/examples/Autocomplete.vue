@@ -62,6 +62,23 @@ export default function Example() {
 }
 </example>
 
+<example framework="flutter">
+String value = %%dart:value%%;
+// ---
+Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  const Text('城市'),
+  const SizedBox(height: 8),
+  PAutocomplete(
+    label: '城市',
+    options: %%dart:options%%,
+    value: value,
+    size: PSize.%%enum:size%%,
+    disabled: %%dart:disabled%%,
+    onChanged: (next) => setState(() => value = next),
+  ),
+])
+</example>
+
 <example framework="nsh">
 use puniyu_design::{autocomplete, Size};
 

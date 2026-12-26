@@ -84,3 +84,23 @@ use puniyu_design::{button, timeline};
     })
 }
 </example>
+
+<example framework="flutter">
+bool reverse = %%dart:reverse%%;
+final items = [
+  for (final item in %%dart:items%%)
+    PTimelineItem(label: item['label']!, time: item['time']),
+];
+// ---
+Column(
+  mainAxisSize: MainAxisSize.min,
+  spacing: 12,
+  children: [
+    PTimeline(items: reverse ? items.reversed.toList() : items),
+    PButton(
+      onPressed: () => setState(() => reverse = !reverse),
+      child: Text(reverse ? '最早优先' : '最新优先'),
+    ),
+  ],
+)
+</example>

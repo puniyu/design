@@ -62,3 +62,24 @@ use puniyu_design::{TreeNode, menu};
         .child(view().role(AccessibilityRole::Status).child(text(move || format!("当前页面为{}", page.get()))))
 }
 </example>
+
+<example framework="flutter">
+String page = '草稿';
+// ---
+Column(mainAxisSize: MainAxisSize.min, children: [
+  PMenu<String>(
+    label: '工作区',
+    value: page,
+    onChanged: (value) => setState(() => page = value),
+    items: const [
+      PMenuItem(label: '概览', value: '概览'),
+      PMenuItem(label: '文章', value: '文章', children: [
+        PMenuItem(label: '草稿', value: '草稿'),
+        PMenuItem(label: '已发布', value: '已发布'),
+      ]),
+      PMenuItem(label: '团队设置', value: '团队设置', disabled: true),
+    ],
+  ),
+  Semantics(liveRegion: true, child: Text('当前页面为$page')),
+])
+</example>

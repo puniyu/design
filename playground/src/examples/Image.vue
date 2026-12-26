@@ -93,3 +93,24 @@ use puniyu_design::{Variant, button};
     })
 }
 </example>
+
+<example framework="flutter">
+bool broken = %%dart:broken%%;
+final landscape = 'data:image/png;base64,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';
+// ---
+Column(
+  mainAxisSize: MainAxisSize.min,
+  spacing: 12,
+  children: [
+    SizedBox(
+      width: %%dart:width%%,
+      child: PImage(src: broken ? 'data:,' : landscape, alt: '暮色中的山谷', preview: %%dart:preview%%),
+    ),
+    PButton(
+      variant: PButtonVariant.secondary,
+      onPressed: () => setState(() => broken = !broken),
+      child: Text(broken ? '恢复图片' : '模拟加载失败'),
+    ),
+  ],
+)
+</example>
