@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { locale, t } from '@/locale'
-import sakura from '@/assets/sakura.svg'
+import sakura from '@/assets/sakura.png'
 import ThemeSwitch from './ThemeSwitch.vue'
 </script>
 
