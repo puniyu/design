@@ -3,9 +3,9 @@
 .p-steps {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--p-spacing-sm);
   margin: 0;
-  padding: 4px;
+  padding: var(--p-spacing-xs);
   list-style: none;
 
   > li {
@@ -16,10 +16,10 @@
     @include styles.control;
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 44px;
+    gap: var(--p-spacing-sm);
+    min-height: var(--p-size-touch);
     max-width: 100%;
-    padding: 8px 12px;
+    padding: var(--p-spacing-sm) var(--p-spacing-md);
     border: 0;
     color: var(--p-foreground-secondary);
     background: transparent;

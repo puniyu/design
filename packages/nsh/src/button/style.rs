@@ -19,13 +19,13 @@ pub(super) struct Colors {
 }
 
 impl Variant {
-    pub(super) fn colors(self) -> Colors {
+    pub(super) fn colors(self, brand: Brand) -> Colors {
         let (base, hover, active, text) = match self {
             Self::Primary => (
-                paint(PRIMARY),
-                PRIMARY_HOVER,
-                PRIMARY_ACTIVE,
-                PRIMARY_FOREGROUND,
+                paint(brand.primary),
+                brand.primary_hover,
+                brand.primary_active,
+                brand.primary_foreground,
             ),
             Self::Secondary => (paint(SURFACE), SURFACE_HOVER, SURFACE_ACTIVE, FOREGROUND),
             Self::Ghost => (
@@ -85,7 +85,7 @@ mod tests {
 
     #[test]
     fn disabled_and_busy_override_pointer_feedback() {
-        let colors = Variant::Primary.colors();
+        let colors = Variant::Primary.colors(Brand::default());
         for interaction in [
             Interaction::Idle,
             Interaction::Hovered,

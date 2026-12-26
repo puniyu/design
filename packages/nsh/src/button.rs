@@ -19,6 +19,7 @@ pub struct Button {
     label: String,
     aria_label: Option<String>,
     variant: Variant,
+    brand: Brand,
     size: Size,
     loading: Reactive<bool>,
     disabled: Reactive<bool>,
@@ -29,6 +30,7 @@ pub fn button(label: impl Into<String>) -> Button {
         label: label.into(),
         aria_label: None,
         variant: Variant::Primary,
+        brand: Brand::default(),
         size: Size::Md,
         loading: Reactive::Static(false),
         disabled: Reactive::Static(false),
@@ -46,6 +48,10 @@ impl Button {
     }
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
+        self
+    }
+    pub fn brand(mut self, brand: Brand) -> Self {
+        self.brand = brand;
         self
     }
     pub fn loading(mut self, value: impl IntoReactive<bool>) -> Self {
@@ -68,7 +74,7 @@ impl IntoElement for Button {
         let blocked = move || disabled.get() || busy.get();
         let icon = self.aria_label.is_some() && self.label.chars().count() == 1;
         let height = move || self.size.height();
-        let colors = self.variant.colors();
+        let colors = self.variant.colors(self.brand);
         let foreground = move || colors.foreground(disabled.get());
         let background =
             move |interaction| colors.background(disabled.get(), busy.get(), interaction);

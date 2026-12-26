@@ -10,7 +10,7 @@
   }
 
   li > ul {
-    padding-inline-start: 16px;
+    padding-inline-start: var(--p-spacing-lg);
   }
 
   :is(a, button) {
@@ -19,7 +19,7 @@
     display: flex;
     align-items: center;
     width: 100%;
-    padding: 6px 12px;
+    padding: 6px var(--p-spacing-md);
     border: 0;
     background: transparent;
     color: var(--p-foreground);
@@ -28,8 +28,8 @@
     overflow-wrap: anywhere;
     cursor: pointer;
 
-    @media (width < 768px), (pointer: coarse) {
-      --height: var(--p-size-lg);
+    @media (width < styles.$tablet), (pointer: coarse) {
+      --height: var(--p-size-touch);
     }
 
     &:hover { background: var(--p-surface-hover); }

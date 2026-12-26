@@ -20,7 +20,7 @@
   }
 
   [aria-hidden] {
-    margin-inline: 8px;
+    margin-inline: var(--p-spacing-sm);
   }
 
   [aria-current] {
@@ -41,11 +41,11 @@
       text-decoration: underline;
     }
 
-    @media (width < 768px), (pointer: coarse) {
-      min-width: 44px;
+    @media (width < styles.$tablet), (pointer: coarse) {
+      min-width: var(--p-size-touch);
       align-content: center;
       text-align: center;
-      min-height: 44px;
+      min-height: var(--p-size-touch);
     }
   }
 }

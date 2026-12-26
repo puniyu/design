@@ -1,7 +1,7 @@
 .p-upload {
   width: 100%;
   min-width: 0;
-  font: 400 14px/1.5 var(--p-font-sans);
+  font: var(--p-font-body);
   color: var(--p-foreground);
   overflow-wrap: anywhere;
 
@@ -19,8 +19,8 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 8px;
+    gap: var(--p-spacing-sm);
+    margin-top: var(--p-spacing-sm);
     color: var(--p-foreground-secondary);
   }
 
@@ -30,13 +30,13 @@
   }
 
   &__error {
-    padding: 4px 8px;
+    padding: var(--p-spacing-xs) var(--p-spacing-sm);
     border-radius: var(--p-radius-md);
     background: var(--p-danger-background);
     color: var(--p-danger-foreground);
   }
 
   [role='alert'] > div {
-    margin-top: 8px;
+    margin-top: var(--p-spacing-sm);
   }
 }

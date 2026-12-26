@@ -1,0 +1,31 @@
+.p-date-range-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+
+  > label {
+    display: grid;
+    flex: 1 1 10rem;
+    min-width: 0;
+    gap: 6px;
+    color: var(--p-foreground);
+    font: var(--p-font-label);
+  }
+
+  input[aria-invalid='true'] { border-color: var(--p-danger-foreground); }
+
+  > [role='status'] {
+    flex-basis: 100%;
+    color: var(--p-danger-foreground);
+    background: var(--p-danger-background);
+    font: 400 12px/1.5 var(--p-font-sans);
+    padding: 4px 8px;
+    border-radius: 6px;
+
+    &:empty { display: none; }
+  }
+}

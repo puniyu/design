@@ -3,25 +3,25 @@
 .p-tabs {
   min-width: 0;
   max-width: 100%;
-  font: 400 14px/1.5 var(--p-font-sans);
+  font: var(--p-font-body);
   color: var(--p-foreground);
 
   > [role='tablist'] {
     display: flex;
-    gap: 4px;
+    gap: var(--p-spacing-xs);
     overflow-x: auto;
-    padding: 4px;
+    padding: var(--p-spacing-xs);
     border-bottom: 1px solid var(--p-border);
 
     > button {
       @include styles.control;
       flex: none;
-      padding: 0 16px;
+      padding: 0 var(--p-spacing-lg);
       border: 0;
       background: transparent;
       color: inherit;
       cursor: pointer;
-      scroll-margin: 4px;
+      scroll-margin: var(--p-spacing-xs);
 
       &:enabled:hover { background: var(--p-surface-hover); }
       &:enabled:active { background: var(--p-surface-active); }
@@ -42,7 +42,7 @@
   }
 
   > [role='tabpanel'] {
-    margin-top: 12px;
+    margin-top: var(--p-spacing-md);
     overflow-wrap: anywhere;
 
     &:focus-visible {

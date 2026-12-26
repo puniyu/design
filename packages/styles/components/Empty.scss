@@ -1,16 +1,16 @@
 .p-empty {
   min-width: 0;
-  padding: 24px 16px;
+  padding: var(--p-spacing-xl) var(--p-spacing-lg);
   text-align: center;
   overflow-wrap: anywhere;
-  font: 400 14px/1.5 var(--p-font-sans);
+  font: var(--p-font-body);
   color: var(--p-foreground-secondary);
 
   &__action {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px;
-    margin-top: 12px;
+    gap: var(--p-spacing-sm);
+    margin-top: var(--p-spacing-md);
   }
 }

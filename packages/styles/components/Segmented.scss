@@ -1,14 +1,14 @@
 .p-segmented.p-radio-group {
   box-sizing: border-box;
-  padding: 4px;
-  gap: 4px;
+  padding: var(--p-spacing-xs);
+  gap: var(--p-spacing-xs);
   background: var(--p-surface-muted);
   border-radius: var(--p-radius-md);
 
   > .p-radio {
     position: relative;
     flex: 1 1 auto;
-    padding-inline: 12px;
+    padding-inline: var(--p-spacing-md);
 
     @media (forced-colors: none) {
       > input {

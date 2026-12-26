@@ -2,23 +2,23 @@
   box-sizing: border-box;
   min-width: 0;
   width: 100%;
-  padding: 16px;
+  padding: var(--p-spacing-lg);
   border: 1px solid var(--p-border);
   border-radius: var(--p-radius-lg);
   background: var(--p-surface);
   color: var(--p-foreground);
-  font: 400 14px/1.5 var(--p-font-sans);
+  font: var(--p-font-body);
   overflow-wrap: anywhere;
 
   &__header {
-    margin-bottom: 12px;
+    margin-bottom: var(--p-spacing-md);
     font-family: var(--p-font-heading);
     font-weight: 600;
   }
 
   &__footer {
-    margin-top: 16px;
-    padding-top: 12px;
+    margin-top: var(--p-spacing-lg);
+    padding-top: var(--p-spacing-md);
     border-top: 1px solid var(--p-border);
     color: var(--p-foreground-secondary);
   }

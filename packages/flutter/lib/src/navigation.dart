@@ -1,5 +1,6 @@
 import 'dart:ui' show SemanticsRole;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
@@ -114,15 +115,26 @@ class NavigationButton extends StatelessWidget {
         : secondary
         ? c.foregroundSecondary
         : c.foreground;
-    return Semantics(
+    String? disabledText;
+    if (kIsWeb && onPressed == null && (link || tab)) {
+      final locale = Localizations.maybeLocaleOf(context);
+      disabledText = switch (locale?.languageCode) {
+        'zh' when locale?.scriptCode == 'Hant' || locale?.countryCode == 'TW' =>
+          tab ? '已停用' : '無法使用',
+        'zh' => tab ? '已禁用' : '不可用',
+        'ja' => tab ? '無効' : '利用できません',
+        _ => tab ? 'Disabled' : 'Unavailable',
+      };
+    }
+    final button = Semantics(
+      hint: tab ? disabledText : null,
       role: tab ? SemanticsRole.tab : null,
-      container: tab,
       enabled: onPressed != null,
-      onTap: tab ? onPressed : null,
       selected: selected,
       expanded: expanded,
       link: link ? true : null,
       child: TextButton(
+        isSemanticButton: !link && !tab,
         focusNode: focusNode,
         onPressed: onPressed,
         style: ButtonStyle(
@@ -170,8 +182,11 @@ class NavigationButton extends StatelessWidget {
                 ),
                 child: child,
               )
+            : !tab && disabledText != null
+            ? Semantics(label: disabledText, child: child)
             : child,
       ),
     );
+    return MergeSemantics(child: button);
   }
 }

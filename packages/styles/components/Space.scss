@@ -1,0 +1,8 @@
+.p-space {
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: middle;
+
+  &[data-direction='vertical'] { flex-direction: column; }
+  &[data-wrap='true'] { flex-wrap: wrap; }
+}

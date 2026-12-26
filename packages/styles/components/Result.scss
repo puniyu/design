@@ -1,12 +1,13 @@
 .p-result {
   min-width: 0;
-  padding: 24px 16px;
+  padding: var(--p-spacing-xl) var(--p-spacing-lg);
   text-align: center;
   overflow-wrap: anywhere;
-  font: 400 14px/1.5 var(--p-font-sans);
+  font: var(--p-font-body);
   color: var(--p-foreground-secondary);
 
   > [role='status'] > svg {
+    stroke-width: var(--p-icon-stroke);
     display: block;
     width: 48px;
     height: 48px;
@@ -20,7 +21,7 @@
   }
 
   h2 {
-    margin: 12px 0 4px;
+    margin: var(--p-spacing-md) 0 var(--p-spacing-xs);
     color: var(--p-foreground);
     font: 600 20px/1.4 var(--p-font-sans);
   }
@@ -29,7 +30,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px;
-    margin-top: 16px;
+    gap: var(--p-spacing-sm);
+    margin-top: var(--p-spacing-lg);
   }
 }

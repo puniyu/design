@@ -1,0 +1,16 @@
+.p-typography {
+  margin: 0;
+  color: var(--p-foreground);
+  font: var(--p-font-body);
+  overflow-wrap: anywhere;
+
+  &[data-variant='reading'] { font: var(--p-font-reading); }
+  &[data-variant='display'] { font: var(--p-font-display); }
+  &[data-variant='h1'] { font: var(--p-font-title); }
+  &[data-variant='h2'] { font: var(--p-font-page); }
+  &[data-variant='h3'] { font: var(--p-font-section); }
+  &[data-variant='h4'] { font: var(--p-font-component); }
+  &[data-variant='display']:lang(en) { letter-spacing: -0.05em; }
+  &[data-variant='h1']:lang(en) { letter-spacing: -0.025em; }
+  &[data-variant='h2']:lang(en) { letter-spacing: -0.01em; }
+}

@@ -3,7 +3,7 @@
 .p-cascader {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--p-spacing-sm);
 
   > select { flex: 1 1 8rem; }
 }

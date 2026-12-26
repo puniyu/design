@@ -3,5 +3,5 @@
   flex-wrap: wrap;
   vertical-align: middle;
   max-width: 100%;
-  gap: 4px 16px;
+  gap: var(--p-spacing-xs) var(--p-spacing-lg);
 }

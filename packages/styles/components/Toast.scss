@@ -1,6 +1,6 @@
 .p-toast {
   position: fixed;
-  z-index: 30;
+  z-index: var(--p-layer-tooltip);
   inset: 16px 16px auto;
   width: fit-content;
   max-width: min(420px, 100% - 32px);

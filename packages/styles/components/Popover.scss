@@ -1,14 +1,14 @@
 .p-popover {
-  z-index: 20;
+  z-index: var(--p-layer-menu);
   box-sizing: border-box;
   width: 280px;
-  padding: 16px;
+  padding: var(--p-spacing-lg);
   border: 1px solid var(--p-border);
   border-radius: var(--p-radius-lg);
   background: var(--p-surface-raised);
   color: var(--p-foreground);
   box-shadow: var(--p-shadow-md);
-  font: 400 14px/1.5 var(--p-font-sans);
+  font: var(--p-font-body);
   overflow: auto;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;

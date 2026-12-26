@@ -3,12 +3,12 @@
 .p-pagination {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--p-spacing-xs);
   color: var(--p-foreground);
 
   > button {
     @include styles.control;
-    padding: 0 8px;
+    padding: 0 var(--p-spacing-sm);
     border: 0;
     background: transparent;
     color: inherit;

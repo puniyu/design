@@ -3,8 +3,15 @@ import { computed, onUnmounted, provide, ref, shallowRef, watch, watchEffect } f
 import Playground from '@/components/Playground/index.vue'
 import Header from '@/components/Layout/Header.vue'
 import Sidebar from '@/components/Layout/Sidebar.vue'
-import { pages } from '@/examples'
+import { t } from '@/locale'
+import { pages as examplesPages, type CatalogPage } from '@/examples'
 import { componentNameKey, examplesKey, frameworkKey } from '@/components/Playground/definePlayground'
+
+const pages: CatalogPage[] = [...examplesPages, {
+  name: 'Tokens', hash: '#tokens', group: '设计', order: 0, custom: true,
+  get title() { return t('设计变量', 'Design tokens', '設計變數', 'デザイントークン') },
+  load: () => import('@/components/Tokens.vue'),
+}]
 
 function readFramework() {
   return new URLSearchParams(location.search).get('framework') ?? 'vue'
@@ -17,6 +24,18 @@ function switchFramework(value: string) {
   else url.searchParams.set('framework', value)
   history.replaceState(history.state, '', url)
   requested.value = value
+}
+
+function readQuery() {
+  return new URLSearchParams(location.search).get('q') ?? ''
+}
+const query = ref(readQuery())
+function search(value: string) {
+  const url = new URL(location.href)
+  if (value) url.searchParams.set('q', value)
+  else url.searchParams.delete('q')
+  history.replaceState(history.state, '', url)
+  query.value = value
 }
 
 const hash = ref(location.hash)
@@ -54,6 +73,7 @@ function reload() {
 
 function navigate() {
   requested.value = readFramework()
+  query.value = readQuery()
   hash.value = location.hash
 }
 window.addEventListener('hashchange', navigate)
@@ -67,11 +87,11 @@ onUnmounted(() => {
 <template>
   <Header />
   <div class="container layout">
-    <Sidebar :pages="pages" :page="page" :frameworks :framework @update:framework="switchFramework" />
+    <Sidebar :pages :page :query @update:query="search" :frameworks :framework @update:framework="switchFramework" />
     <main :key="page.hash">
       <h1>{{ page.name }} <span>{{ page.title }}</span></h1>
-      <p v-if="failed" role="alert">示例加载失败，<a href="" @click.prevent="reload">重新加载</a></p>
-      <p v-else-if="!content" role="status">正在加载示例…</p>
+      <p v-if="failed" role="alert">{{ t('加载失败', 'Loading failed', '載入失敗', '読み込みに失敗しました') }} <a href="" @click.prevent="reload">{{ t('重新加载', 'Reload', '重新載入', '再読み込み') }}</a></p>
+      <p v-else-if="!content" role="status">{{ t('正在加载…', 'Loading…', '載入中…', '読み込み中…') }}</p>
       <component v-else-if="page.custom" :is="content.default" />
       <Playground v-else v-bind="content.snippets">
         <component :is="content.default" />
@@ -87,7 +107,7 @@ onUnmounted(() => {
   gap: clamp(28px, 3vw, 48px);
   padding-block: 32px 64px;
 }
-h1 { margin-top: 0; }
+h1 { overflow-wrap: anywhere; margin-top: 0; }
 @media (width < 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 16px 40px; }
 }

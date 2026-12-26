@@ -1,8 +1,8 @@
 .p-spinner {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font: 400 14px/1.5 var(--p-font-sans);
+  gap: var(--p-spacing-sm);
+  font: var(--p-font-body);
   color: var(--p-foreground);
   overflow-wrap: anywhere;
 

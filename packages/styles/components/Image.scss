@@ -4,14 +4,14 @@
   vertical-align: middle;
   overflow-wrap: anywhere;
   color: var(--p-foreground-secondary);
-  font: 400 14px/1.5 var(--p-font-sans);
+  font: var(--p-font-body);
 
   > button {
     display: grid;
     place-items: center;
     width: 100%;
-    min-width: 44px;
-    min-height: 44px;
+    min-width: var(--p-size-touch);
+    min-height: var(--p-size-touch);
     padding: 0;
     border: 0;
     border-radius: var(--p-radius-md);

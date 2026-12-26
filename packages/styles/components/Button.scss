@@ -9,9 +9,9 @@
   align-items: center;
   justify-content: center;
   vertical-align: middle;
-  gap: 8px;
+  gap: var(--p-spacing-sm);
   max-width: 100%;
-  padding: 0 16px;
+  padding: 0 var(--p-spacing-lg);
   border: 0;
   background: transparent;
   color: var(--p-foreground);
@@ -20,7 +20,7 @@
 
   @include styles.control;
 
-  &[data-size='sm'] { padding-inline: 12px; }
+  &[data-size='sm'] { padding-inline: var(--p-spacing-md); }
 
   > svg {
     flex: none;

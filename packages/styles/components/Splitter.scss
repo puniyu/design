@@ -1,8 +1,10 @@
+@use '../mixins' as styles;
+
 .p-splitter {
   display: flex;
   width: 100%;
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--p-size-touch);
 
   &__pane {
     flex-basis: 0;
@@ -37,7 +39,7 @@
       outline-offset: 2px;
     }
 
-    @media (width < 768px), (pointer: coarse) { flex-basis: 44px; }
+    @media (width < styles.$tablet), (pointer: coarse) { flex-basis: var(--p-size-touch); }
   }
 
   &[data-axis='vertical'] {

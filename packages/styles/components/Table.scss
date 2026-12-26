@@ -3,7 +3,7 @@
 .p-table {
   min-width: 0;
   max-width: 100%;
-  font: 400 14px/1.5 var(--p-font-sans);
+  font: var(--p-font-body);
   color: var(--p-foreground);
   overflow-x: auto;
 
@@ -11,19 +11,19 @@
   > table { width: 100%; border-collapse: collapse; }
 
   > table > :is(thead, tbody) > tr > :is(th, td) {
-    padding: 8px 12px;
+    padding: var(--p-spacing-sm) var(--p-spacing-md);
     text-align: start;
     white-space: nowrap;
     border-bottom: 1px solid var(--p-border);
 
     &.numeric { text-align: end; font-variant-numeric: tabular-nums; }
-    &[colspan] { padding: 24px; text-align: center; }
+    &[colspan] { padding: var(--p-spacing-xl); text-align: center; }
   }
 
   > table > thead { background: var(--p-surface-muted); }
   > table > thead > tr > th > button {
     @include styles.control;
-    padding: 0 8px;
+    padding: 0 var(--p-spacing-sm);
     border: 0;
     background: transparent;
     color: inherit;

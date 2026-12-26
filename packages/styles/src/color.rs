@@ -1,5 +1,69 @@
 pub use super::ColorPair;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Brand {
+    pub primary: ColorPair,
+    pub primary_foreground: ColorPair,
+    pub primary_hover: ColorPair,
+    pub primary_active: ColorPair,
+    pub brand_subtle: ColorPair,
+    pub brand_soft: ColorPair,
+}
+
+impl Default for Brand {
+    fn default() -> Self {
+        Self {
+            primary: PRIMARY,
+            primary_foreground: PRIMARY_FOREGROUND,
+            primary_hover: PRIMARY_HOVER,
+            primary_active: PRIMARY_ACTIVE,
+            brand_subtle: BRAND_SUBTLE,
+            brand_soft: BRAND_SOFT,
+        }
+    }
+}
+
+fn linear(channel: u32) -> f64 {
+    let value = f64::from(channel & 255) / 255.0;
+    if value <= 0.04045 {
+        value / 12.92
+    } else {
+        ((value + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+impl Brand {
+    pub fn from_primary(primary: u32) -> Self {
+        assert!(primary <= 0xffffff);
+        let luminance = 0.2126 * linear(primary >> 16)
+            + 0.7152 * linear(primary >> 8)
+            + 0.0722 * linear(primary);
+        let light = (luminance + 0.05).powi(2) >= 0.0525;
+        let foreground = if light { 0 } else { 0xffffff };
+        let target = if light { 255 } else { 0 };
+        let mix = |to: u32, percent: u32| {
+            let channel = |shift: u32| {
+                let value = (primary >> shift) & 255;
+                (value * (100 - percent) + to * percent + 50) / 100
+            };
+            let rgb = (channel(16) << 16) | (channel(8) << 8) | channel(0);
+            pair(rgb, rgb)
+        };
+        Self {
+            primary: pair(primary, primary),
+            primary_foreground: pair(foreground, foreground),
+            primary_hover: mix(target, 8),
+            primary_active: mix(target, 16),
+            brand_subtle: mix(255, 90),
+            brand_soft: mix(255, 70),
+        }
+    }
+
+    pub const fn checked_border(self) -> ColorPair {
+        pair(self.primary_foreground.light, self.primary.dark)
+    }
+}
+
 const fn pair(light: u32, dark: u32) -> ColorPair {
     ColorPair { light, dark }
 }

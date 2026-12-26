@@ -3,7 +3,7 @@
 .p-collapse {
   min-width: 0;
   max-width: 100%;
-  font: 400 14px/1.5 var(--p-font-sans);
+  font: var(--p-font-body);
   color: var(--p-foreground);
   overflow-wrap: anywhere;
 
@@ -11,7 +11,7 @@
   > div > h3 { margin: 0; }
   > div > h3 > button {
     @include styles.control;
-    padding: 0 8px;
+    padding: 0 var(--p-spacing-sm);
     border: 0;
     background: transparent;
     color: inherit;
@@ -19,7 +19,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--p-spacing-md);
     width: 100%;
     text-align: start;
     font-weight: 600;
@@ -34,5 +34,5 @@
     }
   }
 
-  > div > [role='region'] { padding: 12px 8px; }
+  > div > [role='region'] { padding: var(--p-spacing-md) var(--p-spacing-sm); }
 }

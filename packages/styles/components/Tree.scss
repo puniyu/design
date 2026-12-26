@@ -3,9 +3,9 @@
 .p-tree {
   min-width: 0;
   max-width: 100%;
-  font: 400 14px/1.5 var(--p-font-sans);
+  font: var(--p-font-body);
   color: var(--p-foreground);
-  padding: 4px;
+  padding: var(--p-spacing-xs);
   overflow: auto;
   overflow-wrap: anywhere;
 

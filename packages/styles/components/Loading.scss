@@ -1,0 +1,16 @@
+.p-loading {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  > div { grid-area: 1 / 1; min-width: 0; }
+  > .p-loading-mask {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    padding: 8px;
+    background: color-mix(in srgb, var(--p-surface) 94%, transparent);
+    color: var(--p-foreground);
+    cursor: progress;
+    overflow-wrap: anywhere;
+  }
+}

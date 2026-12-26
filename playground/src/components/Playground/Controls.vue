@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, type WritableComputedRef } from 'vue'
+import { t } from '@/locale'
 import type { Values } from './definePlayground'
 
 type Field = {
@@ -22,14 +23,14 @@ const inputs = computed(() => fields.filter(field => typeof field.value !== 'boo
 </script>
 
 <template>
-  <section class="controls" aria-label="属性">
+  <section class="controls" :aria-label="t('属性', 'Properties', '屬性', 'プロパティ')">
     <div class="row">
-      <h2>属性</h2>
+      <h2>{{ t('属性', 'Properties', '屬性', 'プロパティ') }}</h2>
       <button v-if="reset" class="tool" type="button" @click="reset()">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 4v6h6M4 10a8 8 0 1 1 1 7" />
         </svg>
-        重置
+        {{ t('重置', 'Reset', '重設', 'リセット') }}
       </button>
     </div>
     <slot />

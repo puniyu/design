@@ -34,8 +34,8 @@
     border-radius: var(--p-radius-md);
   }
 
-  @media (width < 768px), (pointer: coarse) {
-    --p-select-action-size: var(--p-size-lg);
+  @media (width < styles.$tablet), (pointer: coarse) {
+    --p-select-action-size: var(--p-size-touch);
   }
 
   > button:enabled { cursor: pointer; }
@@ -47,14 +47,14 @@
   --p-panel-max-height: min(280px, 50dvh);
 
   position: fixed;
-  z-index: 20;
+  z-index: var(--p-layer-menu);
   inset: auto;
   box-sizing: border-box;
   width: var(--p-trigger-width);
   max-height: var(--p-panel-max-height);
   overflow: auto;
   margin: 0;
-  padding: 4px;
+  padding: var(--p-spacing-xs);
   border: 1px solid var(--p-border-control);
   border-radius: var(--p-radius-md);
   background: var(--p-surface-raised);
@@ -67,13 +67,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--p-spacing-sm);
     box-sizing: border-box;
     min-height: var(--p-size-md);
-    padding: 4px 8px;
+    padding: var(--p-spacing-xs) var(--p-spacing-sm);
 
-    @media (width < 768px), (pointer: coarse) {
-      min-height: var(--p-size-lg);
+    @media (width < styles.$tablet), (pointer: coarse) {
+      min-height: var(--p-size-touch);
     }
   }
 

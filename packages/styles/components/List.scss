@@ -3,11 +3,11 @@
   padding: 0;
   list-style: none;
   color: var(--p-foreground);
-  font: 400 14px/1.5 var(--p-font-sans);
+  font: var(--p-font-body);
   overflow-wrap: anywhere;
 
   > li {
-    padding-block: 12px;
+    padding-block: var(--p-spacing-md);
 
     & + li {
       border-top: 1px solid var(--p-border);

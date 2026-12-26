@@ -1,0 +1,51 @@
+.p-input-cluster {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--p-border-control);
+  border-radius: var(--p-radius-md);
+  background: var(--p-surface);
+
+  &:hover { border-color: var(--p-foreground-secondary); }
+  &:has(input[aria-invalid='true']:enabled) { border-color: var(--p-danger-foreground); }
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--p-focus);
+    outline-offset: 2px;
+  }
+
+  > :is(.p-input, .p-input-group) {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    min-height: calc(var(--height) - 2px);
+  }
+
+  > .p-input-addon {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 12px;
+    color: var(--p-foreground-secondary);
+    background: var(--p-surface-hover);
+    &:has(> .p-button) { padding: 0; align-items: stretch; }
+    > .p-button { min-height: calc(var(--height) - 2px); }
+  }
+
+  > .p-input-addon:last-child,
+  > :is(.p-input, .p-input-group) + :is(.p-input, .p-input-group) {
+    border-inline-start: 1px solid var(--p-border-control);
+  }
+  > :is(.p-input, .p-input-group):focus-visible,
+  > .p-input-group:has(> input:focus-visible) { outline: none; }
+  > .p-button { min-height: calc(var(--height) - 2px); }
+  > .p-input-addon:first-child { border-inline-end: 1px solid var(--p-border-control); }
+  > *, > .p-input-addon > .p-button { border-radius: 0; }
+  > :first-child, > :first-child > .p-button {
+    border-start-start-radius: inherit;
+    border-end-start-radius: inherit;
+  }
+  > :last-child, > :last-child > .p-button {
+    border-start-end-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+}

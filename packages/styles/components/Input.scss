@@ -9,7 +9,7 @@
 
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--p-spacing-sm);
   vertical-align: middle;
 
   > span {

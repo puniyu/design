@@ -6,11 +6,16 @@ const rust = group => entries(read(`src/${group}.rs`), /pub const (\w+): [^=]+ =
 const dart = group => entries(read(`lib/src/${group}.dart`), /static const (\w+) = ([^;]+);/g)
 const css = source => entries(source, /--p-([\w-]+): ([^;]+);/g)
 const theme = read('theme.scss')
-const root = css(theme.match(/:root \{([^}]+)\}/)?.[1] ?? '')
+const root = css(theme.match(/:root \{(.+?) \}/)?.[1] ?? '')
 const values = { Rust: {}, SCSS: {}, Dart: {} }
 
 function entries(source, pattern) {
-  return Object.fromEntries(Array.from(source.matchAll(pattern), ([, key, value]) => [name(key), value]))
+  const result = {}
+  for (const [, key, value] of source.matchAll(pattern)) {
+    if (Object.hasOwn(result, name(key))) throw new Error(`Duplicate token ${key}`)
+    result[name(key)] = value
+  }
+  return result
 }
 
 function parse(value, pattern, convert = (...parts) => parts.map(Number)) {
@@ -28,11 +33,26 @@ for (const [, key, size, icon] of read('lib/src/size.dart').matchAll(/(\w+)\(([\
   values.Dart[`size-${key}`] = Number(size)
   values.Dart[`icon-${key}`] = Number(icon)
 }
-for (const [key, value] of Object.entries(root)) {
+const sizes = read('lib/src/size.dart')
+for (const [, group, body] of sizes.matchAll(/class Sakura(Size|Icon|Layer) \{([^}]+)\}/g)) {
+  for (const [key, value] of Object.entries(entries(body, /static const (\w+) = ([^;]+);/g))) {
+    values.Dart[`${group.toLowerCase()}-${key}`] = Number(value)
+  }
+}
+for (const [key, value] of Object.entries(rust('lib'))) values.Rust['layer-' + key] = Number(value)
+const breakpoints = entries(read('mixins.scss'), /\$(tablet|desktop): (\d+px);/g)
+for (const [key, raw] of Object.entries(root)) {
+  const value = raw.replace(/^#\{mixins\.\$(\w+)\}$/, (_, key) => breakpoints[key])
   if (/^(size|icon|spacing|radius)-/.test(key)) values.SCSS[key] = parse(value, /^([\d.]+)px$/, Number)
+  if (key.startsWith('layer-') || key === 'icon-stroke') values.SCSS[key] = Number(value)
   if (key.startsWith('shadow-')) values.SCSS[key] = parse(value, /^0 (\d+)px (\d+)px rgb\(0 0 0 \/ (\d+)%\)$/)
   if (key.startsWith('transition-')) {
-    values.SCSS[key] = parse(value.replace(/ linear$/, ' cubic-bezier(0, 0, 1, 1)'), /^(\d+)ms cubic-bezier\(([^)]+)\)$/, transition)
+    const role = key.slice('transition-'.length)
+    const duration = root[`duration-${role}`]
+    const easing = root[`easing-${role}`]
+    if (value !== `var(--p-duration-${role}) var(--p-easing-${role})`) throw new Error(`Invalid ${key} references`)
+    const curve = easing === 'linear' ? 'cubic-bezier(0, 0, 1, 1)' : easing
+    values.SCSS[key] = parse(`${duration} ${curve}`, /^(\d+)ms cubic-bezier\(([^)]+)\)$/, transition)
   }
 }
 
@@ -59,29 +79,49 @@ for (const [key, value] of Object.entries(dart('shadow'))) {
 
 for (const [platform, fonts] of [[values.Rust, rust('font')], [values.Dart, dart('typography')]]) {
   for (const [key, value] of Object.entries(fonts)) {
+    const style = value.match(/^(?:style|SakuraText)\((.+)\)$/)
+    if (style) {
+      const [family, weight, size, height, tracking = 0] = style[1].split(',').map(part => part.trim()).filter(Boolean)
+      const number = part => Number((fonts[name(part)] ?? part).replace('FontWeight.w', ''))
+      platform['font-' + key] = [name(family), number(weight), number(size), number(height), Number(tracking)]
+      continue
+    }
     platform[`font-${key}`] = key.startsWith('label-') ? Number(value.replace('FontWeight.w', '')) : value.replace(/['"]/g, '')
   }
 }
 const fonts = css(theme.match(/:where\(:root, \[lang\]\) \{([^&]+)/)?.[1] ?? '')
 for (const [key, value] of Object.entries(fonts)) {
-  if (key === 'font-label') {
-    const [, weight, size, height] = value.match(/^(\d+) (\d+)px\/([\d.]+) var\(--p-font-sans\)$/) ?? []
-    Object.assign(values.SCSS, { 'font-label-weight': +weight, 'font-label-size': +size, 'font-label-line-height': +height })
+  if (!['font-cjk', 'font-sans', 'font-heading', 'font-mono'].includes(key)) {
+    const [, weight, size, height, family] = value.match(/^(\d+) (\d+)px\/([\d.]+) var\(--p-font-(\w+)\)$/) ?? []
+    const tracking = root[key.replace('font-', 'tracking-')] ?? '0em'
+    values.SCSS[key] = [family, +weight, +size, +height, parse(tracking, /^(-?[\d.]+)em$/, Number)]
+    if (key === 'font-label') Object.assign(values.SCSS, { 'font-label-weight': +weight, 'font-label-size': +size, 'font-label-line-height': +height })
   } else {
     const family = key === 'font-cjk' ? value : value.replace(/, var\(--p-font-cjk\), .+$/, '')
     values.SCSS[key] = family.replaceAll("'", '')
   }
 }
-for (const [, locale, family] of theme.matchAll(/:lang\(([^)]+)\)\) \{ --p-font-cjk: '([^']+)';/g)) {
-  values.SCSS[locale === 'ja' ? 'font-ja' : 'font-cjk-tc'] = family
+const locales = new Map()
+for (const [, selectors, family] of theme.matchAll(/&:where\(([^{}]+)\) \{ --p-font-cjk: '([^']+)';/g)) {
+  for (const selector of selectors.split(', ')) {
+    const locale = selector.match(/^:lang\(([\w-]+)\)$/)?.[1]
+    if (!locale || locales.has(locale)) throw new Error(`Invalid locale selector ${selector}`)
+    locales.set(locale, family)
+  }
+}
+values.SCSS['font-ja'] = locales.get('ja')
+values.SCSS['font-cjk-tc'] = locales.get('zh-Hant')
+for (const locale of ['zh-TW', 'zh-HK', 'zh-MO']) {
+  if (locales.get(locale) !== locales.get('zh-Hant')) throw new Error(`Invalid font for ${locale}`)
 }
 
 const pairs = rust('color')
 const getters = entries(read('lib/src/color.dart'), /Color get (\w+) => ([^;]+);/g)
-const colors = Object.fromEntries(Object.entries(root).filter(([key]) => !/^(size|icon|radius|spacing|shadow|transition)-/.test(key)))
+const colors = Object.fromEntries(Object.entries(root).filter(([key]) => !/^(size|icon|radius|spacing|shadow|transition|duration|easing|layer|tracking)-/.test(key)))
 for (const mode of ['light', 'dark']) {
   const block = mode === 'light' ? /\[data-theme='light'\]\) \{([^}]+)\}/ : /@mixin dark \{([^}]+)\}/
   const palette = { ...colors, ...css(theme.match(block)?.[1] ?? '') }
+  if (palette['color-scheme'] !== mode) throw new Error(`Invalid ${mode} color-scheme`)
   delete palette['color-scheme']
   const token = key => `${mode}.${key}`
   const alpha = pairs[`overlay-alpha-${mode}`]
@@ -103,6 +143,18 @@ for (const mode of ['light', 'dark']) {
       const rgb = hex.length === 3 ? [...hex].map(c => c + c).join('') : hex
       return rgb.toLowerCase() + (rgb.length === 6 ? 'ff' : '')
     }).replace(/^var\(--p-([\w-]+)\)$/, '$1')
+  }
+}
+
+for (const [platform, tokens] of Object.entries(values)) {
+  for (const [key, value] of Object.entries(tokens)) {
+    if (!/^(light|dark)\./.test(key)) continue
+    const [mode, role] = key.split('.')
+    const alias = role === 'link' ? 'accent-foreground' : mode === 'dark' ? 'primary' : 'primary-foreground'
+    const valid = role === 'link' || role === 'checked-border'
+      ? value === alias && Object.hasOwn(tokens, `${mode}.${alias}`)
+      : role === 'overlay' ? /^[a-f0-9]{8}$/.test(value) : /^[a-f0-9]{6}ff$/.test(value)
+    if (!valid) throw new Error(`Invalid ${platform} color ${key} = ${value}`)
   }
 }
 

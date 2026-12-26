@@ -1,6 +1,6 @@
 .p-skeleton {
   display: grid;
-  gap: 8px;
+  gap: var(--p-spacing-sm);
   width: 100%;
 
   &[data-circle='true'] {

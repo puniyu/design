@@ -1,5 +1,5 @@
 <script lang="ts">
-import { type PlaygroundMeta, sizes, type Size, fieldExample, fieldSetup } from '@/components/Playground/definePlayground'
+import { type PlaygroundMeta, type Values, sizes, type Size, fieldExample, fieldSetup } from '@/components/Playground/definePlayground'
 
 export const meta = { title: '输入框', group: '表单', order: 20, custom: true } satisfies PlaygroundMeta
 </script>
@@ -70,10 +70,20 @@ const example = computed(() => fieldExample('PInput', field.value[0],
     ...values.value,
     message: values.value['aria-invalid'] ? field.value[2] : '',
   }))
+
+const share = computed(() => ({
+  controls: { type: Object.keys(fields), emailError: false },
+  values: { type: type.value, emailError: type.value === 'email' && values.value['aria-invalid'] && value.value === 'sakura@' },
+  restore(state: Values) {
+    if (typeof state.type === 'string' && Object.hasOwn(fields, state.type)) {
+      reset(state.type as FieldType, state.type === 'email' && state.emailError === true)
+    }
+  },
+}))
 </script>
 
 <template>
-  <Playground v-model:values="values" :controls="controls"
+  <Playground :share v-model:values="values" :controls="controls"
     :tokens="tokens"
     :example="example" :setup-code="fieldSetup" @reset="reset()">
     <template #default>

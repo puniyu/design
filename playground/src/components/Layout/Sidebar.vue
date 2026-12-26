@@ -1,17 +1,33 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue'
+import { t } from '@/locale'
 import type { CatalogPage } from '@/examples'
 import FrameworkSwitch from './FrameworkSwitch.vue'
 
 const framework = defineModel<string>('framework', { required: true })
 const props = defineProps<{ frameworks: string[], pages: CatalogPage[], page: CatalogPage }>()
 
-const query = ref('')
+const query = defineModel<string>('query', { required: true })
+const placeholder = computed(() => t('搜索组件或分组', 'Search components or groups', '搜尋元件或分組', 'コンポーネントやグループを検索'))
+const groupsByLanguage: Record<string, [string, string, string, string]> = {
+  基础: ['基础', 'Basics', '基礎', '基本'],
+  布局: ['布局', 'Layout', '佈局', 'レイアウト'],
+  表单: ['表单', 'Forms', '表單', 'フォーム'],
+  展示: ['展示', 'Display', '展示', '表示'],
+  反馈: ['反馈', 'Feedback', '回饋', 'フィードバック'],
+  导航: ['导航', 'Navigation', '導覽', 'ナビゲーション'],
+  浮层: ['浮层', 'Overlays', '浮層', 'オーバーレイ'],
+  设计: ['设计', 'Design', '設計', 'デザイン'],
+}
+function groupLabel(group: string) {
+  const names = groupsByLanguage[group]
+  return names ? t(...names) : group
+}
 const groups = computed(() => {
   const search = query.value.trim().toLowerCase()
   const result = new Map<string, CatalogPage[]>()
   for (const item of props.pages) {
-    if (!item.name.toLowerCase().includes(search) && !item.title.includes(search)) continue
+    if (![item.name, item.title, item.group, ...groupsByLanguage[item.group] ?? []].some(value => value?.toLowerCase().includes(search))) continue
     const group = result.get(item.group)
     if (group) group.push(item)
     else result.set(item.group, [item])
@@ -27,28 +43,55 @@ function closeMenu() {
   toggle.value?.focus()
 }
 
+const input = useTemplateRef('input')
+const links = useTemplateRef('links')
+function onKey(event: KeyboardEvent) {
+  if (event.isComposing || event.keyCode === 229) return
+  const searching = event.target === input.value
+  if (event.key === 'Escape') {
+    if (query.value) {
+      event.preventDefault()
+      query.value = ''
+      input.value?.focus()
+    } else closeMenu()
+    return
+  }
+  const results = Array.from(links.value?.querySelectorAll('a') ?? [])
+  const index = results.findIndex(link => link === event.target)
+  if (!searching && index < 0) return
+  if (event.key === 'Enter' && searching) {
+    event.preventDefault()
+    results[0]?.click()
+  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault()
+    const next = event.key === 'ArrowDown' ? index + 1 : searching ? results.length - 1 : index - 1
+    const target = results[next] ?? input.value
+    target?.focus()
+  }
+}
+
 watch(() => props.page, closeMenu)
 </script>
 
 <template>
-  <nav aria-label="组件导航" @keydown.esc="closeMenu">
+  <nav :aria-label="t('组件导航', 'Component navigation', '元件導覽', 'コンポーネント一覧')" @keydown="onKey">
     <button ref="toggle" class="tool toggle" :aria-expanded="expanded" aria-controls="catalog"
       @click="expanded = !expanded">
-      组件 · {{ page.name }} {{ page.title }}
+      {{ t('组件', 'Components', '元件', 'コンポーネント') }} · {{ page.name }} {{ page.title }}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </button>
     <div id="catalog" :class="{ expanded }">
       <FrameworkSwitch v-model:framework="framework" :frameworks />
-      <input v-model="query" type="search" placeholder="搜索组件" aria-label="搜索组件">
-      <div class="links">
-        <section v-for="[group, items] in groups" :key="group" :aria-label="group">
-          <h2>{{ group }}</h2>
+      <input ref="input" v-model="query" type="search" :placeholder :aria-label="placeholder" aria-controls="results">
+      <div id="results" ref="links" class="links">
+        <section v-for="[group, items] in groups" :key="group" :aria-label="groupLabel(group)">
+          <h2>{{ groupLabel(group) }}</h2>
           <a v-for="item in items" :key="item.hash" :href="item.hash"
             :aria-current="page === item ? 'page' : undefined" @click="closeMenu">
             {{ item.name }} <small>{{ item.title }}</small>
           </a>
         </section>
-        <p v-if="!groups.size" role="status">没有匹配的组件</p>
+        <p v-if="!groups.size" role="status">{{ t('没有匹配的组件', 'No matching components', '沒有符合的元件', '一致するコンポーネントはありません') }}</p>
       </div>
     </div>
   </nav>
@@ -103,6 +146,7 @@ a[aria-current]::after {
 @media (width < 900px) {
   nav { position: static; --target: 44px; }
   .toggle {
+    overflow-wrap: anywhere;
     display: flex;
     justify-content: space-between;
     width: 100%;
@@ -111,7 +155,7 @@ a[aria-current]::after {
     border: 1px solid var(--line);
   }
   .toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
-  #catalog { max-height: 60dvh; margin-top: 12px; }
+  #catalog { max-height: max(260px, 60dvh); margin-top: 12px; }
   #catalog:not(.expanded) { display: none; }
   input { font-size: 16px; }
 }

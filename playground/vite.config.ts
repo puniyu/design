@@ -3,6 +3,7 @@ import { transformWithOxc } from 'vite'
 import { parse } from 'vue/compiler-sfc'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite-plus'
+import { apiPlugin } from './src/components/Playground/api/plugin'
 
 const exampleFile = /\/src\/examples\/[^/]+\.vue$/
 
@@ -30,6 +31,7 @@ export default defineConfig({
         return transformWithOxc(descriptor.script.content, file + '.ts')
       },
     },
+    apiPlugin(),
     vue(),
     {
       name: 'playground-snippets',

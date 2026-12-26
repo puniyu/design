@@ -1,8 +1,52 @@
+@use 'sass:color';
+@use 'sass:math';
+
+$tablet: 768px;
+$desktop: 1024px;
+
+@function -linear($channel) {
+  $value: math.div($channel, 255);
+  @if $value <= 0.04045 { @return math.div($value, 12.92); }
+  @return math.pow(math.div($value + 0.055, 1.055), 2.4);
+}
+
+@function -mix-channel($value, $to, $percent) {
+  @return math.round(math.div($value * (100 - $percent) + $to * $percent, 100));
+}
+
+@function -mix($r, $g, $b, $to, $percent) {
+  @return rgb(-mix-channel($r, $to, $percent), -mix-channel($g, $to, $percent), -mix-channel($b, $to, $percent));
+}
+
+@mixin brand($primary, $foreground: null, $hover: null, $active: null, $subtle: null, $soft: null) {
+  @if not ($foreground and $hover and $active and $subtle and $soft) {
+    @if color.channel($primary, 'alpha') != 1 { @error 'Expected an opaque primary color'; }
+    $r: math.round(color.channel($primary, 'red', $space: rgb));
+    $g: math.round(color.channel($primary, 'green', $space: rgb));
+    $b: math.round(color.channel($primary, 'blue', $space: rgb));
+    $luminance: 0.2126 * -linear($r) + 0.7152 * -linear($g) + 0.0722 * -linear($b);
+    $light: math.pow($luminance + 0.05, 2) >= 0.0525;
+    $target: 0;
+    @if $light { $target: 255; }
+    @if not $foreground { $foreground: rgb(255 - $target, 255 - $target, 255 - $target); }
+    @if not $hover { $hover: -mix($r, $g, $b, $target, 8); }
+    @if not $active { $active: -mix($r, $g, $b, $target, 16); }
+    @if not $subtle { $subtle: -mix($r, $g, $b, 255, 90); }
+    @if not $soft { $soft: -mix($r, $g, $b, 255, 70); }
+  }
+  --p-primary: #{$primary};
+  --p-primary-foreground: #{$foreground};
+  --p-primary-hover: #{$hover};
+  --p-primary-active: #{$active};
+  --p-brand-subtle: #{$subtle};
+  --p-brand-soft: #{$soft};
+}
+
 @mixin label {
   display: inline-block;
   box-sizing: border-box;
   max-width: 100%;
-  font: 500 12px/1.5 var(--p-font-sans);
+  font: var(--p-font-small-label);
   overflow-wrap: anywhere;
   background: var(--p-surface-muted);
   color: var(--p-foreground-secondary);
@@ -30,9 +74,9 @@
     }
   }
 
-  @media (width < 768px), (pointer: coarse) {
+  @media (width < $tablet), (pointer: coarse) {
     &[data-size] {
-      --height: var(--p-size-lg);
+      --height: var(--p-size-touch);
       min-width: var(--height);
     }
   }
@@ -54,7 +98,7 @@
   align-items: center;
   justify-content: center;
   vertical-align: middle;
-  gap: 8px;
+  gap: var(--p-spacing-sm);
   max-width: 100%;
   overflow-wrap: anywhere;
   color: var(--p-foreground);
@@ -115,7 +159,7 @@
 
   width: 100%;
   min-width: 0;
-  padding: 0 12px;
+  padding: 0 var(--p-spacing-md);
   border: 1px solid var(--p-border-control);
   background: var(--p-surface);
   color: var(--p-foreground);

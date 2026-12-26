@@ -1,5 +1,5 @@
 .p-tooltip {
-  z-index: 30;
+  z-index: var(--p-layer-tooltip);
   box-sizing: border-box;
   width: max-content;
   max-inline-size: 280px;
@@ -9,7 +9,7 @@
   background: var(--p-surface-raised);
   color: var(--p-foreground);
   box-shadow: var(--p-shadow-md);
-  font: 400 12px/1.5 var(--p-font-sans);
+  font: var(--p-font-caption);
   overflow: auto;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;

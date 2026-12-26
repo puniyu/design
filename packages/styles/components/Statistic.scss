@@ -5,9 +5,9 @@
   overflow-wrap: anywhere;
 
   dd {
-    margin: 4px 0 0;
+    margin: var(--p-spacing-xs) 0 0;
     color: var(--p-foreground);
-    font: 600 24px/1.35 var(--p-font-heading);
+    font: var(--p-font-page);
     font-variant-numeric: tabular-nums;
   }
 }

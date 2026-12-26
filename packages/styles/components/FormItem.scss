@@ -15,10 +15,10 @@
 
 .p-form-item-description {
   color: var(--p-foreground-secondary);
-  font: 400 12px/1.5 var(--p-font-sans);
+  font: var(--p-font-caption);
 
   &[data-error='true'] {
-    padding: 4px 8px;
+    padding: var(--p-spacing-xs) var(--p-spacing-sm);
     border-radius: 6px;
     background: var(--p-danger-background);
     color: var(--p-danger-foreground);

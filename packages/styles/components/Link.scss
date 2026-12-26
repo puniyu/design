@@ -1,0 +1,30 @@
+.p-link {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--p-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  overflow-wrap: anywhere;
+
+  &:focus-visible {
+    outline: 2px solid var(--p-focus);
+    outline-offset: 2px;
+  }
+
+  &:hover { background: var(--p-surface-hover); }
+  &:active { background: var(--p-surface-active); }
+
+  &[aria-disabled] {
+    color: var(--p-disabled-foreground);
+    background: var(--p-disabled-background);
+    cursor: not-allowed;
+  }
+
+  @media (width < 768px), (pointer: coarse) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

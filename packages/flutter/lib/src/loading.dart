@@ -1,0 +1,41 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_styles/puniyu_styles.dart';
+
+import 'spinner.dart';
+
+class PLoading extends StatelessWidget {
+  const PLoading({
+    super.key,
+    required this.child,
+    this.active = true,
+    this.label = '加载中',
+  });
+  final Widget child;
+  final bool active;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.center,
+    children: [
+      ExcludeFocus(
+        excluding: active,
+        child: ExcludeSemantics(
+          excluding: active,
+          child: AbsorbPointer(absorbing: active, child: child),
+        ),
+      ),
+      if (active) ...[
+        Positioned.fill(
+          child: ColoredBox(
+            color: Sakura.of(context).surface.withValues(alpha: .94),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: PSpinner(label: label.isEmpty ? '加载中' : label),
+        ),
+      ],
+    ],
+  );
+}
