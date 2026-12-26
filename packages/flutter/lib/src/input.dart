@@ -2,6 +2,7 @@ import 'dart:ui' show SemanticsValidationResult;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'form.dart';
@@ -48,7 +49,8 @@ class PInput extends StatefulWidget {
   State<PInput> createState() => _InputState();
 }
 
-class _InputState extends State<PInput> implements PFieldControl {
+class _InputState extends State<PInput>
+    implements PFieldControl, LocalizedField {
   late final _initial = widget.value ?? widget.initialValue;
   late final _controller = TextEditingController(text: _initial);
   final _ownFocus = FocusNode();
@@ -79,25 +81,29 @@ class _InputState extends State<PInput> implements PFieldControl {
   }
 
   @override
-  String? get validationError {
-    if (_composing) return '请完成输入';
+  String? get validationError =>
+      validationMessage?.call(PuniyuLocalizations.of(context));
+
+  @override
+  FieldMessage? get validationMessage {
+    if (_composing) return (l) => l.t('input.compose');
     if (value.isEmpty || widget.readOnly) return null;
     if (widget.numeric case final config?) {
       final n = _number;
-      if (n == null) return '请输入数字';
+      if (n == null) return (l) => l.t('input.number');
       if (n < (config.min ?? double.negativeInfinity))
-        return '请输入不小于 ${config.min} 的数字';
+        return (l) => l.t('input.min', {'min': config.min});
       if (n > (config.max ?? double.infinity))
-        return '请输入不大于 ${config.max} 的数字';
+        return (l) => l.t('input.max', {'max': config.max});
       final steps = (n - (config.min ?? 0)) / config.step;
       if ((steps - steps.roundToDouble()).abs() > 1e-8)
-        return '请按 ${config.step} 的步长输入';
+        return (l) => l.t('input.step', {'step': config.step});
     }
     if (widget.type == PInputType.email &&
         !RegExp(r'^[^\s@]+@[^\s@]+$').hasMatch(value))
-      return '请输入有效的邮箱地址';
+      return (l) => l.t('input.email');
     if (widget.type == PInputType.url && Uri.tryParse(value)?.hasScheme != true)
-      return '请输入完整的网址';
+      return (l) => l.t('input.url');
     return null;
   }
 

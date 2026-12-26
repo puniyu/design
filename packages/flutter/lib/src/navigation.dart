@@ -3,6 +3,7 @@ import 'dart:ui' show SemanticsRole;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
@@ -119,14 +120,8 @@ class NavigationButton extends StatelessWidget {
         : c.foreground;
     String? disabledText;
     if (kIsWeb && onPressed == null && (link || tab)) {
-      final locale = Localizations.maybeLocaleOf(context);
-      disabledText = switch (locale?.languageCode) {
-        'zh' when locale?.scriptCode == 'Hant' || locale?.countryCode == 'TW' =>
-          tab ? '已停用' : '無法使用',
-        'zh' => tab ? '已禁用' : '不可用',
-        'ja' => tab ? '無効' : '利用できません',
-        _ => tab ? 'Disabled' : 'Unavailable',
-      };
+      disabledText = PuniyuLocalizations.of(context)
+          .t(tab ? 'common.disabled' : 'common.unavailable');
     }
     final button = Semantics(
       hint: tab ? disabledText : null,

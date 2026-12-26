@@ -32,16 +32,16 @@ async function copy(value: string) {
   <div ref="light" :lang="locale" data-theme="light" hidden />
   <div ref="dark" :lang="locale" data-theme="dark" hidden />
   <p role="status">
-    <template v-if="failed">{{ t('复制失败', 'Copy failed', '複製失敗', 'コピーに失敗しました') }}</template>
-    <template v-else-if="copied">{{ t('已复制', 'Copied', '已複製', 'コピーしました') }} {{ copied }}</template>
-    <template v-else>{{ t('点击名称或值复制', 'Click a name or value to copy', '點擊名稱或值複製', '名前または値をクリックしてコピー') }}</template>
+    <template v-if="failed">{{ t('copyFailed') }}</template>
+    <template v-else-if="copied">{{ t('copied') }} {{ copied }}</template>
+    <template v-else>{{ t('clickANameOrValueToCopy') }}</template>
   </p>
   <table>
     <thead>
       <tr>
-        <th scope="col">{{ t('变量', 'Token', '變數', '変数') }}</th>
-        <th scope="col">{{ t('浅色', 'Light', '淺色', 'ライト') }}</th>
-        <th scope="col">{{ t('深色', 'Dark', '深色', 'ダーク') }}</th>
+        <th scope="col">{{ t('token') }}</th>
+        <th scope="col">{{ t('light') }}</th>
+        <th scope="col">{{ t('dark') }}</th>
       </tr>
     </thead>
     <tbody>

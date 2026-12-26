@@ -1,6 +1,6 @@
 use crate::{
-    Size, Variant, button,
-    overlay::{elevation, panel, timed},
+    Size,
+    overlay::{close_button, elevation, panel, timed},
     paint,
     styles::{color::*, shadow},
 };
@@ -68,13 +68,7 @@ impl IntoElement for Notification {
                     .flex_row()
                     .items_start()
                     .child(body)
-                    .child(
-                        button("×")
-                            .aria_label("关闭通知")
-                            .variant(Variant::Ghost)
-                            .size(Size::Lg)
-                            .on_press(close),
-                    );
+                    .child(close_button(Size::Lg, "overlay.closeNotification").on_press(close));
                 timed(card, self.duration, close)
             })
         })

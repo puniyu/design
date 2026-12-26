@@ -6,4 +6,5 @@ environment:
 
 workspace:
   - packages/flutter
+  - packages/i18n
   - packages/styles

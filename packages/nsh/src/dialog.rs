@@ -1,6 +1,6 @@
 use crate::{
-    DrawerSide, OverlayClose, Size, Variant, button,
-    overlay::{Slot, elevation, panel},
+    DrawerSide, OverlayClose, Size,
+    overlay::{Slot, close_button, elevation, panel},
     styles::{color::*, shadow},
     toast_host,
 };
@@ -179,14 +179,10 @@ impl IntoElement for Dialog {
                             .child(footer(close)),
                     );
                 }
-                card = card.child(
-                    view().absolute().top(padding).right(padding).child(
-                        button("×")
-                            .variant(Variant::Ghost)
-                            .aria_label("关闭")
-                            .on_press(move || close.close()),
-                    ),
-                );
+                card =
+                    card.child(view().absolute().top(padding).right(padding).child(
+                        close_button(Size::Md, "common.close").on_press(move || close.close()),
+                    ));
                 nsh_core::element::modal()
                     .animation(move || {
                         if side.is_some() || reduce_motion() {

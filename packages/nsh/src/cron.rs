@@ -1,4 +1,5 @@
 mod editor;
+use crate::i18n::{localized_button, t, tr};
 use crate::{Size, Variant, button, input, input::field_options, paint, styles::color::*};
 use nsh_core::{LiveRegion, prelude::*};
 
@@ -30,7 +31,7 @@ pub fn cron(value: Signal<String>) -> Cron {
     Cron {
         value,
         precision: None,
-        label: "Cron 表达式".into(),
+        label: String::new(),
         size: Size::Md,
         disabled: false.into_reactive(),
         readonly: false.into_reactive(),
@@ -52,12 +53,12 @@ impl Cron {
 }
 
 const FIELDS: [(&str, u8, u8); 6] = [
-    ("秒", 0, 59),
-    ("分钟", 0, 59),
-    ("小时", 0, 23),
-    ("日", 1, 31),
-    ("月", 1, 12),
-    ("星期", 0, 7),
+    ("cron.second", 0, 59),
+    ("cron.minute", 0, 59),
+    ("cron.hour", 0, 23),
+    ("cron.day", 1, 31),
+    ("cron.month", 1, 12),
+    ("cron.weekday", 0, 7),
 ];
 
 fn number(s: &str) -> Option<u8> {
@@ -94,20 +95,29 @@ fn error(expression: &str, precision: CronPrecision, auto: bool) -> Option<Strin
     let fields = precision.fields();
     let parts = expression.split_whitespace();
     if parts.clone().count() != fields.len() {
-        return Some(if auto {
-            "需要 5 或 6 个字段".into()
+        let count = if auto {
+            t("cron.auto")
         } else {
-            format!("需要 {} 个字段", fields.len())
-        });
+            fields.len().to_string()
+        };
+        return Some(tr(
+            "cron.count",
+            &[("count", &count), ("actual", &parts.count().to_string())],
+        ));
     }
     fields
         .iter()
         .zip(parts)
         .find_map(|(&(name, min, max), part)| {
             (!valid_field(part, min, max)).then(|| {
-                format!(
-                    "{name}字段无效，请检查格式和范围 {min}–{max}，步长为 1–{}",
-                    max - min + 1
+                tr(
+                    "cron.invalid",
+                    &[
+                        ("name", &t(name)),
+                        ("min", &min.to_string()),
+                        ("max", &max.to_string()),
+                        ("width", &(max - min + 1).to_string()),
+                    ],
                 )
             })
         })
@@ -120,64 +130,84 @@ fn summary(expression: &str, precision: CronPrecision) -> String {
         unreachable!()
     };
     let seconds = seconds.first().copied();
-    let daily = matches!(*weekday, "*" | "0-7");
+    let (start, end) = weekday.split_once('-').unwrap_or((weekday, weekday));
+    let range = number(start).zip(number(end));
+    let daily = *weekday == "*" || range.is_some_and(|(a, b)| b - a >= 6);
     if *day == "*" && *month == "*" {
         if daily && *hour == "*" {
             if *minute == "*"
                 && let Some(sec) = seconds
             {
                 if sec == "*" {
-                    return "每秒".into();
+                    return t("cron.eachSecond");
                 }
                 if let Some(n) = sec.strip_prefix("*/").and_then(number) {
+                    if n == 1 {
+                        return t("cron.eachSecond");
+                    }
                     return if 60 % n == 0 {
-                        format!("每 {n} 秒")
+                        tr("cron.seconds", &[("n", &n.to_string())])
                     } else {
-                        format!("每分钟从 0 秒起，步长 {n} 秒")
+                        tr("cron.secondStep", &[("n", &n.to_string())])
                     };
                 }
             }
             if seconds.is_none_or(|s| number(s) == Some(0)) {
                 if *minute == "*" {
-                    return "每分钟".into();
+                    return t("cron.eachMinute");
                 }
                 if let Some(n) = minute.strip_prefix("*/").and_then(number) {
+                    if n == 1 {
+                        return t("cron.eachMinute");
+                    }
                     return if 60 % n == 0 {
-                        format!("每 {n} 分钟")
+                        tr("cron.minutes", &[("n", &n.to_string())])
                     } else {
-                        format!("每小时从 0 分起，步长 {n} 分钟")
+                        tr("cron.minuteStep", &[("n", &n.to_string())])
                     };
                 }
                 if number(minute) == Some(0) {
-                    return "每小时整点".into();
+                    return t("cron.onHour");
                 }
             }
         }
-        let period = match *weekday {
-            "*" | "0-7" => Some("每天".to_string()),
-            "1-5" => Some("每周一至周五".to_string()),
-            s => number(s).map(|n| format!("每周{}", WEEKDAYS[n as usize])),
+        let period = if daily {
+            Some(t("cron.daily"))
+        } else {
+            range.map(|(a, b)| {
+                let start = t(WEEKDAYS[a as usize]);
+                if a == b {
+                    tr("cron.weekly", &[("day", &start)])
+                } else {
+                    tr(
+                        "cron.weeklyRange",
+                        &[("start", &start), ("end", &t(WEEKDAYS[b as usize]))],
+                    )
+                }
+            })
         };
-        if let (Some(period), Some(h), Some(m)) = (period, number(hour), number(minute)) {
-            let time = format!("{period} {h:02}:{m:02}");
-            if seconds.is_none() {
-                return time;
-            }
+        if let (Some(period), Some(h), Some(m)) = (period, number(hour), number(minute))
+            && seconds.is_none_or(|s| number(s).is_some())
+        {
+            let mut time = format!("{h:02}:{m:02}");
             if let Some(s) = seconds.and_then(number) {
-                return format!("{time}:{s:02}");
+                time.push_str(&format!(":{s:02}"));
             }
+            return tr("cron.at", &[("period", &period), ("time", &time)]);
         }
     }
     precision
         .fields()
         .iter()
         .zip(parts)
-        .map(|((name, ..), token)| format!("{name} {token}"))
+        .map(|((name, ..), token)| format!("{} {token}", t(name)))
         .collect::<Vec<_>>()
         .join(" · ")
 }
 
-const WEEKDAYS: [&str; 8] = ["日", "一", "二", "三", "四", "五", "六", "日"];
+const WEEKDAYS: [&str; 8] = [
+    "cron.sun", "cron.mon", "cron.tue", "cron.wed", "cron.thu", "cron.fri", "cron.sat", "cron.sun",
+];
 
 impl IntoElement for Cron {
     fn into_element(self) -> AnyElement {
@@ -199,7 +229,7 @@ impl IntoElement for Cron {
                 .get()
                 .fields()
                 .iter()
-                .map(|(name, min, max)| format!("{name} {min}–{max}"))
+                .map(|(name, min, max)| format!("{} {min}–{max}", t(name)))
                 .collect::<Vec<_>>()
                 .join(" · ")
         });
@@ -218,9 +248,12 @@ impl IntoElement for Cron {
         });
         let size = self.size;
         let description = element_ref();
+        let field = input(value).label(self.label).localized_label("cron.label");
+        let label = computed(field.label_text());
+        let edit = move || tr("cron.edit", &[("name", &label.get())]);
         let trigger = crate::button::icon_control(
             size,
-            format!("编辑{}", self.label),
+            edit,
             move || locked.get(),
             view()
                 .opacity(move || if locked.get() { 0.45_f32 } else { 1. })
@@ -250,13 +283,13 @@ impl IntoElement for Cron {
                 let first = stored(true);
                 let mut presets = view().flex_row().flex_wrap().gap(px(8.));
                 for (label, expr) in [
-                    ("每5分钟", "*/5 * * * *"),
-                    ("每小时", "0 * * * *"),
-                    ("每天9点", "0 9 * * *"),
-                    ("工作日9点", "0 9 * * 1-5"),
+                    ("cron.five", "*/5 * * * *"),
+                    ("cron.hourly", "0 * * * *"),
+                    ("cron.nine", "0 9 * * *"),
+                    ("cron.workdays", "0 9 * * 1-5"),
                 ] {
                     presets = presets.child(
-                        button(label)
+                        localized_button(label)
                             .variant(Variant::Secondary)
                             .size(Size::Sm)
                             .disabled(locked)
@@ -274,7 +307,7 @@ impl IntoElement for Cron {
                 }
                 crate::overlay::panel()
                     .role(AccessibilityRole::Dialog)
-                    .label("编辑 Cron 表达式")
+                    .label(edit)
                     .w(px(440.))
                     .max_w(|| px((window().width.0 - 16.).max(0.)))
                     .p(px(12.))
@@ -295,8 +328,8 @@ impl IntoElement for Cron {
                         let parts: Vec<_> = raw.split_whitespace().collect();
                         let mismatch = parts.len() != p.fields().len();
                         let mut row = editor::row().items_center().child(crate::badge(match p {
-                            CronPrecision::Minute => "分钟级",
-                            CronPrecision::Second => "秒级",
+                            CronPrecision::Minute => t("cron.minutePrecision"),
+                            CronPrecision::Second => t("cron.secondPrecision"),
                         }));
                         for (i, (name, min, max)) in p.fields().iter().enumerate() {
                             let token = parts.get(i).copied().unwrap_or("—");
@@ -310,8 +343,11 @@ impl IntoElement for Cron {
                                 short.push('…');
                             }
                             row = row.child(
-                                button(format!("{name} {short}"))
-                                    .aria_label(format!("编辑{name} {token}"))
+                                button(format!("{} {short}", t(name)))
+                                    .aria_label(tr(
+                                        "cron.edit",
+                                        &[("name", &format!("{} {token}", t(name)))],
+                                    ))
                                     .size(Size::Sm)
                                     .variant(variant)
                                     .disabled(move || mismatch || locked.get())
@@ -348,8 +384,7 @@ impl IntoElement for Cron {
                 view()
                     .group()
                     .child(
-                        input(value)
-                            .label(self.label)
+                        field
                             .size(size)
                             .disabled(disabled)
                             .readonly(readonly)

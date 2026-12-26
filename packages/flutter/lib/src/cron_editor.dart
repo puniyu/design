@@ -8,11 +8,11 @@ Widget _choice(String label, bool selected, VoidCallback? onPressed) => PButton(
 );
 
 enum _Mode {
-  every('每值'),
-  single('指定'),
-  range('范围'),
-  interval('间隔'),
-  multiple('多选');
+  every('cron.every'),
+  single('cron.single'),
+  range('cron.range'),
+  interval('cron.interval'),
+  multiple('cron.multiple');
 
   const _Mode(this.label);
   final String label;
@@ -44,11 +44,15 @@ class _CronEditorState extends State<_CronEditor> {
   late final _end = TextEditingController(text: '${widget.field.$3}');
   final _step = TextEditingController(text: '1');
 
+  bool _initialized = false;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
     final token = widget.token;
-    if (_PCronState._tokenError(widget.field, token) != null) return;
+    if (_PCronState._tokenError(context, widget.field, token) != null) return;
     final match = _PCronState._part.firstMatch(token);
     if (match == null) {
       final list = token.split(',').map(int.tryParse).toList();
@@ -132,6 +136,7 @@ class _CronEditorState extends State<_CronEditor> {
   @override
   Widget build(BuildContext context) {
     final c = Sakura.of(context);
+    final t = PuniyuLocalizations.of(context).t;
     final (name, min, max) = widget.field;
     final caption = Sakura.textStyle(
       context,
@@ -162,7 +167,7 @@ class _CronEditorState extends State<_CronEditor> {
           spacing: 12,
           children: [
             Text(
-              '编辑$name · $min–$max${name == '星期' ? '（0 和 7 均为周日）' : ''}',
+              "${t('cron.edit', {'name': t(name)})} · $min–$max${name == 'cron.weekday' ? t('cron.sundayHint') : ''}",
               style: caption,
             ),
             Wrap(
@@ -171,18 +176,18 @@ class _CronEditorState extends State<_CronEditor> {
               children: [
                 for (final mode in _Mode.values)
                   _choice(
-                    mode.label,
+                    t(mode.label),
                     mode == _mode,
                     () => setState(() => _mode = mode),
                   ),
               ],
             ),
             if (_mode == null)
-              Text('保留原值 ${widget.token}，请选择模式替换', style: caption),
+              Text(t('cron.original', {'token': widget.token}), style: caption),
             if (_mode == _Mode.interval)
               PCheckbox(
                 value: _bounded,
-                label: '限定范围',
+                label: t('cron.bounded'),
                 onChanged: (v) => setState(() => _bounded = v),
               ),
             if (_active.isNotEmpty)
@@ -191,9 +196,9 @@ class _CronEditorState extends State<_CronEditor> {
                 runSpacing: 12,
                 children: [
                   if (_range || _mode == _Mode.single)
-                    _number(_range ? '起始值' : '数值', _start),
-                  if (_range) _number('结束值', _end),
-                  if (_mode == _Mode.interval) _number('步长', _step),
+                    _number(_range ? t('cron.start') : t('cron.value'), _start),
+                  if (_range) _number(t('cron.end'), _end),
+                  if (_mode == _Mode.interval) _number(t('cron.step'), _step),
                 ],
               ),
             if (_mode == _Mode.multiple)
@@ -203,7 +208,7 @@ class _CronEditorState extends State<_CronEditor> {
                 children: [
                   for (var n = min; n <= max; n++)
                     _choice(
-                      '$n',
+                      name == 'cron.weekday' ? '$n ${t(_days[n])}' : '$n',
                       _selected.contains(n),
                       () => setState(() {
                         if (!_selected.remove(n)) _selected.add(n);
@@ -221,10 +226,10 @@ class _CronEditorState extends State<_CronEditor> {
                 final error = _mode == null || composing
                     ? null
                     : _active.any((v) => !RegExp(r'^[0-9]+$').hasMatch(v.text))
-                    ? '请输入非负整数'
+                    ? t('cron.integer')
                     : _selected.isEmpty && _mode == _Mode.multiple
-                    ? '请至少选择一个值'
-                    : _PCronState._tokenError(widget.field, token);
+                    ? t('cron.required')
+                    : _PCronState._tokenError(context, widget.field, token);
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 8,
@@ -232,7 +237,7 @@ class _CronEditorState extends State<_CronEditor> {
                     Semantics(
                       liveRegion: true,
                       child: Text(
-                        '预览 ${widget.replace(token)}',
+                        "${t('cron.preview')} ${widget.replace(token)}",
                         style: caption,
                       ),
                     ),
@@ -252,12 +257,12 @@ class _CronEditorState extends State<_CronEditor> {
                           onPressed: _mode == null || composing || error != null
                               ? null
                               : () => widget.onApply(widget.replace(token)),
-                          child: const Text('应用'),
+                          child: Text(t('common.apply')),
                         ),
                         PButton(
                           variant: PButtonVariant.secondary,
                           onPressed: widget.onCancel,
-                          child: const Text('取消'),
+                          child: Text(t('common.cancel')),
                         ),
                       ],
                     ),

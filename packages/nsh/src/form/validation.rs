@@ -4,14 +4,19 @@ use std::{pin::Pin, rc::Rc};
 
 pub(super) type Validator = Rc<dyn Fn(String) -> Pin<Box<dyn Future<Output = Option<String>>>>>;
 
+#[derive(Clone, PartialEq)]
+pub(super) enum FieldError {
+    Required,
+    Custom(String),
+}
+
 struct Rule {
     value: Signal<String>,
     initial: String,
     disabled: Memo<bool>,
-    label: String,
     required: bool,
     validator: Option<Validator>,
-    error: Signal<String>,
+    error: Signal<Option<FieldError>>,
     target: ElementRef,
 }
 
@@ -39,13 +44,12 @@ impl Validation {
                 value.get();
                 disabled.get();
                 invalidate();
-                error.set(String::new())
+                error.set(None)
             });
             rules.push(Rule {
                 value,
                 initial: item.initial.clone(),
                 disabled,
-                label: item.field.label.clone(),
                 required: item.required,
                 validator: item.validator.clone(),
                 error,
@@ -79,9 +83,9 @@ impl Validation {
                 }
                 let s = rule.value.get();
                 let error = if rule.required && s.trim().is_empty() {
-                    Some(format!("请填写{}", rule.label))
+                    Some(FieldError::Required)
                 } else if let Some(check) = &rule.validator {
-                    check(s).await
+                    check(s).await.map(FieldError::Custom)
                 } else {
                     None
                 };
@@ -91,7 +95,9 @@ impl Validation {
                 if error.is_some() {
                     first.get_or_insert(rule.target);
                 }
-                rule.error.set(error.unwrap_or_default())
+                rule.error.set(
+                    error.filter(|e| !matches!(e, FieldError::Custom(text) if text.is_empty())),
+                )
             }
             busy.set(false);
             if let Some(target) = first {
@@ -105,7 +111,7 @@ impl Validation {
         self.revision.update(|v| *v += 1);
         self.busy.set(false);
         for rule in self.rules.iter() {
-            rule.error.set(String::new());
+            rule.error.set(None);
             if reset {
                 rule.value.set(rule.initial.clone())
             }

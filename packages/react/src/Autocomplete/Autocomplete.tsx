@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { type Field, classes } from '../controlProps'
 import { useFloating } from '../overlay/useFloating'
@@ -8,6 +9,7 @@ export function PAutocomplete({ options, value, onValueChange, size = 'md', disa
   value: string
   onValueChange?: (value: string) => void
 }) {
+  const { t } = useI18n()
   const trigger = useRef<HTMLInputElement>(null)
   const panel = useRef<HTMLSpanElement>(null)
   const id = useId()
@@ -31,7 +33,7 @@ export function PAutocomplete({ options, value, onValueChange, size = 'md', disa
   }
 
   return <span className="p-autocomplete">
-    <input {...props} ref={trigger} className={classes('p-select', className)} data-size={size} disabled={disabled}
+    <input placeholder={t('common.search')} {...props} ref={trigger} className={classes('p-select', className)} data-size={size} disabled={disabled}
       value={value} role="combobox" autoComplete="off" aria-autocomplete="list" aria-expanded={visible}
       aria-controls={visible ? id : undefined} aria-activedescendant={visible && active >= 0 ? id + '-' + active : undefined}
       onClick={event => { onClick?.(event); setOpen(true) }} onBlur={event => { onBlur?.(event); setOpen(false) }}

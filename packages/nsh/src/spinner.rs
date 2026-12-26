@@ -1,16 +1,17 @@
 use crate::Size;
+use crate::i18n::t;
 use crate::theme::body;
 use nsh_core::{AccessibilityState, canvas::LineCap, prelude::*};
 use puniyu_styles::color::FOCUS;
 
 pub struct Spinner {
     size: Size,
-    label: String,
+    label: Option<String>,
 }
 pub fn spinner() -> Spinner {
     Spinner {
         size: Size::Md,
-        label: "加载中".into(),
+        label: None,
     }
 }
 impl Spinner {
@@ -19,7 +20,7 @@ impl Spinner {
         self
     }
     pub fn label(mut self, label: impl Into<String>) -> Self {
-        self.label = label.into();
+        self.label = Some(label.into());
         self
     }
 }
@@ -61,7 +62,10 @@ impl IntoElement for Spinner {
                 .flex_shrink_0()
                 .bind_rotate(&angle),
             )
-            .child(text(self.label).flex_shrink_1())
+            .child(
+                text(move || self.label.clone().unwrap_or_else(|| t("common.loading")))
+                    .flex_shrink_1(),
+            )
             .into_element()
     }
 }

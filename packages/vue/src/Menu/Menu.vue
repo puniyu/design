@@ -1,8 +1,10 @@
 <script setup lang="ts" generic="T extends string | number">
+import { useI18n } from '../i18n'
 import { useTemplateRef } from 'vue'
 import MenuList, { type MenuItem } from './MenuList.vue'
 
-const { items, label = '导航' } = defineProps<{
+const { t } = useI18n()
+const { items, label } = defineProps<{
   items: readonly MenuItem<T>[]
   label?: string
 }>()
@@ -37,7 +39,7 @@ function navigate(event: KeyboardEvent) {
 </script>
 
 <template>
-  <nav ref="nav" class="p-menu" :aria-label="label" @keydown="navigate">
+  <nav ref="nav" class="p-menu" :aria-label="label ?? t('navigation.menu')" @keydown="navigate">
     <MenuList v-model="model" :items />
   </nav>
 </template>

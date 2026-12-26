@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { useId, useState, type KeyboardEvent } from 'react'
 import { type Value } from '../types'
 
@@ -17,7 +18,7 @@ interface Row<T extends Value> {
   open: boolean | undefined
 }
 
-export function PTree<T extends Value>({ items, label = '树形列表', value, onValueChange, expanded, onExpandedChange }: {
+export function PTree<T extends Value>({ items, label, value, onValueChange, expanded, onExpandedChange }: {
   items: readonly TreeItem<T>[]
   label?: string
   value?: T
@@ -25,6 +26,7 @@ export function PTree<T extends Value>({ items, label = '树形列表', value, o
   expanded?: readonly T[]
   onExpandedChange?: (expanded: T[]) => void
 }) {
+  const { t } = useI18n()
   const id = useId()
   const [focus, setFocus] = useState<T>()
   const [selection, setSelection] = useState<T>()
@@ -91,7 +93,7 @@ export function PTree<T extends Value>({ items, label = '树形列表', value, o
   }
 
   return (
-    <div className="p-tree" role="tree" tabIndex={0} aria-label={label}
+    <div className="p-tree" role="tree" tabIndex={0} aria-label={label ?? t('tree.label')}
       aria-activedescendant={active && nodeId(active.item.value)} onKeyDown={navigate}>
       {visible.map(row => (
         <div key={nodeId(row.item.value)} id={nodeId(row.item.value)} role="treeitem" data-size="md"

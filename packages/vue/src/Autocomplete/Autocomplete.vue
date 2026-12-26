@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from '../i18n'
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { useFloating } from '../overlay/useFloating'
 
@@ -8,6 +9,7 @@ const { options, disabled, size = 'md' } = defineProps<{
   disabled?: boolean
   size?: 'sm' | 'md' | 'lg'
 }>()
+const { t } = useI18n()
 const model = defineModel<string>({ default: '' })
 const trigger = useTemplateRef<HTMLInputElement>('trigger')
 const panel = useTemplateRef<HTMLElement>('panel')
@@ -51,7 +53,7 @@ defineExpose({ focus: () => trigger.value?.focus() })
 
 <template>
   <span class="p-autocomplete">
-    <input ref="trigger" v-bind="$attrs" v-model="model" class="p-select" :data-size="size" :disabled="disabled"
+    <input ref="trigger" :placeholder="t('common.search')" v-bind="$attrs" v-model="model" class="p-select" :data-size="size" :disabled="disabled"
       role="combobox" autocomplete="off" aria-autocomplete="list" :aria-expanded="open && !!filtered.length"
       :aria-controls="open && filtered.length ? id : undefined" :aria-activedescendant="open && active >= 0 ? id + '-' + active : undefined"
       @click="open = true" @input="onInput" @blur="open = false" @keydown="keydown" />

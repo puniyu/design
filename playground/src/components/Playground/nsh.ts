@@ -1,3 +1,4 @@
+import { locale } from '@/locale'
 import type { Values } from './definePlayground'
 
 function nshString(value: string) {
@@ -32,6 +33,7 @@ export function nshSnippets(source: string) {
   const [imports, ...lines] = source.split(/\r?\n/)
   const short = lines.join('\n').trim()
   const expression = short.replace(/^/gm, ' '.repeat(16))
+  const language = enumCase(locale.value.toLowerCase())
   const full = `use nsh_core::{element::desktop::window as app_window, prelude::*};
 #[cfg(target_os = "linux")]
 use nsh_platform_linux as platform;
@@ -50,9 +52,9 @@ pub fn App() -> impl IntoElement {
             .items_center()
             .justify_center()
             .bg(AdaptiveColor::rgb(bg.light, bg.dark))
-            .child(
-${expression},
-            )
+            .child(puniyu_design::i18n(puniyu_design::Locale::${language}, || {
+${expression}
+            }))
     })
 }
 

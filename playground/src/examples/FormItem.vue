@@ -5,6 +5,7 @@ export const meta = { title: '表单项', group: '表单', order: 72 } satisfies
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { reactive, ref, useTemplateRef } from 'vue'
 import { PButton, PForm, PFormItem, PInput } from '@puniyu/design/vue'
 
@@ -13,23 +14,23 @@ const available = ref('')
 const model = reactive({ username: '' })
 
 async function checkUsername(value: unknown) {
-  if (!/^[a-z]{3,16}$/.test(String(value))) return '请输入 3 到 16 个小写英文字母'
+  if (!/^[a-z]{3,16}$/.test(String(value))) return demo('请输入 3 到 16 个小写英文字母')
   await new Promise(resolve => setTimeout(resolve, 400))
-  if (value === 'sakura') return '这个用户名已被使用，请换一个'
+  if (value === 'sakura') return demo('这个用户名已被使用，请换一个')
 }
 </script>
 
 <template>
   <PForm style="width: min(100%, 320px); min-width: 0" ref="form" :model @submit="available = model.username" @input="available = ''">
-    <PFormItem v-slot="{ field }" name="username" label="用户名" required :validator="checkUsername"
-      help="输入 sakura 可查看用户名被占用时的提示。">
+    <PFormItem v-slot="{ field }" name="username" :label="demo('用户名')" required :validator="checkUsername"
+      :help="demo('输入 sakura 可查看用户名被占用时的提示。')">
       <PInput v-model="model.username" v-bind="field" autocomplete="username" />
     </PFormItem>
     <div style="display: flex; flex-wrap: wrap; gap: 8px">
-      <PButton type="submit">检查用户名</PButton>
-      <PButton variant="secondary" @click="form?.clearValidate()">清除提示</PButton>
+      <PButton type="submit">{{ demo('检查用户名') }}</PButton>
+      <PButton variant="secondary" @click="form?.clearValidate()">{{ demo('清除提示') }}</PButton>
     </div>
-    <output v-if="available">用户名 {{ available }} 可以使用</output>
+    <output v-if="available">{{ demo('用户名') }} {{ available }} {{ demo('可以使用') }}</output>
   </PForm>
 </template>
 
@@ -80,7 +81,7 @@ use puniyu_design::{form, form_item, input};
                     timer(std::time::Duration::from_millis(400)).await;
                     (value == "sakura").then(|| "这个用户名已被使用，请换一个".to_string())
                 }))
-            .submit_label("检查用户名").clear_validate_label("清除提示")
+            .clear_validate_button()
             .on_submit(move || available.set(username.get())))
         .child(when(move || !available.get().is_empty(), move || {
             text(move || format!("用户名 {} 可以使用", available.get()))

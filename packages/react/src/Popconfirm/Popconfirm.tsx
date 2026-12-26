@@ -1,15 +1,15 @@
 import { useLayoutEffect, useRef } from 'react'
 import { PButton } from '../Button/Button'
+import { useI18n } from '../i18n'
 import { type ButtonProps, usePopup } from '../overlay/usePopup'
 
-export function PPopconfirm({ title, confirmText = '确认', cancelText = '取消', onConfirm, onCancel,
+export function PPopconfirm({ title, onConfirm, onCancel,
   onClick, onBlur, onMouseDown, ...props }: ButtonProps & {
   title: string
-  confirmText?: string
-  cancelText?: string
   onConfirm?: () => void
   onCancel?: () => void
 }) {
+  const { t } = useI18n()
   const { id, panel, open, setOpen, close, dismiss, button } = usePopup()
   const cancel = useRef<HTMLButtonElement>(null)
   useLayoutEffect(() => { if (open) cancel.current?.focus({ preventScroll: true }) }, [open])
@@ -22,8 +22,8 @@ export function PPopconfirm({ title, confirmText = '确认', cancelText = '取�
       aria-labelledby={`${id}-title`} onBlur={dismiss}>
       <strong id={`${id}-title`}>{title}</strong>
       <div onMouseDown={event => event.preventDefault()}>
-        <PButton ref={cancel} size="sm" variant="secondary" onClick={() => { close(); onCancel?.() }}>{cancelText}</PButton>
-        <PButton size="sm" onClick={() => { close(); onConfirm?.() }}>{confirmText}</PButton>
+        <PButton ref={cancel} size="sm" variant="secondary" onClick={() => { close(); onCancel?.() }}>{t('common.cancel')}</PButton>
+        <PButton size="sm" onClick={() => { close(); onConfirm?.() }}>{t('common.confirm')}</PButton>
       </div>
     </div>}
   </>

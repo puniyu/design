@@ -5,6 +5,7 @@ export const meta = { title: '抽屉', group: '反馈', order: 151 } satisfies P
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { ref } from 'vue'
 import { PDrawer, PButton } from '@puniyu/design/vue'
 
@@ -15,11 +16,11 @@ const side = ref<keyof typeof sides>('right')
 
 <template>
   <PButton v-for="(label, direction) in sides" :key="direction" variant="secondary"
-    @click="side = direction; open = true">{{ label }}</PButton>
-  <PDrawer v-model="open" title="文章详情" :side>
-    <template #body>这篇文章已保存为草稿，仅自己可见。</template>
+    @click="side = direction; open = true">{{ demo(label) }}</PButton>
+  <PDrawer v-model="open" :title="demo('文章详情')" :side>
+    <template #body>{{ demo('这篇文章已保存为草稿，仅自己可见。') }}</template>
     <template #footer="{ close }">
-      <PButton autofocus @click="close">知道了</PButton>
+      <PButton autofocus @click="close">{{ demo('知道了') }}</PButton>
     </template>
   </PDrawer>
 </template>

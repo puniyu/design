@@ -5,6 +5,7 @@ export const meta = { title: '时间选择器', group: '表单', order: 76 } sat
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { ref } from 'vue'
 import { PButton, PTimePicker } from '@puniyu/design/vue'
 
@@ -13,11 +14,11 @@ const value = ref('09:30')
 
 <template>
   <div class="field">
-    <label for="time">预约时间（09:00–18:00）</label>
+    <label for="time">{{ demo('预约时间（09:00–18:00）') }}</label>
     <PTimePicker id="time" v-model="value" min="09:00" max="18:00" :step="900" />
     <div class="row">
-      <output for="time">{{ value || '未选择' }}</output>
-      <PButton variant="secondary" @click="value = ''">清空</PButton>
+      <output for="time">{{ value || demo('未选择') }}</output>
+      <PButton variant="secondary" @click="value = ''">{{ demo('清空') }}</PButton>
     </div>
   </div>
 </template>

@@ -5,11 +5,20 @@ export const meta = { title: '加载中', group: '反馈', order: 130, custom: t
 </script>
 
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+import { demo } from '@/locale'
 import { PSpinner } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
-import { definePlayground } from '@/components/Playground/definePlayground'
 
-const { controls, values } = definePlayground({ label: ['正在加载文章', '正在保存草稿', '正在上传图片'] })
+const labels = ['正在加载文章', '正在保存草稿', '正在上传图片']
+const controls = computed(() => ({ label: labels.map(demo) }))
+const selected = ref(0)
+const values = computed({
+  get: () => ({ label: controls.value.label[selected.value] }),
+  set: value => {
+    selected.value = controls.value.label.indexOf(value.label)
+  },
+})
 </script>
 
 <template>

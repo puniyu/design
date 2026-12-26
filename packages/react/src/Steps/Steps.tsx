@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { type KeyboardEvent, type ReactNode } from 'react'
 import { type Value } from '../types'
 
@@ -7,13 +8,14 @@ export interface StepItem {
   disabled?: boolean
 }
 
-export function PSteps<T extends StepItem>({ items, label = '步骤', value, onValueChange, renderItem }: {
+export function PSteps<T extends StepItem>({ items, label, value, onValueChange, renderItem }: {
   items: readonly T[]
   label?: string
   value: T['value']
   onValueChange: (value: T['value']) => void
   renderItem?: (item: T, index: number) => ReactNode
 }) {
+  const { t } = useI18n()
   const current = items.findIndex(item => item.value === value)
 
   function navigate(event: KeyboardEvent<HTMLOListElement>) {
@@ -38,7 +40,7 @@ export function PSteps<T extends StepItem>({ items, label = '步骤', value, onV
   }
 
   return (
-    <ol className="p-steps" aria-label={label} onKeyDown={navigate}>
+    <ol className="p-steps" aria-label={label ?? t('navigation.steps')} onKeyDown={navigate}>
       {items.map((item, index) => (
         <li key={typeof item.value + '-' + item.value}>
           <button

@@ -5,6 +5,7 @@ export const meta = { title: '数字输入框', group: '表单', order: 73 } sat
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { ref } from 'vue'
 import { PButton, PInputNumber } from '@puniyu/design/vue'
 
@@ -13,11 +14,11 @@ const value = ref<number | null>(3)
 
 <template>
   <div class="field">
-    <label for="number">购买数量（1–20 件）</label>
+    <label for="number">{{ demo('购买数量（1–20 件）') }}</label>
     <PInputNumber id="number" v-model="value" :min="1" :max="20" :step="1" />
     <div class="row">
-      <output for="number">{{ value === null ? '未填写' : `${value} 件` }}</output>
-      <PButton variant="secondary" @click="value = null">清空</PButton>
+      <output for="number">{{ value === null ? demo('未填写') : `${value} ${demo('件')}` }}</output>
+      <PButton variant="secondary" @click="value = null">{{ demo('清空') }}</PButton>
     </div>
   </div>
 </template>

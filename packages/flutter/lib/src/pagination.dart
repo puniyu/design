@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:puniyu_i18n/puniyu_i18n.dart';
+
 import 'button.dart';
 import 'navigation.dart';
 
@@ -14,12 +16,14 @@ class PPagination extends StatefulWidget {
     required this.onChanged,
     this.pageSize = 10,
     this.disabled = false,
-    this.label = '分页',
-  });
+    String? label,
+  }) : _label = label;
   final int total, pageSize, value;
   final ValueChanged<int> onChanged;
   final bool disabled;
-  final String label;
+  final String? _label;
+  String get label =>
+      _label ?? PuniyuLocalizations.fallback.t('pagination.label');
   int get count => total <= 0 ? 1 : 1 + (total - 1) ~/ math.max(1, pageSize);
   int get page => value.clamp(1, count);
   @override
@@ -51,6 +55,7 @@ class _PPaginationState extends State<PPagination> {
 
   @override
   Widget build(BuildContext context) {
+    final t = PuniyuLocalizations.of(context).t;
     final page = widget.page, count = widget.count;
     final start = math.max(1, math.min(page - 2, count - 4));
     Widget button(
@@ -85,15 +90,20 @@ class _PPaginationState extends State<PPagination> {
       role: SemanticsRole.navigation,
       explicitChildNodes: true,
       container: true,
-      label: widget.label,
+      label: widget._label ?? t('pagination.label'),
       child: Wrap(
         spacing: 4,
         runSpacing: 4,
         children: [
-          button(page - 1, '‹', '上一页'),
+          button(page - 1, '‹', t('common.previous')),
           for (var n = start; n <= math.min(count, start + 4); n++)
-            button(n, '$n', '第 $n 页，共 $count 页', number: true),
-          button(page + 1, '›', '下一页'),
+            button(
+              n,
+              '$n',
+              t('pagination.page', {'page': n, 'total': count}),
+              number: true,
+            ),
+          button(page + 1, '›', t('common.next')),
         ],
       ),
     );

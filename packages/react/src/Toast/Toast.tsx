@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactPortal } from 'react'
 import { createPortal } from 'react-dom'
 import { PAlert } from '../Alert/Alert'
 import { PButton } from '../Button/Button'
+import { useI18n } from '../i18n'
 import { icons } from '../icons'
 
 export type ToastOptions = { type?: keyof typeof icons; duration?: number }
@@ -11,6 +12,17 @@ let notify: Notify | undefined
 
 export function toast(message: string, options: ToastOptions = {}) {
   if (typeof window !== 'undefined') notify?.(message, options)
+}
+
+function ToastClose({ onClick }: { onClick: () => void }) {
+  const { t } = useI18n()
+  return (
+    <PButton variant="ghost" size="sm" aria-label={t('overlay.closeToast')} onClick={onClick}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M6 6l12 12M18 6 6 18" />
+      </svg>
+    </PButton>
+  )
 }
 
 export function PToast() {
@@ -60,11 +72,7 @@ export function PToast() {
           onFocus={() => { focused = true; pause() }}
           onBlur={() => { focused = false; resume() }}>
           <PAlert type={next.type}>{next.message}</PAlert>
-          <PButton variant="ghost" size="sm" aria-label="关闭提示" onClick={dismiss}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </PButton>
+          <ToastClose onClick={dismiss} />
         </div>, next.target,
       ))
       resume()

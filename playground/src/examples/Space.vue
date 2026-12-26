@@ -5,20 +5,21 @@ export const meta = { title: '间距', group: '基础', order: 17, custom: true 
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed } from 'vue'
 import { PButton, PSpace } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
 const { controls, values } = definePlayground({
   direction: ['horizontal', 'vertical'], align: ['center', 'start', 'end'],
-  gap: { default: 8, min: 0, max: 32 }, wrap: false,
+  gap: { default: 8, min: 0, max: 32 }, wrap: true,
 })
 const presets = ['紧凑', '纵向', '换行'] as const
 function reset(preset: typeof presets[number] = '紧凑') {
   values.value = {
     direction: preset === '纵向' ? 'vertical' : 'horizontal',
     align: preset === '纵向' ? 'start' : 'center',
-    gap: preset === '紧凑' ? 8 : 16, wrap: preset === '换行',
+    gap: preset === '紧凑' ? 8 : 16, wrap: preset !== '纵向',
   }
 }
 const tokens = computed(() => ({
@@ -29,7 +30,7 @@ const tokens = computed(() => ({
   vertical: String(values.value.direction === 'vertical'),
 }))
 const example = computed(() => `<PSpace direction="${values.value.direction}" align="${values.value.align}" :gap="${values.value.gap}" :wrap="${values.value.wrap}">
-  <span>设计</span><span>组件库</span><span>开发指南</span><span>更新日志</span>
+  <span>${demo('设计')}</span><span>${demo('组件库')}</span><span>${demo('开发指南')}</span><span>${demo('更新日志')}</span>
 </PSpace>`)
 </script>
 
@@ -37,11 +38,11 @@ const example = computed(() => `<PSpace direction="${values.value.direction}" al
   <Playground v-model:values="values" :controls :tokens :example :imports="['PSpace']" @reset="reset()">
     <template #default>
       <PSpace v-bind="values">
-        <span>设计</span><span>组件库</span><span>开发指南</span><span>更新日志</span>
+        <span>{{ demo('设计') }}</span><span>{{ demo('组件库') }}</span><span>{{ demo('开发指南') }}</span><span>{{ demo('更新日志') }}</span>
       </PSpace>
     </template>
     <template #presets>
-      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
     </template>
   </Playground>
 </template>

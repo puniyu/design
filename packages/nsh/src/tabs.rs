@@ -1,4 +1,5 @@
 use crate::NavigationItem;
+use crate::i18n::t;
 use crate::navigation::{caption, control, key};
 use crate::{paint, styles::color::*};
 use nsh_core::AccessibilityCurrent as Current;
@@ -6,7 +7,7 @@ use nsh_core::prelude::*;
 use std::rc::Rc;
 
 pub struct NavigationList<T> {
-    label: String,
+    label: Reactive<SharedString>,
     items: Vec<NavigationItem<T>>,
     value: Signal<T>,
     steps: bool,
@@ -16,26 +17,32 @@ pub fn tabs<T>(
     value: Signal<T>,
     items: impl IntoIterator<Item = NavigationItem<T>>,
 ) -> NavigationList<T> {
-    new(value, items, false, "选项卡".into())
+    new(value, items, false)
 }
 
 pub(crate) fn new<T>(
     value: Signal<T>,
     items: impl IntoIterator<Item = NavigationItem<T>>,
     steps: bool,
-    label: String,
 ) -> NavigationList<T> {
     NavigationList {
         value,
         items: items.into_iter().collect(),
         steps,
-        label,
+        label: (move || {
+            t(if steps {
+                "navigation.steps"
+            } else {
+                "navigation.tabs"
+            })
+        })
+        .into_reactive(),
         panel: None,
     }
 }
 impl<T> NavigationList<T> {
     pub fn label(mut self, label: impl Into<String>) -> Self {
-        self.label = label.into();
+        self.label = label.into().into_reactive();
         self
     }
     pub fn panel<E: IntoElement>(mut self, f: impl Fn(T) -> E + 'static) -> Self {

@@ -5,23 +5,30 @@ export const meta = { title: '自动补全', group: '表单', order: 82, custom:
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PAutocomplete } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
-const options = ['杭州', '广州', '苏州', '上海']
+const options = computed(() => ['杭州', '广州', '苏州', '上海'].map(demo))
 const presets = ['空白', '匹配州', '上海', '禁用'] as const
-const value = ref<string>('')
+const sample = ref('')
+const edited = ref<string>()
+const value = computed({
+  get: () => edited.value ?? demo(sample.value),
+  set: (text: string) => { edited.value = text },
+})
 const values = ref({ size: 'md' as Size, disabled: false })
 
 function reset(preset: typeof presets[number] = presets[0]) {
-  value.value = preset === '匹配州' ? '州' : preset === '上海' ? '上海' : ''
+  sample.value = preset === '匹配州' ? '州' : preset === '上海' ? '上海' : ''
+  edited.value = undefined
   values.value = { size: 'md', disabled: preset === '禁用' }
 }
 
 const tokens = computed(() => ({
   attrs: formAttrs(values.value),
-  options: JSON.stringify(options),
+  options: JSON.stringify(options.value),
   value: JSON.stringify(value.value),
 }))
 
@@ -30,7 +37,7 @@ const setupCode = computed(() => `import { ref } from 'vue'
 const options = ${tokens.value.options}
 const value = ref<string>(${tokens.value.value})`)
 
-const example = computed(() => `<label for="autocomplete">城市</label>
+const example = computed(() => `<label for="autocomplete">${demo('城市')}</label>
 <PAutocomplete id="autocomplete" v-model="value" :options="options"${tokens.value.attrs} />`)
 </script>
 
@@ -38,11 +45,11 @@ const example = computed(() => `<label for="autocomplete">城市</label>
   <Playground v-model:values="values" :controls="{ size: sizes, disabled: false }"
     :tokens="tokens" :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
-      <label for="autocomplete">城市</label>
+      <label for="autocomplete">{{ demo('城市') }}</label>
       <PAutocomplete id="autocomplete" v-model="value" :options="options" v-bind="values" />
     </template>
     <template #presets>
-      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
     </template>
   </Playground>
 </template>

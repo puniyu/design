@@ -5,21 +5,25 @@ export const meta = { title: '图标', group: '基础', order: 11, custom: true 
 </script>
 
 <script setup lang="ts">
+import { useDemoPresets } from '@/i18n/demo'
+import { demo } from '@/locale'
+import { computed } from 'vue'
 import { PIcon } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 import { sizes } from '@/components/Playground/definePlayground'
 
 const controls = { name: ['check', 'plus', 'arrow', 'external'], size: sizes, label: '' }
-const presets = [
-  { label: '装饰图标', values: { name: 'check' } },
-  { label: '添加', values: { name: 'plus', label: '添加', size: 'sm' } },
-  { label: '下一步', values: { name: 'arrow', label: '下一步', size: 'lg' } },
-  { label: '外部链接', values: { name: 'external', label: '外部链接' } },
-] as const
+const samples = computed(() => [
+  { label: demo('装饰图标'), values: { name: 'check' } },
+  { label: demo('添加'), values: { name: 'plus', label: demo('添加'), size: 'sm' } },
+  { label: demo('下一步'), values: { name: 'arrow', label: demo('下一步'), size: 'lg' } },
+  { label: demo('外部链接'), values: { name: 'external', label: demo('外部链接') } },
+] as const)
+const { presets, state, reset } = useDemoPresets(samples, () => ({ name: 'check', size: sizes.default, label: '' }), 'label')
 </script>
 
 <template>
-  <Playground :component="PIcon" :controls :presets />
+  <Playground v-model:values="state" @reset="reset" :component="PIcon" :controls :presets />
 </template>
 
 <example framework="react">

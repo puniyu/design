@@ -5,26 +5,36 @@ export const meta = { title: '加载遮罩', group: '反馈', order: 131, custom
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PLoading, PButton } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
-import { definePlayground } from '@/components/Playground/definePlayground'
 
-const { controls, values } = definePlayground({ active: true, label: ['正在保存', '正在提交'] })
-const presets = [
-  { label: '保存中', values: { active: true, label: '正在保存' } },
-  { label: '可操作', values: { active: false } },
-] as const
+const labels = ['正在保存', '正在提交']
+const controls = computed(() => ({ active: true, label: labels.map(demo) }))
+const selected = ref(0)
+const active = ref(true)
+const values = computed({
+  get: () => ({ active: active.value, label: controls.value.label[selected.value] }),
+  set: value => {
+    active.value = value.active
+    selected.value = controls.value.label.indexOf(value.label)
+  },
+})
+const presets = computed(() => [
+  { get label() { return demo('保存中') }, values: { active: true, label: controls.value.label[0] } },
+  { get label() { return demo('可操作') }, values: { active: false } },
+] as const)
 const clicks = ref(0)
 const example = computed(() => `<PLoading :active="${values.value.active}" label="${values.value.label}">
-  <PButton @click="clicks++">保存 {{ clicks }} 次</PButton>
+  <PButton @click="clicks++">${demo('保存')} {{ clicks }} ${demo('次')}</PButton>
 </PLoading>`)
 const setupCode = "import { ref } from 'vue'\nconst clicks = ref(0)"
 </script>
 
 <template>
   <Playground :controls :presets v-model:values="values" :example :setup-code :imports="['PLoading', 'PButton']" @reset="clicks = 0">
-    <PLoading v-bind="values"><PButton @click="clicks++">保存 {{ clicks }} 次</PButton></PLoading>
+    <PLoading :active="values.active" :label="values.label"><PButton @click="clicks++">{{ demo('保存') }} {{ clicks }} {{ demo('次') }}</PButton></PLoading>
   </Playground>
 </template>
 

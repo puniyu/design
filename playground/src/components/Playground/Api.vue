@@ -28,12 +28,13 @@ watch(component, async (name, _, cleanup) => {
 const groups = computed(() => {
   const rows = metadata.value?.[framework.value] ?? []
   const titles = {
-    props: t('属性', 'Props', '屬性', 'プロパティ'),
-    events: t('事件与回调', 'Events and callbacks', '事件與回呼', 'イベントとコールバック'),
-    slots: t('插槽与内容', 'Slots and content', '插槽與內容', 'スロットとコンテンツ'),
+    props: t('props'),
+    events: t('eventsAndCallbacks'),
+    slots: t('slotsAndContent'),
   }
   const factories = new Set(rows.map(row => row.factory))
   return [...factories].flatMap(factory => Object.entries(titles).map(([kind, title]) => ({
+    key: factory + ':' + kind,
     title: factory ? factory + ' · ' + title : title,
     rows: rows.filter(row => row.kind === kind && row.factory === factory),
   }))).filter(group => group.rows.length)
@@ -44,25 +45,25 @@ const groups = computed(() => {
   <section class="api" aria-label="API">
     <h2>API</h2>
     <p v-if="failed || (metadata && !groups.length)" role="status">
-      {{ t('暂无可用的 API 信息', 'API information unavailable', '暫無可用的 API 資訊', 'API 情報を取得できません') }}
+      {{ t('apiInformationUnavailable') }}
     </p>
-    <table v-for="group in groups" :key="group.title">
+    <table v-for="group in groups" :key="group.key">
       <caption>{{ group.title }}</caption>
       <thead>
         <tr>
-          <th scope="col">{{ t('名称', 'Name', '名稱', '名前') }}</th>
-          <th scope="col">{{ t('类型', 'Type', '類型', '型') }}</th>
-          <th scope="col">{{ t('默认值', 'Default', '預設值', '既定値') }}</th>
-          <th scope="col">{{ t('说明', 'Description', '說明', '説明') }}</th>
+          <th scope="col">{{ t('name') }}</th>
+          <th scope="col">{{ t('type') }}</th>
+          <th scope="col">{{ t('default') }}</th>
+          <th scope="col">{{ t('description') }}</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="item in group.rows" :key="item.name">
           <th scope="row"><code>{{ item.name }}</code></th>
-          <td :data-label="t('类型', 'Type', '類型', '型')"><code>{{ item.type }}</code></td>
-          <td :data-label="t('默认值', 'Default', '預設值', '既定値')"><code>{{ item.required ? t('必填', 'Required', '必填', '必須') : item.initial ?? '—' }}</code></td>
+          <td :data-label="t('type')"><code>{{ item.type }}</code></td>
+          <td :data-label="t('default')"><code>{{ item.required ? t('required') : item.initial ?? '—' }}</code></td>
           <td>
-            <span v-if="item.positional">{{ t('位置参数', 'Positional argument', '位置參數', '位置引数') }} · </span>
+            <span v-if="item.positional">{{ t('positionalArgument') }} · </span>
             {{ describe(item.name, item.kind, component) }}
           </td>
         </tr>

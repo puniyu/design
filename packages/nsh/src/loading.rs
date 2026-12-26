@@ -4,13 +4,13 @@ use nsh_core::prelude::*;
 pub struct Loading {
     child: AnyElement,
     active: Reactive<bool>,
-    label: String,
+    label: Option<String>,
 }
 pub fn loading(child: impl IntoElement) -> Loading {
     Loading {
         child: child.into_element(),
         active: true.into_reactive(),
-        label: "加载中".into(),
+        label: None,
     }
 }
 impl Loading {
@@ -19,7 +19,7 @@ impl Loading {
         self
     }
     pub fn label(mut self, label: impl Into<String>) -> Self {
-        self.label = label.into();
+        self.label = Some(label.into());
         self
     }
 }
@@ -40,7 +40,10 @@ impl IntoElement for Loading {
                         .bg(paint(SURFACE))
                         .items_center()
                         .justify_center()
-                        .child(spinner().label(label.clone()))
+                        .child(match &label {
+                            Some(label) => spinner().label(label.clone()),
+                            None => spinner(),
+                        })
                 })
             }))
             .into_element()

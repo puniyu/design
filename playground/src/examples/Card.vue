@@ -5,44 +5,46 @@ export const meta = { title: '卡片', group: '展示', order: 100, custom: true
 </script>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { useDemoPresets } from '@/i18n/demo'
+import { demo } from '@/locale'
+import { computed } from 'vue'
 import { PCard } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 import { escapeMarkup } from '@/components/Playground/definePlayground'
 
-const controls = { 正文: '本周已完成 6 个页面的设计评审。', header: true, footer: true }
-const presets = [
-  { label: '完整卡片', values: {} },
-  { label: '仅标题和正文', values: { footer: false } },
-  { label: '仅正文', values: { header: false, footer: false } },
-] as const
-const state = ref({ ...controls })
-const body = computed(() => state.value.正文.trim() || controls.正文)
+const controls = { get 正文() { return demo('本周已完成 6 个页面的设计评审。') }, header: true, footer: true }
+const samples = computed(() => [
+  { get label() { return demo('完整卡片') }, values: {} },
+  { get label() { return demo('仅标题和正文') }, values: { footer: false } },
+  { get label() { return demo('仅正文') }, values: { header: false, footer: false } },
+] as const)
+const { presets, state, reset } = useDemoPresets(samples, () => ({ ...controls }), '正文')
+const body = computed(() => String(state.value.正文).trim() || controls.正文)
 const example = computed(() => [
   '<PCard>',
-  state.value.header && '  <template #header>项目周报</template>',
+  state.value.header && demo('  <template #header>项目周报</template>'),
   '  ' + escapeMarkup(body.value),
-  state.value.footer && '  <template #footer>更新于今天 10:30</template>',
+  state.value.footer && demo('  <template #footer>更新于今天 10:30</template>'),
   '</PCard>',
 ].filter(Boolean).join('\n'))
 
 const tokens = computed(() => ({
-  header: state.value.header ? ' header="项目周报"' : '',
-  footer: state.value.footer ? ' footer="更新于今天 10:30"' : '',
-  flutterHeader: state.value.header ? "const Text('项目周报')" : 'null',
-  flutterFooter: state.value.footer ? "const Text('更新于今天 10:30')" : 'null',
+  header: state.value.header ? demo(' header="项目周报"') : '',
+  footer: state.value.footer ? demo(' footer="更新于今天 10:30"') : '',
+  flutterHeader: state.value.header ? demo("const Text('项目周报')") : 'null',
+  flutterFooter: state.value.footer ? demo("const Text('更新于今天 10:30')") : 'null',
   body: JSON.stringify(body.value),
 }))
 </script>
 
 <template>
   <Playground :tokens="tokens" :content="body"
-    v-model:values="state" :controls :presets :example>
+    v-model:values="state" :controls :presets :example @reset="reset">
     <template #default>
       <PCard>
-        <template v-if="state.header" #header>项目周报</template>
+        <template v-if="state.header" #header>{{ demo('项目周报') }}</template>
         {{ body }}
-        <template v-if="state.footer" #footer>更新于今天 10:30</template>
+        <template v-if="state.footer" #footer>{{ demo('更新于今天 10:30') }}</template>
       </PCard>
     </template>
   </Playground>

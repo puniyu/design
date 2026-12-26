@@ -5,6 +5,8 @@ export const meta = { title: '通知', group: '反馈', order: 154, custom: true
 </script>
 
 <script setup lang="ts">
+import { useDemoDefault } from '@/i18n/demo'
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PNotification } from '@puniyu/design/vue'
 
@@ -12,9 +14,10 @@ import { attributes, definePlayground } from '@/components/Playground/definePlay
 import Playground from '@/components/Playground/index.vue'
 
 const { controls, values } = definePlayground({
-  title: '收到新评论',
+  title: demo('收到新评论') as string,
   duration: { options: [0, 3000, 6000, 10000], default: 6000 },
 })
+const resetTitle = useDemoDefault(values, 'title', () => demo('收到新评论'))
 const presets = [
   { label: '快速提醒', duration: 3000 },
   { label: '常规通知', duration: 6000 },
@@ -30,6 +33,7 @@ function show(duration = values.value.duration) {
 }
 
 function clear() {
+  resetTitle()
   count.value = 0
   read.value = false
 }
@@ -38,11 +42,11 @@ const setupCode = `import { ref } from 'vue'
 
 const count = ref(0)
 const read = ref(false)`
-const example = computed(() => `<PButton @click="count++; read = false">显示通知</PButton>
+const example = computed(() => `<PButton @click="count++; read = false">${demo('显示通知')}</PButton>
 <PNotification v-if="count" :key="count"${attributes(values.value)}>
-  小林评论了你的文章《山间日落》。
+  ${demo('小林评论了你的文章《山间日落》。')}
   <template #action>
-    <PButton variant="secondary" @click="read = true">{{ read ? '已读' : '标为已读' }}</PButton>
+    <PButton variant="secondary" @click="read = true">{{ read ? '${demo('已读')}' : '${demo('标为已读')}' }}</PButton>
   </template>
 </PNotification>`)
 </script>
@@ -50,17 +54,17 @@ const example = computed(() => `<PButton @click="count++; read = false">显示�
 <template>
   <Playground v-model:values="values" :controls :example :setup-code="setupCode" :imports="['PButton', 'PNotification']" @reset="clear">
     <template #default>
-      <PButton @click="show()">显示通知</PButton>
+      <PButton @click="show()">{{ demo('显示通知') }}</PButton>
       <PNotification v-if="count" :key="count" v-bind="values">
-        小林评论了你的文章《山间日落》。
+        {{ demo('小林评论了你的文章《山间日落》。') }}
         <template #action>
-          <PButton variant="secondary" @click="read = true">{{ read ? '已读' : '标为已读' }}</PButton>
+          <PButton variant="secondary" @click="read = true">{{ read ? demo('已读') : demo('标为已读') }}</PButton>
         </template>
       </PNotification>
     </template>
     <template #presets>
       <PButton v-for="preset in presets" :key="preset.label" variant="secondary" @click="show(preset.duration)">
-        {{ preset.label }}
+        {{ demo(preset.label) }}
       </PButton>
     </template>
   </Playground>

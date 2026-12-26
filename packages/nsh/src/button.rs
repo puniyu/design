@@ -16,8 +16,8 @@ pub enum Variant {
     Danger,
 }
 pub struct Button {
-    label: String,
-    aria_label: Option<String>,
+    label: Reactive<SharedString>,
+    aria_label: Option<Reactive<SharedString>>,
     variant: Variant,
     brand: Brand,
     size: Size,
@@ -26,8 +26,12 @@ pub struct Button {
     press: Option<Box<dyn Fn()>>,
 }
 pub fn button(label: impl Into<String>) -> Button {
+    reactive_button(Reactive::Static(label.into().into()))
+}
+
+pub(crate) fn reactive_button(label: Reactive<SharedString>) -> Button {
     Button {
-        label: label.into(),
+        label,
         aria_label: None,
         variant: Variant::Primary,
         brand: Brand::default(),
@@ -38,8 +42,11 @@ pub fn button(label: impl Into<String>) -> Button {
     }
 }
 impl Button {
-    pub fn aria_label(mut self, label: impl Into<String>) -> Self {
-        self.aria_label = Some(label.into());
+    pub fn aria_label(self, label: impl Into<String>) -> Self {
+        self.reactive_aria_label(Reactive::Static(label.into().into()))
+    }
+    pub(crate) fn reactive_aria_label(mut self, label: impl IntoReactive<SharedString>) -> Self {
+        self.aria_label = Some(label.into_reactive());
         self
     }
     pub fn variant(mut self, variant: Variant) -> Self {
@@ -72,7 +79,8 @@ impl IntoElement for Button {
         let disabled = computed(move || self.disabled.get());
         let busy = computed(move || !disabled.get() && self.loading.get());
         let blocked = move || disabled.get() || busy.get();
-        let icon = self.aria_label.is_some() && self.label.chars().count() == 1;
+        let icon = self.aria_label.is_some()
+            && matches!(&self.label, Reactive::Static(label) if label.chars().count() == 1);
         let height = move || self.size.height();
         let colors = self.variant.colors(self.brand);
         let foreground = move || colors.foreground(disabled.get());

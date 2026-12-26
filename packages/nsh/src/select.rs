@@ -12,6 +12,7 @@ use std::rc::Rc;
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Mode {
     Select,
+    Cascade(usize),
     Search,
     Multiple,
     Tree,
@@ -37,7 +38,8 @@ pub fn select<T: Clone + PartialEq + 'static>(
         label.into(),
         items.into_iter().collect(),
         value.into_reactive(),
-        None,
+        Mode::Select,
+        String::new(),
     )
 }
 pub fn searchable_select<T: Clone + PartialEq + 'static>(
@@ -50,25 +52,23 @@ pub fn searchable_select<T: Clone + PartialEq + 'static>(
         label.into(),
         items.into_iter().collect(),
         value.into_reactive(),
-        Some(placeholder.into()),
+        Mode::Search,
+        placeholder.into(),
     )
 }
-fn single<T: Clone + PartialEq + 'static>(
+pub(crate) fn single<T: Clone + PartialEq + 'static>(
     label: String,
     items: Vec<ChoiceOption<T>>,
     value: Reactive<T>,
-    placeholder: Option<String>,
+    mode: Mode,
+    placeholder: String,
 ) -> ChoiceControl<T> {
     ChoiceControl::new(move |size, disabled, pick| {
         Picker {
             label,
             items,
-            mode: if placeholder.is_some() {
-                Mode::Search
-            } else {
-                Mode::Select
-            },
-            placeholder: placeholder.unwrap_or_default(),
+            mode,
+            placeholder,
             selected: computed(move || vec![value.get()]),
             pick,
             clear: None,

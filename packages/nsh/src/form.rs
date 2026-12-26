@@ -1,23 +1,26 @@
 mod item;
 mod validation;
 
-use crate::{Variant, button};
+use crate::{Variant, i18n::localized_button};
 pub use item::{FormItem, form_item};
 use nsh_core::prelude::*;
 use std::rc::Rc;
 use validation::Validation;
 
+enum SecondaryAction {
+    Reset,
+    ClearValidate,
+}
+
 pub struct Form {
     items: Vec<FormItem>,
-    submit: String,
-    secondary: Option<(String, bool)>,
+    secondary: Option<SecondaryAction>,
     on_submit: Rc<dyn Fn()>,
     on_reset: Option<Rc<dyn Fn()>>,
 }
 pub fn form() -> Form {
     Form {
         items: Vec::new(),
-        submit: "提交".into(),
         secondary: None,
         on_submit: Rc::new(|| {}),
         on_reset: None,
@@ -28,16 +31,12 @@ impl Form {
         self.items.push(item);
         self
     }
-    pub fn submit_label(mut self, s: impl Into<String>) -> Self {
-        self.submit = s.into();
+    pub fn reset_button(mut self) -> Self {
+        self.secondary = Some(SecondaryAction::Reset);
         self
     }
-    pub fn reset_label(mut self, s: impl Into<String>) -> Self {
-        self.secondary = Some((s.into(), true));
-        self
-    }
-    pub fn clear_validate_label(mut self, s: impl Into<String>) -> Self {
-        self.secondary = Some((s.into(), false));
+    pub fn clear_validate_button(mut self) -> Self {
+        self.secondary = Some(SecondaryAction::ClearValidate);
         self
     }
     pub fn on_submit(mut self, f: impl Fn() + 'static) -> Self {
@@ -75,18 +74,26 @@ impl IntoElement for Form {
             }
             node = node.child(item)
         }
-        let mut actions = view()
-            .flex_row()
-            .flex_wrap()
-            .gap(px(8.))
-            .child(button(self.submit).loading(busy).on_press(move || submit()));
-        if let Some((label, reset)) = self.secondary {
-            actions = actions.child(button(label).variant(Variant::Secondary).on_press(move || {
-                validation.clear(reset);
-                if reset && let Some(f) = &self.on_reset {
-                    f()
-                }
-            }))
+        let mut actions = view().flex_row().flex_wrap().gap(px(8.)).child(
+            localized_button("common.submit")
+                .loading(busy)
+                .on_press(move || submit()),
+        );
+        if let Some(action) = self.secondary {
+            let (label, reset) = match action {
+                SecondaryAction::Reset => ("common.reset", true),
+                SecondaryAction::ClearValidate => ("form.clearValidation", false),
+            };
+            actions = actions.child(
+                localized_button(label)
+                    .variant(Variant::Secondary)
+                    .on_press(move || {
+                        validation.clear(reset);
+                        if reset && let Some(f) = &self.on_reset {
+                            f()
+                        }
+                    }),
+            )
         }
         node.child(actions).into_element()
     }

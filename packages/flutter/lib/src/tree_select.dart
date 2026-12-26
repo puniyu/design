@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'option.dart';
@@ -10,15 +11,16 @@ class PTreeSelect<T> extends StatelessWidget {
     required this.items,
     required this.value,
     required this.onChanged,
-    this.label = '树形选择',
+    String? label,
     this.placeholder,
     this.size = PSize.md,
     this.disabled = false,
-  });
+  }) : _label = label;
   final List<POption<T>> items;
   final T? value;
   final ValueChanged<T> onChanged;
-  final String label;
+  final String? _label;
+  String get label => _label ?? PuniyuLocalizations.fallback.t('select.tree');
   final String? placeholder;
   final PSize size;
   final bool disabled;
@@ -26,7 +28,7 @@ class PTreeSelect<T> extends StatelessWidget {
   Widget build(BuildContext context) => SelectField<T>(
     options: items,
     selected: [if (value != null) value as T],
-    label: label,
+    label: _label ?? PuniyuLocalizations.of(context).t('select.tree'),
     placeholder: placeholder,
     size: size,
     disabled: disabled,

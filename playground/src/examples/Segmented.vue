@@ -5,14 +5,15 @@ export const meta = { title: '分段控制器', group: '表单', order: 81, cust
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PSegmented } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
 const items = [
-  { value: 0, label: '列表' },
-  { value: 1, label: '日历', disabled: true },
-  { value: 2, label: '网格' },
+  { value: 0, get label() { return demo('列表') } },
+  { value: 1, get label() { return demo('日历') }, disabled: true },
+  { value: 2, get label() { return demo('网格') } },
 ]
 const presets = ['列表', '网格', '禁用'] as const
 const value = ref<number>(0)
@@ -34,17 +35,17 @@ const setupCode = computed(() => `import { ref } from 'vue'
 const items = ${tokens.value.items}
 const value = ref<number>(${tokens.value.value})`)
 
-const example = computed(() => `<PSegmented v-model="value" :items="items" name="view" aria-label="视图"${tokens.value.attrs} />`)
+const example = computed(() => `<PSegmented v-model="value" :items="items" name="view" aria-label="${demo('视图')}"${tokens.value.attrs} />`)
 </script>
 
 <template>
   <Playground v-model:values="values" :controls="{ size: sizes, disabled: false }"
     :tokens="tokens" :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
-      <PSegmented v-model="value" :items="items" name="view" aria-label="视图" v-bind="values" />
+      <PSegmented v-model="value" :items="items" name="view" :aria-label="demo('视图')" v-bind="values" />
     </template>
     <template #presets>
-      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
     </template>
   </Playground>
 </template>

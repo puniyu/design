@@ -5,13 +5,14 @@ export const meta = { title: '树形选择', group: '表单', order: 84, custom:
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PTreeSelect } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
 const items = [
-  { label: '设计', value: 'design', children: [{ label: '图标', value: 'icons', disabled: true }, { label: '颜色', value: 'colors' }] },
-  { label: '开发', value: 'dev', children: [{ label: '组件', value: 'components' }] },
+  { get label() { return demo('设计') }, value: 'design', children: [{ get label() { return demo('图标') }, value: 'icons', disabled: true }, { get label() { return demo('颜色') }, value: 'colors' }] },
+  { get label() { return demo('开发') }, value: 'dev', children: [{ get label() { return demo('组件') }, value: 'components' }] },
 ]
 const presets = ['未选择', '颜色', '组件', '禁用'] as const
 const value = ref<string | number | undefined>(undefined)
@@ -33,19 +34,19 @@ const setupCode = computed(() => `import { ref } from 'vue'
 const items = ${tokens.value.items}
 const value = ref<string | number | undefined>(${tokens.value.value})`)
 
-const example = computed(() => `<label for="treeselect">目录</label>
-<PTreeSelect id="treeselect" v-model="value" :items="items" label="目录"${tokens.value.attrs} />`)
+const example = computed(() => `<label for="treeselect">${demo('目录')}</label>
+<PTreeSelect id="treeselect" v-model="value" :items="items" label="${demo('目录')}"${tokens.value.attrs} />`)
 </script>
 
 <template>
   <Playground v-model:values="values" :controls="{ size: sizes, disabled: false }"
     :tokens="tokens" :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
-      <label for="treeselect">目录</label>
-      <PTreeSelect id="treeselect" v-model="value" :items="items" label="目录" v-bind="values" />
+      <label for="treeselect">{{ demo('目录') }}</label>
+      <PTreeSelect id="treeselect" v-model="value" :items="items" :label="demo('目录')" v-bind="values" />
     </template>
     <template #presets>
-      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
     </template>
   </Playground>
 </template>

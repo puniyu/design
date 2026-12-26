@@ -5,6 +5,7 @@ export const meta = { title: '上下文菜单', group: '浮层', order: 181, cus
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PContextMenu } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
@@ -12,30 +13,30 @@ import { definePlayground } from '@/components/Playground/definePlayground'
 
 const { controls, values } = definePlayground({ disabled: false, moveDisabled: true })
 const presets = [
-  { label: '只读', values: { disabled: false, moveDisabled: true } },
-  { label: '可移动', values: { disabled: false, moveDisabled: false } },
-  { label: '禁用', values: { disabled: true } },
+  { get label() { return demo('只读') }, values: { disabled: false, moveDisabled: true } },
+  { get label() { return demo('可移动') }, values: { disabled: false, moveDisabled: false } },
+  { get label() { return demo('禁用') }, values: { disabled: true } },
 ] as const
 const selected = ref('')
 const items = computed(() => [
-  { label: '复制', value: '复制' },
-  { label: '移动', value: '移动', disabled: values.value.moveDisabled },
-  { label: '查看', value: '查看' },
+  { label: demo('复制'), value: '复制' },
+  { label: demo('移动'), value: '移动', disabled: values.value.moveDisabled },
+  { label: demo('查看'), value: '查看' },
 ])
 const tokens = computed(() => ({ off: String(values.value.disabled), lock: String(values.value.moveDisabled) }))
 const setupCode = computed(() => `import { ref } from 'vue'
 const selected = ref('')
-const items = ${JSON.stringify(items.value, null, 2)}`)
+const items = ${JSON.stringify(items.value.map(item => ({ ...item, value: item.label })), null, 2)}`)
 const example = computed(() => `<PContextMenu :disabled="${values.value.disabled}" :items="items" @select="selected = $event">
-  右键或长按此处
+  ${demo('右键或长按此处')}
 </PContextMenu>
 <output>{{ selected }}</output>`)
 </script>
 
 <template>
   <Playground :controls :presets v-model:values="values" :tokens :example :setup-code @reset="selected = ''">
-    <PContextMenu :disabled="values.disabled" :items @select="selected = $event">右键或长按此处</PContextMenu>
-    <output>{{ selected }}</output>
+    <PContextMenu :disabled="values.disabled" :items @select="selected = $event">{{ demo('右键或长按此处') }}</PContextMenu>
+    <output>{{ demo(selected) }}</output>
   </Playground>
 </template>
 

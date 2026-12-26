@@ -2,7 +2,9 @@
 import { onBeforeUnmount, useId, useTemplateRef, watch, watchPostEffect } from 'vue'
 import { focusable, showDialog } from '../overlay/focus'
 import PButton from '../Button/Button.vue'
+import { useI18n } from '../i18n'
 
+const { t } = useI18n()
 const { beforeClose } = defineProps<{
   title: string
   beforeClose?: () => boolean | void | Promise<boolean | void>
@@ -89,7 +91,7 @@ function onKeydown(event: KeyboardEvent) {
     @submit="onSubmit" @cancel.prevent="close" @close="!dialog?.open && (open = false)">
     <header class="p-dialog-header">
       <h2 :id="titleId">{{ title }}</h2>
-      <PButton variant="ghost" aria-label="关闭" @click="close">
+      <PButton variant="ghost" :aria-label="t('common.close')" @click="close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M6 6l12 12M18 6 6 18" />
         </svg>

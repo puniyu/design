@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 
 import 'navigation.dart';
 
@@ -22,12 +23,14 @@ class PMenu<T> extends StatefulWidget {
     required this.items,
     required this.value,
     required this.onChanged,
-    this.label = '导航',
+    String? label,
     this.onNavigate,
-  });
+  }) : _label = label;
   final List<PMenuItem<T>> items;
   final T value;
-  final String label;
+  final String? _label;
+  String get label =>
+      _label ?? PuniyuLocalizations.fallback.t('navigation.menu');
   final ValueChanged<T> onChanged;
   final ValueChanged<String>? onNavigate;
   @override
@@ -61,6 +64,7 @@ class _PMenuState<T> extends State<PMenu<T>> with NavigationFocus<T, PMenu<T>> {
   });
   @override
   Widget build(BuildContext context) {
+    final t = PuniyuLocalizations.of(context).t;
     final visible = <T, PMenuItem<T>>{};
     final parents = <T, T>{};
     final rows = <Widget>[];
@@ -146,7 +150,7 @@ class _PMenuState<T> extends State<PMenu<T>> with NavigationFocus<T, PMenu<T>> {
         role: SemanticsRole.navigation,
         explicitChildNodes: true,
         container: true,
-        label: widget.label,
+        label: widget._label ?? t('navigation.menu'),
         child: SizedBox(
           width: 224,
           child: Column(

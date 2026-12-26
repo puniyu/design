@@ -5,6 +5,7 @@ export const meta = { title: '对话框', group: '反馈', order: 150 } satisfie
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { ref } from 'vue'
 import { PButton, PDialog } from '@puniyu/design/vue'
 
@@ -12,12 +13,12 @@ const open = ref(false)
 </script>
 
 <template>
-  <PButton @click="open = true">发布文章</PButton>
-  <PDialog v-model="open" title="确认发布">
-    发布后，所有人都可以阅读这篇文章。
+  <PButton @click="open = true">{{ demo('发布文章') }}</PButton>
+  <PDialog v-model="open" :title="demo('确认发布')">
+    {{ demo('发布后，所有人都可以阅读这篇文章。') }}
     <template #footer>
-      <PButton variant="secondary" autofocus @click="open = false">取消</PButton>
-      <PButton @click="open = false">确认发布</PButton>
+      <PButton variant="secondary" autofocus @click="open = false">{{ demo('取消') }}</PButton>
+      <PButton @click="open = false">{{ demo('确认发布') }}</PButton>
     </template>
   </PDialog>
 </template>

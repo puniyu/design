@@ -5,6 +5,8 @@ export const meta = { title: '输入框', group: '表单', order: 20, custom: tr
 </script>
 
 <script setup lang="ts">
+import { useDemoDefault } from '@/i18n/demo'
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PInput } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
@@ -22,16 +24,18 @@ const presets = ['text', 'search', 'password', 'email'] as const
 const type = ref<FieldType>('text')
 const value = ref('')
 const count = computed(() => Array.from(value.value).length)
-const field = computed(() => fields[type.value])
+const field = computed(() => fields[type.value].map(demo))
 
 const controls = {
-  placeholder: fields.text[1] as string,
+  placeholder: demo(fields.text[1]),
   size: sizes,
   disabled: false,
   readonly: false,
   'aria-invalid': false,
 }
 const values = ref({ ...controls, size: 'md' as Size })
+
+const resetPlaceholder = useDemoDefault(values, 'placeholder', () => field.value[1])
 
 function clear() {
   value.value = ''
@@ -40,7 +44,7 @@ function clear() {
 
 function changeType() {
   value.value = ''
-  values.value.placeholder = field.value[1]
+  resetPlaceholder()
 }
 
 function reset(next: FieldType = 'text', error = false) {
@@ -55,8 +59,8 @@ const tokens = computed<Record<string, string>>(() => ({
   attrs: ` size="${values.value.size}"${values.value.disabled ? ' disabled' : ''}`,
   label: field.value[0],
   type: type.value,
-  flutterCaption: type.value === 'password' ? 'null' : "'${value.runes.length} 字符'",
-  caption: type.value === 'password' ? '' : '\n        <span className="caption">{Array.from(value).length} 字符</span>',
+  flutterCaption: type.value === 'password' ? 'null' : demo("'${value.runes.length} 字符'"),
+  caption: type.value === 'password' ? '' : demo('\n        <span className="caption">{Array.from(value).length} 字符</span>'),
   readonly: values.value.readonly ? ' readOnly' : '',
   placeholder: JSON.stringify(values.value.placeholder),
   invalid: values.value['aria-invalid'] ? ' aria-invalid aria-describedby="field-error"' : '',
@@ -80,7 +84,7 @@ const example = computed(() => fieldExample('PInput', field.value[0],
       <div class="field">
         <div class="row">
           <label for="field">{{ field[0] }}</label>
-          <span v-if="type !== 'password'" class="caption">{{ count }} 字符</span>
+          <span v-if="type !== 'password'" class="caption">{{ count }} {{ demo('字符') }}</span>
         </div>
         <PInput id="field" v-model="value" :type v-bind="values"
           :aria-invalid="values['aria-invalid'] || undefined" :aria-describedby="values['aria-invalid'] ? 'field-error' : undefined" />
@@ -95,9 +99,9 @@ const example = computed(() => fieldExample('PInput', field.value[0],
       </label>
     </template>
     <template #presets>
-      <PButton variant="secondary" :disabled="values.disabled || values.readonly || !value" @click="clear">清空</PButton>
-      <PButton v-for="key in presets" :key="key" variant="secondary" @click="reset(key)">{{ fields[key][0] }}</PButton>
-      <PButton variant="secondary" @click="reset('email', true)">邮箱格式错误</PButton>
+      <PButton variant="secondary" :disabled="values.disabled || values.readonly || !value" @click="clear">{{ demo('清空') }}</PButton>
+      <PButton v-for="key in presets" :key="key" variant="secondary" @click="reset(key)">{{ demo(fields[key][0]) }}</PButton>
+      <PButton variant="secondary" @click="reset('email', true)">{{ demo('邮箱格式错误') }}</PButton>
     </template>
   </Playground>
 </template>

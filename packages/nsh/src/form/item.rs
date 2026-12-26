@@ -1,4 +1,4 @@
-use super::validation::Validator;
+use super::validation::{FieldError, Validator};
 use crate::{
     Input, paint,
     styles::{color::*, font},
@@ -11,7 +11,7 @@ pub struct FormItem {
     pub(super) required: bool,
     help: String,
     pub(super) validator: Option<Validator>,
-    pub(super) error: Signal<String>,
+    pub(super) error: Signal<Option<FieldError>>,
     pub(super) target: ElementRef,
     pub(super) initial: String,
 }
@@ -23,7 +23,7 @@ pub fn form_item(label: impl Into<String>, field: Input) -> FormItem {
         required: false,
         help: String::new(),
         validator: None,
-        error: signal(String::new()),
+        error: signal(None),
         target,
         initial,
     }
@@ -56,16 +56,15 @@ impl IntoElement for FormItem {
             if self.required { " *" } else { "" }
         );
         let help = self.help;
-        let message = move || {
-            if error.get().is_empty() {
-                help.clone()
-            } else {
-                error.get()
-            }
+        let name = self.field.label.clone();
+        let message = move || match error.get() {
+            None => help.clone(),
+            Some(FieldError::Required) => crate::i18n::tr("form.required", &[("label", &name)]),
+            Some(FieldError::Custom(text)) => text,
         };
         let mut field = self.field;
         let invalid = field.invalid;
-        field.invalid = (move || invalid.get() || !error.get().is_empty()).into_reactive();
+        field.invalid = (move || invalid.get() || error.get().is_some()).into_reactive();
         view()
             .gap(px(6.))
             .child(
@@ -86,7 +85,7 @@ impl IntoElement for FormItem {
                     .accessibility_live_region(|| LiveRegion::Polite)
                     .text_size(px(12.))
                     .text_color(move || {
-                        paint(if error.get().is_empty() {
+                        paint(if error.get().is_none() {
                             FOREGROUND_SECONDARY
                         } else {
                             DANGER_FOREGROUND

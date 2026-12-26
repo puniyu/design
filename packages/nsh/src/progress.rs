@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use crate::paint;
 use crate::theme::body;
 use nsh_core::{AccessibilityState, AccessibilityValue, prelude::*};
@@ -33,15 +34,22 @@ impl IntoElement for Progress {
         } else {
             self.value.clamp(0., 100.)
         };
-        let label = if self.label.is_empty() {
-            if busy { "处理中" } else { "进度" }.to_string()
-        } else {
-            self.label
-        };
+        let label: Reactive<SharedString> = (move || {
+            if self.label.is_empty() {
+                t(if busy {
+                    "display.processing"
+                } else {
+                    "display.progress"
+                })
+            } else {
+                self.label.clone()
+            }
+        })
+        .into_reactive();
         let caption = if busy {
             label.clone()
         } else {
-            format!("{percent}%")
+            Reactive::Static(format!("{percent}%").into())
         };
         let mut fill = view().rounded_full().h(px(8.)).bg(paint(FOCUS));
         if busy {

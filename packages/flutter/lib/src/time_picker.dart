@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
@@ -15,6 +16,19 @@ int? _parse(String? text) {
 String _two(int value) => value.toString().padLeft(2, '0');
 String _format(int s, bool precise) =>
     [_two(s ~/ 3600), _two(s ~/ 60 % 60), if (precise) _two(s % 60)].join(':');
+
+String _display(BuildContext context, int seconds, bool precise) {
+  final material = MaterialLocalizations.of(context);
+  final time = TimeOfDay(hour: seconds ~/ 3600, minute: seconds ~/ 60 % 60);
+  final text = material.formatTimeOfDay(
+    time,
+    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+  );
+  if (!precise) return text;
+  final minute = material.formatMinute(time);
+  final end = text.lastIndexOf(minute) + minute.length;
+  return text.replaceRange(end, end, ':${_two(seconds % 60)}');
+}
 
 class PTimePicker extends StatelessWidget {
   const PTimePicker({
@@ -42,9 +56,10 @@ class PTimePicker extends StatelessWidget {
     final last = _parse(max) ?? 86399;
     final precise =
         step % 60 != 0 || first % 60 != 0 || (_parse(value) ?? 0) % 60 != 0;
-    final display = _parse(value) == null
-        ? (precise ? 'HH:mm:ss' : 'HH:mm')
-        : value;
+    final seconds = _parse(value);
+    final display = seconds == null
+        ? PuniyuLocalizations.of(context).t('time.label')
+        : _display(context, seconds, precise);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -181,7 +196,7 @@ class _TimeDialogState extends State<_TimeDialog> {
                         }),
                       ),
                   onPressed: () => Navigator.pop(context, text),
-                  child: Text(text),
+                  child: Text(_display(context, seconds, widget.precise)),
                 ),
               ),
             );
@@ -192,7 +207,7 @@ class _TimeDialogState extends State<_TimeDialog> {
         PButton(
           variant: PButtonVariant.ghost,
           onPressed: () => Navigator.pop(context),
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          child: Text(PuniyuLocalizations.of(context).t('common.cancel')),
         ),
       ],
     );

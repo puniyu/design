@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use crate::navigation::key;
 use crate::{paint, styles::color::*};
 use nsh_core::prelude::*;
@@ -9,14 +10,14 @@ pub enum ScrollAxis {
     Both,
 }
 pub struct ScrollArea {
-    label: String,
+    label: Reactive<SharedString>,
     axis: ScrollAxis,
     max_height: f32,
     child: AnyElement,
 }
 pub fn scroll_area(child: impl IntoElement) -> ScrollArea {
     ScrollArea {
-        label: "滚动区域".into(),
+        label: (|| t("navigation.scrollArea")).into_reactive(),
         axis: ScrollAxis::Vertical,
         max_height: 240.,
         child: child.into_element(),
@@ -24,7 +25,7 @@ pub fn scroll_area(child: impl IntoElement) -> ScrollArea {
 }
 impl ScrollArea {
     pub fn label(mut self, label: impl Into<String>) -> Self {
-        self.label = label.into();
+        self.label = label.into().into_reactive();
         self
     }
     pub fn axis(mut self, axis: ScrollAxis) -> Self {

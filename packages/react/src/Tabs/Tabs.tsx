@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { useId, type KeyboardEvent, type ReactNode } from 'react'
 import { type Value } from '../types'
 
@@ -8,13 +9,14 @@ export interface TabItem<T extends Value = Value> {
   content?: ReactNode
 }
 
-export function PTabs<T extends TabItem>({ items, label = '选项卡', value, onValueChange, renderPanel }: {
+export function PTabs<T extends TabItem>({ items, label, value, onValueChange, renderPanel }: {
   items: readonly T[]
   label?: string
   value: T['value']
   onValueChange: (value: T['value']) => void
   renderPanel?: (item: T) => ReactNode
 }) {
+  const { t } = useI18n()
   const id = useId()
   const enabled = items.filter(item => !item.disabled)
   const active = enabled.find(item => item.value === value) ?? enabled[0]
@@ -44,7 +46,7 @@ export function PTabs<T extends TabItem>({ items, label = '选项卡', value, on
   }
   return (
     <div className="p-tabs">
-      <div role="tablist" aria-label={label} onKeyDown={navigate}>
+      <div role="tablist" aria-label={label ?? t('navigation.tabs')} onKeyDown={navigate}>
         {items.map(item => (
           <button key={tabId(item.value)} id={tabId(item.value)} type="button" role="tab" data-size="md"
             disabled={item.disabled} aria-selected={item === active} aria-controls={'panel-' + tabId(item.value)}

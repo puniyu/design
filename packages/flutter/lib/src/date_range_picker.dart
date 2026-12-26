@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
@@ -9,18 +10,24 @@ class PDateRangePicker extends StatelessWidget {
     super.key,
     required this.onChanged,
     this.value = ('', ''),
-    this.startLabel = '开始日期',
-    this.endLabel = '结束日期',
-    this.clearLabel = '清空',
+    String? startLabel,
+    String? endLabel,
     this.min = '0001-01-01',
     this.max = '9999-12-31',
     this.size = PSize.md,
     this.disabled = false,
     this.readOnly = false,
-  });
+  }) : _startLabel = startLabel,
+       _endLabel = endLabel;
   final (String, String) value;
   final ValueChanged<(String, String)>? onChanged;
-  final String startLabel, endLabel, clearLabel, min, max;
+  final String? _startLabel;
+  String get startLabel =>
+      _startLabel ?? PuniyuLocalizations.fallback.t('date.start');
+  final String? _endLabel;
+  String get endLabel =>
+      _endLabel ?? PuniyuLocalizations.fallback.t('date.end');
+  final String min, max;
   final PSize size;
   final bool disabled, readOnly;
 
@@ -35,12 +42,23 @@ class PDateRangePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = PuniyuLocalizations.of(context);
+    final material = MaterialLocalizations.of(context);
+    String display(String text) {
+      final date = DateTime.tryParse(text);
+      return date != null &&
+              date.toIso8601String().startsWith(text) &&
+              text.length == 10
+          ? material.formatCompactDate(date)
+          : text;
+    }
+
     final (start, end) = value;
     final blocked = disabled || readOnly || onChanged == null;
     final error = min.compareTo(max) > 0 || !_valid(start) || !_valid(end)
-        ? '请选择 $min 至 $max 之间的日期'
+        ? strings.t('date.range', {'min': display(min), 'max': display(max)})
         : end.isNotEmpty && start.compareTo(end) > 0
-        ? '结束日期不能早于开始日期'
+        ? strings.t('date.order')
         : '';
     Widget field(String label, String text, bool first) {
       if (readOnly && !disabled)
@@ -49,7 +67,9 @@ class PDateRangePicker extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(label),
-            SelectableText(text.isEmpty ? 'YYYY-MM-DD' : text),
+            SelectableText(
+              text.isEmpty ? strings.t('date.label') : display(text),
+            ),
           ],
         );
       return PDatePicker(
@@ -74,14 +94,14 @@ class PDateRangePicker extends StatelessWidget {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
-            field(startLabel, start, true),
-            field(endLabel, end, false),
+            field(_startLabel ?? strings.t('date.start'), start, true),
+            field(_endLabel ?? strings.t('date.end'), end, false),
             PButton(
               size: size,
               variant: PButtonVariant.secondary,
               disabled: blocked || (start.isEmpty && end.isEmpty),
               onPressed: blocked ? null : () => onChanged?.call(('', '')),
-              child: Text(clearLabel),
+              child: Text(strings.t('common.clear')),
             ),
           ],
         ),

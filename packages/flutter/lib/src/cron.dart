@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
@@ -8,6 +9,17 @@ import 'input.dart';
 import 'overlay/composition.dart';
 
 part 'cron_editor.dart';
+
+const _days = [
+  'cron.sun',
+  'cron.mon',
+  'cron.tue',
+  'cron.wed',
+  'cron.thu',
+  'cron.fri',
+  'cron.sat',
+  'cron.sun',
+];
 
 typedef _Field = (String, int, int);
 
@@ -22,9 +34,11 @@ class PCron extends StatefulWidget {
     this.size = PSize.md,
     this.disabled = false,
     this.readOnly = false,
-    this.label = 'Cron 表达式',
-  });
-  final String value, label;
+    String? label,
+  }) : _label = label;
+  final String value;
+  final String? _label;
+  String get label => _label ?? PuniyuLocalizations.fallback.t('cron.label');
   final ValueChanged<String>? onChanged;
   final PCronPrecision? precision;
   final bool disabled, readOnly;
@@ -69,44 +83,53 @@ class _PCronState extends State<PCron> {
   }
 
   static const _fields = [
-    ('秒', 0, 59),
-    ('分钟', 0, 59),
-    ('小时', 0, 23),
-    ('日', 1, 31),
-    ('月', 1, 12),
-    ('星期', 0, 7),
+    ('cron.second', 0, 59),
+    ('cron.minute', 0, 59),
+    ('cron.hour', 0, 23),
+    ('cron.day', 1, 31),
+    ('cron.month', 1, 12),
+    ('cron.weekday', 0, 7),
   ];
   static const _presets = {
-    '每5分钟': '*/5 * * * *',
-    '每小时': '0 * * * *',
-    '每天9点': '0 9 * * *',
-    '工作日9点': '0 9 * * 1-5',
+    'cron.five': '*/5 * * * *',
+    'cron.hourly': '0 * * * *',
+    'cron.nine': '0 9 * * *',
+    'cron.workdays': '0 9 * * 1-5',
   };
   static final _part = RegExp(r'^(\*|[0-9]+)(?:-([0-9]+))?(?:/([0-9]+))?$');
 
-  String? _validate(List<_Field> fields) {
-    if (_parts.length != fields.length) {
-      final count = widget.precision == null ? '5 或 6' : fields.length;
-      return '请输入 $count 个字段，用空格分隔';
+  static String? _validate(
+    BuildContext context,
+    List<_Field> fields,
+    List<String> parts,
+    bool automatic,
+  ) {
+    final t = PuniyuLocalizations.of(context).t;
+    if (parts.length != fields.length) {
+      final count = automatic ? t('cron.auto') : fields.length;
+      return t('cron.count', {'count': count, 'actual': parts.length});
     }
     for (final (i, field) in fields.indexed) {
-      final error = _tokenError(field, _parts[i]);
+      final error = _tokenError(context, field, parts[i]);
       if (error != null) return error;
     }
     return null;
   }
 
-  static String? _tokenError(_Field field, String token) {
-    final (name, min, max) = field;
+  static String? _tokenError(BuildContext context, _Field field, String token) {
+    final t = PuniyuLocalizations.of(context).t;
+    final (key, min, max) = field;
+    final name = t(key);
     final items = token.split(',');
     for (final item in items) {
       final match = _part.firstMatch(item);
-      if (match == null) return '$name字段格式错误';
+      if (match == null) return t('cron.format', {'name': name});
       if (match[1] == '*') {
         if (items.length != 1 || match[2] != null)
-          return '$name字段的 * 只能单独使用或指定步长';
+          return t('cron.wildcard', {'name': name});
       } else {
-        if (match[2] == null && match[3] != null) return '$name字段只能为 * 或范围指定步长';
+        if (match[2] == null && match[3] != null)
+          return t('cron.stepBase', {'name': name});
         final start = int.tryParse(match[1]!);
         final end = int.tryParse(match[2] ?? match[1]!);
         if (start == null ||
@@ -115,59 +138,81 @@ class _PCronState extends State<PCron> {
             start > max ||
             end < min ||
             end > max)
-          return '$name字段应在 $min–$max 之间';
-        if (start > end) return '$name字段的起始值不能大于结束值';
+          return t('cron.limits', {'name': name, 'min': min, 'max': max});
+        if (start > end) return t('cron.reverse', {'name': name});
       }
       if (match[3] case final text?) {
         final step = int.tryParse(text);
         final width = max - min + 1;
         if (step == null || step < 1 || step > width)
-          return '$name字段的步长应在 1–$width 之间';
+          return t('cron.stepLimits', {'name': name, 'width': width});
       }
     }
     return null;
   }
 
-  String _summary(List<_Field> fields) {
-    final [minute, hour, day, month, weekday] = _parts.sublist(
-      _parts.length - 5,
-    );
-    final second = _parts.length == 6 ? _parts.first : null;
+  static String _summary(
+    BuildContext context,
+    List<_Field> fields,
+    List<String> parts,
+  ) {
+    final t = PuniyuLocalizations.of(context).t;
+    final [minute, hour, day, month, weekday] = parts.sublist(parts.length - 5);
+    final second = parts.length == 6 ? parts.first : null;
     final range = weekday.split('-').map(int.tryParse).toList();
     final daily =
         day == '*' &&
         month == '*' &&
         (weekday == '*' ||
-            (range.length == 2 && range.first == 0 && range.last == 7));
+            switch (range) {
+              [final a?, final b?] => b - a >= 6,
+              _ => false,
+            });
     if (daily && hour == '*' && (second == null || int.tryParse(second) == 0)) {
-      if (minute == '*') return '每分钟';
+      if (minute == '*') return t('cron.eachMinute');
       if (minute.startsWith('*/')) {
         final step = int.parse(minute.substring(2));
-        return 60 % step == 0 ? '每 $step 分钟' : '每小时从 0 分起，步长 $step 分钟';
+        if (step == 1) return t('cron.eachMinute');
+        return t(60 % step == 0 ? 'cron.minutes' : 'cron.minuteStep', {
+          'n': step,
+        });
       }
-      if (int.tryParse(minute) == 0) return '每小时整点';
+      if (int.tryParse(minute) == 0) return t('cron.onHour');
     }
     if (daily && hour == '*' && minute == '*' && second != null) {
-      if (second == '*') return '每秒';
+      if (second == '*') return t('cron.eachSecond');
       if (second.startsWith('*/')) {
         final step = int.parse(second.substring(2));
-        return 60 % step == 0 ? '每 $step 秒' : '每分钟从 0 秒起，步长 $step 秒';
+        if (step == 1) return t('cron.eachSecond');
+        return t(60 % step == 0 ? 'cron.seconds' : 'cron.secondStep', {
+          'n': step,
+        });
       }
     }
     final clock = [hour, minute, ?second].map(int.tryParse);
     if (day == '*' && month == '*' && clock.every((n) => n != null)) {
-      const days = ['日', '一', '二', '三', '四', '五', '六', '日'];
       final when = daily
-          ? '每天'
+          ? t('cron.daily')
           : switch (range) {
-              [final n?] => '每周${days[n]}',
-              [final a?, final b?] => '每周${days[a]}至周${days[b]}',
+              [final n?] => t('cron.weekly', {'day': t(_days[n])}),
+              [final a?, final b?] =>
+                a == b
+                    ? t('cron.weekly', {'day': t(_days[a])})
+                    : t('cron.weeklyRange', {
+                        'start': t(_days[a]),
+                        'end': t(_days[b]),
+                      }),
               _ => null,
             };
       if (when != null)
-        return '$when ${clock.map((n) => n.toString().padLeft(2, '0')).join(':')}';
+        return t('cron.at', {
+          'period': when,
+          'time': clock.map((n) => n.toString().padLeft(2, '0')).join(':'),
+        });
     }
-    return fields.indexed.map((e) => '${e.$2.$1} ${_parts[e.$1]}').join(' · ');
+    return fields.indexed
+        .map((e) => '${t(e.$2.$1)} ${parts[e.$1]}')
+        .join(' · ');
   }
 
   bool get _locked =>
@@ -192,15 +237,13 @@ class _PCronState extends State<PCron> {
   Future<void> _open() async {
     if (_locked || _route != null || isComposing) return;
     final fields = _currentFields;
-    final error = _validate(fields);
     final content = _CronDialog(
-      label: widget.label,
+      label: widget._label,
       size: widget.size,
       value: widget.value,
       fields: fields,
       parts: _parts,
-      summary: error ?? _summary(fields),
-      invalid: error != null,
+      automatic: widget.precision == null,
     );
     final route = DialogRoute<String>(
       context: context,
@@ -224,8 +267,15 @@ class _PCronState extends State<PCron> {
 
   @override
   Widget build(BuildContext context) {
+    final t = PuniyuLocalizations.of(context).t;
+    final label = widget._label ?? t('cron.label');
     final c = Sakura.of(context);
-    final error = _validate(_currentFields);
+    final error = _validate(
+      context,
+      _currentFields,
+      _parts,
+      widget.precision == null,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,7 +283,7 @@ class _PCronState extends State<PCron> {
       children: [
         ExcludeSemantics(
           child: Text(
-            widget.label,
+            label,
             style: Sakura.textStyle(
               context,
               size: 14,
@@ -245,7 +295,7 @@ class _PCronState extends State<PCron> {
           hint: error,
           child: PInput(
             value: widget.value,
-            label: widget.label,
+            label: label,
             size: widget.size,
             disabled: widget.disabled || widget.onChanged == null,
             readOnly: widget.readOnly,
@@ -254,7 +304,7 @@ class _PCronState extends State<PCron> {
             suffix: TextFieldTapRegion(
               child: PButton.icon(
                 focusNode: _trigger,
-                label: '打开${widget.label}编辑器',
+                label: t('cron.edit', {'name': label}),
                 size: widget.size,
                 variant: PButtonVariant.ghost,
                 icon: const Icon(Icons.schedule),
@@ -287,14 +337,14 @@ class _CronDialog extends StatefulWidget {
     required this.value,
     required this.fields,
     required this.parts,
-    required this.summary,
-    required this.invalid,
+    required this.automatic,
   });
-  final String label, value, summary;
+  final String? label;
+  final String value;
   final PSize size;
   final List<_Field> fields;
   final List<String> parts;
-  final bool invalid;
+  final bool automatic;
   @override
   State<_CronDialog> createState() => _CronDialogState();
 }
@@ -308,12 +358,20 @@ class _CronDialogState extends State<_CronDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final t = PuniyuLocalizations.of(context).t;
+    final label = widget.label ?? t('cron.label');
     final c = Sakura.of(context);
     final fields = widget.fields;
+    final error = _PCronState._validate(
+      context,
+      fields,
+      widget.parts,
+      widget.automatic,
+    );
     final matched = fields.length == widget.parts.length;
     final withSecond = fields.length == 6;
     final caption = Sakura.textStyle(context, size: 12, height: 1.5);
-    final hint = fields.map((f) => '${f.$1} ${f.$2}–${f.$3}').join(' · ');
+    final hint = fields.map((f) => '${t(f.$1)} ${f.$2}–${f.$3}').join(' · ');
     return Actions(
       actions: {
         DismissIntent: CallbackAction<DismissIntent>(
@@ -349,7 +407,7 @@ class _CronDialogState extends State<_CronDialog> {
                       header: true,
                       namesRoute: true,
                       child: Text(
-                        widget.label,
+                        label,
                         style: Sakura.textStyle(context, size: 16, height: 1.5)
                             .copyWith(
                               color: c.foreground,
@@ -367,7 +425,9 @@ class _CronDialogState extends State<_CronDialog> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        withSecond ? '秒级' : '分钟级',
+                        withSecond
+                            ? t('cron.secondPrecision')
+                            : t('cron.minutePrecision'),
                         style: caption.copyWith(color: c.foreground),
                       ),
                     ),
@@ -378,9 +438,9 @@ class _CronDialogState extends State<_CronDialog> {
                   style: caption.copyWith(color: c.foreground),
                 ),
                 Text(
-                  widget.summary,
+                  error ?? _PCronState._summary(context, fields, widget.parts),
                   style: caption.copyWith(
-                    color: widget.invalid ? c.dangerForeground : c.foreground,
+                    color: error != null ? c.dangerForeground : c.foreground,
                   ),
                 ),
                 Text(
@@ -393,7 +453,7 @@ class _CronDialogState extends State<_CronDialog> {
                   children: [
                     for (final (i, field) in fields.indexed)
                       _choice(
-                        '${field.$1} ${matched ? widget.parts[i] : '—'}',
+                        '${t(field.$1)} ${matched ? widget.parts[i] : '—'}',
                         _editing == i,
                         !matched ? null : () => setState(() => _editing = i),
                       ),
@@ -427,7 +487,7 @@ class _CronDialogState extends State<_CronDialog> {
                         variant: PButtonVariant.secondary,
                         onPressed: () =>
                             _finish('${withSecond ? '0 ' : ''}${preset.value}'),
-                        child: Text(preset.key),
+                        child: Text(t(preset.key)),
                       ),
                   ],
                 ),
@@ -435,7 +495,7 @@ class _CronDialogState extends State<_CronDialog> {
                   PButton(
                     variant: PButtonVariant.ghost,
                     onPressed: _finish,
-                    child: const Text('取消'),
+                    child: Text(t('common.cancel')),
                   ),
               ],
             ),

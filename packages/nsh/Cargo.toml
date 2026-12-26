@@ -4,5 +4,6 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+puniyu-i18n.workspace = true
 puniyu-styles.workspace = true
 nsh-core = "=0.11.0"

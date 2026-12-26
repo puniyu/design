@@ -5,6 +5,7 @@ export const meta = { title: '结果', group: '反馈', order: 155, custom: true
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PResult } from '@puniyu/design/vue'
 
@@ -16,12 +17,12 @@ const { controls, values } = definePlayground({
   showMessage: true,
 })
 const states = {
-  danger: { title: '保存失败', message: '草稿已在本地保留，请重试。' },
-  success: { title: '保存成功', message: '草稿已同步。' },
-  warning: { title: '同步中断', message: '请检查网络后重试。' },
-  info: { title: '等待保存', message: '草稿尚未同步。' },
+  danger: { get title() { return demo('保存失败') }, get message() { return demo('草稿已在本地保留，请重试。') } },
+  success: { get title() { return demo('保存成功') }, get message() { return demo('草稿已同步。') } },
+  warning: { get title() { return demo('同步中断') }, get message() { return demo('请检查网络后重试。') } },
+  info: { get title() { return demo('等待保存') }, get message() { return demo('草稿尚未同步。') } },
 }
-const presets = Object.entries(states).map(([status, { title }]) => ({ label: title, values: { status } }))
+const presets = computed(() => Object.entries(states).map(([status, { title }]) => ({ label: title, values: { status } })))
 const saved = computed(() => values.value.status === 'success')
 const current = computed(() => states[values.value.status])
 const stateCode = computed(() => `const states = {
@@ -38,20 +39,20 @@ const setupCode = computed(() => `import { ref } from 'vue'
 
 ${stateCode.value}
 const status = ref<keyof typeof states>('${values.value.status}')`)
-const example = `<PResult :status="status" v-bind="states[status]">
+const example = computed(() => `<PResult :status="status" v-bind="states[status]">
   <template #actions>
     <PButton @click="status = status === 'success' ? 'danger' : 'success'">
-      {{ status === 'success' ? '模拟失败' : status === 'info' ? '保存' : '重试' }}
+      {{ status === 'success' ? '${demo('模拟失败')}' : status === 'info' ? '${demo('保存')}' : '${demo('重试')}' }}
     </PButton>
   </template>
-</PResult>`
+</PResult>`)
 </script>
 
 <template>
   <Playground v-model:values="values" :controls :presets :example :tokens :setup-code="setupCode" :imports="['PButton', 'PResult']">
     <PResult :status="values.status" :title="current.title" :message="values.showMessage ? current.message : undefined">
       <template #actions>
-        <PButton @click="values.status = saved ? 'danger' : 'success'">{{ saved ? '模拟失败' : values.status === 'info' ? '保存' : '重试' }}</PButton>
+        <PButton @click="values.status = saved ? 'danger' : 'success'">{{ saved ? demo('模拟失败') : values.status === 'info' ? demo('保存') : demo('重试') }}</PButton>
       </template>
     </PResult>
   </Playground>

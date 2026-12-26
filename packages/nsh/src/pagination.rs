@@ -1,3 +1,4 @@
+use crate::i18n::{t, tr};
 use crate::navigation::control;
 use crate::{paint, styles::color::*};
 use nsh_core::AccessibilityCurrent as Current;
@@ -8,7 +9,7 @@ pub struct Pagination {
     total: Reactive<usize>,
     page_size: usize,
     disabled: Reactive<bool>,
-    label: String,
+    label: Reactive<SharedString>,
 }
 pub fn pagination(value: Signal<usize>, total: impl IntoReactive<usize>) -> Pagination {
     Pagination {
@@ -16,7 +17,7 @@ pub fn pagination(value: Signal<usize>, total: impl IntoReactive<usize>) -> Pagi
         total: total.into_reactive(),
         page_size: 10,
         disabled: Reactive::Static(false),
-        label: "分页".into(),
+        label: (|| t("pagination.label")).into_reactive(),
     }
 }
 impl Pagination {
@@ -29,7 +30,7 @@ impl Pagination {
         self
     }
     pub fn label(mut self, label: impl Into<String>) -> Self {
-        self.label = label.into();
+        self.label = label.into().into_reactive();
         self
     }
 }
@@ -67,9 +68,15 @@ impl IntoElement for Pagination {
                     || index == 6 && page.get() >= count.get()
             };
             let name = move || match index {
-                0 => "上一页".into(),
-                6 => "下一页".into(),
-                _ => format!("第 {} 页，共 {} 页", number(), count.get()),
+                0 => t("common.previous"),
+                6 => t("common.next"),
+                _ => tr(
+                    "pagination.page",
+                    &[
+                        ("page", &number().to_string()),
+                        ("total", &count.get().to_string()),
+                    ],
+                ),
             };
             row = row.child(when(
                 move || index == 6 || index <= count.get(),

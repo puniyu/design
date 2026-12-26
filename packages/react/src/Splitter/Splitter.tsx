@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { useRef, type ComponentPropsWithRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { classes } from '../controlProps'
 
@@ -12,8 +13,9 @@ type Props = Omit<ComponentPropsWithRef<'div'>, 'children'> & {
   second: ReactNode
 }
 
-export function PSplitter({ axis = 'horizontal', min = 0, max = 100, label = '调整面板大小',
+export function PSplitter({ axis = 'horizontal', min = 0, max = 100, label,
   value, onValueChange, first, second, className, ...props }: Props) {
+  const { t } = useI18n()
   const vertical = axis === 'vertical'
   const lower = Math.max(0, Math.min(100, Number.isNaN(min) ? 0 : min))
   const upper = Math.max(lower, Math.min(100, Number.isNaN(max) ? 100 : max))
@@ -55,7 +57,7 @@ export function PSplitter({ axis = 'horizontal', min = 0, max = 100, label = '�
 
   return <div {...props} className={classes('p-splitter', className)} data-axis={axis}>
     <div className="p-splitter__pane" style={{ flexGrow: position }}>{first}</div>
-    <div className="p-splitter__handle" role="separator" tabIndex={0} aria-label={label}
+    <div className="p-splitter__handle" role="separator" tabIndex={0} aria-label={label ?? t('navigation.splitter')}
       aria-orientation={vertical ? 'horizontal' : 'vertical'} aria-valuemin={lower} aria-valuemax={upper}
       aria-valuenow={position} aria-valuetext={position + '%'}
       onPointerDown={start} onPointerMove={move} onKeyDown={keydown} />

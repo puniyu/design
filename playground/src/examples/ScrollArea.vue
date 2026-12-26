@@ -5,6 +5,7 @@ export const meta = { title: '滚动区域', group: '布局', order: 200, custom
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PScrollArea } from '@puniyu/design/vue'
 import { definePlayground } from '@/components/Playground/definePlayground'
@@ -15,9 +16,9 @@ const { controls, values } = definePlayground({
   maxHeight: { default: 144, min: 96, max: 320 },
 })
 const presets = [
-  { label: '纵向目录', values: { axis: 'vertical' } },
-  { label: '横向目录', values: { axis: 'horizontal' } },
-  { label: '双向滚动', values: { axis: 'both', maxHeight: 200 } },
+  { get label() { return demo('纵向目录') }, values: { axis: 'vertical' } },
+  { get label() { return demo('横向目录') }, values: { axis: 'horizontal' } },
+  { get label() { return demo('双向滚动') }, values: { axis: 'both', maxHeight: 200 } },
 ] as const
 const revision = ref(0)
 const layout = computed(() => ({
@@ -32,18 +33,18 @@ const tokens = computed(() => ({
     both: ' style={{ minWidth: 1200 }}',
   }[values.value.axis],
 }))
-const example = computed(() => `<PScrollArea label="文章目录" axis="${values.value.axis}" :max-height="${values.value.maxHeight}">
+const example = computed(() => `<PScrollArea label="${demo('文章目录')}" axis="${values.value.axis}" :max-height="${values.value.maxHeight}">
   <div${layout.value ? ` style="${layout.value}"` : ''}>
-    <p v-for="chapter in 20" :key="chapter">第 {{ chapter }} 章</p>
+    <p v-for="chapter in 20" :key="chapter">${demo('第章前缀')} {{ chapter }} ${demo('章')}</p>
   </div>
 </PScrollArea>`)
 </script>
 
 <template>
   <Playground v-model:values="values" :controls :presets :example :tokens @reset="revision++">
-    <PScrollArea :key="`${revision}-${values.axis}`" label="文章目录" v-bind="values">
+    <PScrollArea :key="`${revision}-${values.axis}`" :label="demo('文章目录')" v-bind="values">
       <div :style="layout">
-        <p v-for="chapter in 20" :key="chapter">第 {{ chapter }} 章</p>
+        <p v-for="chapter in 20" :key="chapter">{{ demo('第章前缀') }} {{ chapter }} {{ demo('章') }}</p>
       </div>
     </PScrollArea>
   </Playground>

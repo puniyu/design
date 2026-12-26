@@ -5,6 +5,7 @@ export const meta = { title: '开关', group: '表单', order: 60, custom: true 
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PSwitch } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
@@ -29,7 +30,7 @@ const enabled = ref<boolean>(${JSON.stringify(enabled.value)})`)
 
 const example = computed(() => {
   const attrs = formAttrs(values.value)
-  return `<PSwitch v-model="enabled"${attrs}>自动保存</PSwitch>`
+  return `<PSwitch v-model="enabled"${attrs}>${demo('自动保存')}</PSwitch>`
 })
 </script>
 
@@ -38,10 +39,10 @@ const example = computed(() => {
     :tokens="tokens"
     :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
-      <PSwitch v-model="enabled" v-bind="values">自动保存</PSwitch>
+      <PSwitch v-model="enabled" v-bind="values">{{ demo('自动保存') }}</PSwitch>
     </template>
     <template #presets>
-      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
     </template>
   </Playground>
 </template>

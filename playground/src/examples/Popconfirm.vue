@@ -5,6 +5,7 @@ export const meta = { title: '气泡确认框', group: '浮层', order: 185 } sa
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { ref } from 'vue'
 import { PPopconfirm } from '@puniyu/design/vue'
 
@@ -18,11 +19,11 @@ function confirm() {
 </script>
 
 <template>
-  <PPopconfirm :title="pinned ? '取消置顶这篇文章？' : '将这篇文章置顶？'"
+  <PPopconfirm :title="pinned ? demo('取消置顶这篇文章？') : demo('将这篇文章置顶？')"
     @confirm="confirm" @cancel="status = '已取消操作'">
-    {{ pinned ? '取消置顶' : '置顶文章' }}
+    {{ pinned ? demo('取消置顶') : demo('置顶文章') }}
   </PPopconfirm>
-  <span role="status">{{ status }}</span>
+  <span role="status">{{ demo(status) }}</span>
 </template>
 
 <example framework="react">

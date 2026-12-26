@@ -1,6 +1,7 @@
+import { useI18n } from '../i18n'
 import { useEffect, useRef } from 'react'
 
-export function PPagination({ total, pageSize = 10, disabled, label = '分页', value, onValueChange }: {
+export function PPagination({ total, pageSize = 10, disabled, label, value, onValueChange }: {
   total: number
   pageSize?: number
   disabled?: boolean
@@ -8,6 +9,7 @@ export function PPagination({ total, pageSize = 10, disabled, label = '分页', 
   value: number
   onValueChange: (page: number) => void
 }) {
+  const { t } = useI18n()
   const size = Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 1
   const count = Number.isFinite(total) ? Math.max(1, Math.ceil(total / size)) : 1
   const page = Math.min(count, Math.max(1, Math.floor(value) || 1))
@@ -23,15 +25,15 @@ export function PPagination({ total, pageSize = 10, disabled, label = '分页', 
   }, [page, value, onValueChange])
 
   return (
-    <nav className="p-pagination" aria-label={label}>
-      <button type="button" data-size="md" aria-label="上一页" disabled={disabled || page === 1} onClick={() => onValueChange(page - 1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
+    <nav className="p-pagination" aria-label={label ?? t('pagination.label')}>
+      <button type="button" data-size="md" aria-label={t('common.previous')} disabled={disabled || page === 1} onClick={() => onValueChange(page - 1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
       {pages.map(number => (
-        <button key={number} type="button" data-size="md" aria-label={`第 ${number} 页，共 ${count} 页`}
+        <button key={number} type="button" data-size="md" aria-label={t('pagination.page', { page: number, total: count })}
           aria-current={number === page ? 'page' : undefined} disabled={disabled} onClick={() => { if (number !== value) onValueChange(number) }}>
           {number}
         </button>
       ))}
-      <button type="button" data-size="md" aria-label="下一页" disabled={disabled || page === count} onClick={() => onValueChange(page + 1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
+      <button type="button" data-size="md" aria-label={t('common.next')} disabled={disabled || page === count} onClick={() => onValueChange(page + 1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
     </nav>
   )
 }

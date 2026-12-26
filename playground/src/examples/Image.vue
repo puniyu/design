@@ -5,6 +5,7 @@ export const meta = { title: '图片', group: '展示', order: 116, custom: true
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed } from 'vue'
 import { PButton, PImage } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
@@ -12,9 +13,9 @@ import { definePlayground } from '@/components/Playground/definePlayground'
 
 const { controls, values } = definePlayground({ width: { options: [160, 220, 280], default: 280 }, preview: true, broken: false })
 const presets: { label: string, values: Partial<typeof values.value> }[] = [
-  { label: '预览大图', values: {} },
-  { label: '静态缩略图', values: { width: 160, preview: false } },
-  { label: '加载失败', values: { broken: true } },
+  { get label() { return demo('预览大图') }, values: {} },
+  { get label() { return demo('静态缩略图') }, values: { width: 160, preview: false } },
+  { get label() { return demo('加载失败') }, values: { broken: true } },
 ]
 
 const landscape = 'data:image/svg+xml,' + encodeURIComponent(
@@ -34,14 +35,14 @@ const setupCode = computed(() => `import { ref } from 'vue'
 
 const landscape = ${tokens.value.landscape}
 const broken = ref(${tokens.value.broken})`)
-const example = computed(() => `<PImage :src="broken ? 'data:,' : landscape" alt="暮色中的山谷"${tokens.value.preview} style="width: ${tokens.value.width}px"><template #fallback>山谷图片暂不可用</template></PImage>
-<PButton variant="secondary" @click="broken = !broken">{{ broken ? '恢复图片' : '模拟加载失败' }}</PButton>`)
+const example = computed(() => `<PImage :src="broken ? 'data:,' : landscape" alt="${demo('暮色中的山谷')}"${tokens.value.preview} style="width: ${tokens.value.width}px"><template #fallback>${demo('山谷图片暂不可用')}</template></PImage>
+<PButton variant="secondary" @click="broken = !broken">{{ broken ? '${demo('恢复图片')}' : '${demo('模拟加载失败')}' }}</PButton>`)
 </script>
 
 <template>
   <Playground v-model:values="values" :controls :presets :tokens :example :setup-code="setupCode" :imports="['PButton', 'PImage']">
-    <PImage :src="values.broken ? 'data:,' : landscape" alt="暮色中的山谷" :preview="values.preview" :style="{ width: values.width + 'px' }"><template #fallback>山谷图片暂不可用</template></PImage>
-    <PButton variant="secondary" @click="values.broken = !values.broken">{{ values.broken ? '恢复图片' : '模拟加载失败' }}</PButton>
+    <PImage :src="values.broken ? 'data:,' : landscape" :alt="demo('暮色中的山谷')" :preview="values.preview" :style="{ width: values.width + 'px' }"><template #fallback>{{ demo('山谷图片暂不可用') }}</template></PImage>
+    <PButton variant="secondary" @click="values.broken = !values.broken">{{ values.broken ? demo('恢复图片') : demo('模拟加载失败') }}</PButton>
   </Playground>
 </template>
 

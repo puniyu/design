@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
@@ -10,12 +11,15 @@ class PScrollArea extends StatefulWidget {
   const PScrollArea({
     super.key,
     required this.child,
-    this.label = '滚动区域',
+    String? label,
     this.maxHeight = 240,
     this.axis = PScrollAxis.vertical,
-  }) : assert(maxHeight >= 0);
+  }) : _label = label,
+       assert(maxHeight >= 0);
   final Widget child;
-  final String label;
+  final String? _label;
+  String get label =>
+      _label ?? PuniyuLocalizations.fallback.t('navigation.scrollArea');
   final double maxHeight;
   final PScrollAxis axis;
   @override
@@ -66,6 +70,7 @@ class _ScrollAreaState extends State<PScrollArea> {
 
   @override
   Widget build(BuildContext context) {
+    final t = PuniyuLocalizations.of(context).t;
     final c = Sakura.of(context);
     final horizontal = widget.axis != PScrollAxis.vertical;
     final vertical = widget.axis != PScrollAxis.horizontal;
@@ -101,7 +106,7 @@ class _ScrollAreaState extends State<PScrollArea> {
     if (vertical) content = bar(Axis.vertical, y, 0, content);
     return Semantics(
       container: true,
-      label: widget.label,
+      label: widget._label ?? t('navigation.scrollArea'),
       child: Focus(
         onFocusChange: (v) => setState(() => focused = v),
         onKeyEvent: handle,

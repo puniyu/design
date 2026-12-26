@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from '../i18n'
 import { computed } from 'vue'
 
-const { axis = 'horizontal', min = 0, max = 100, label = '调整面板大小' } = defineProps<{
+const { t } = useI18n()
+const { axis = 'horizontal', min = 0, max = 100, label } = defineProps<{
   axis?: 'horizontal' | 'vertical'
   min?: number
   max?: number
@@ -52,7 +54,7 @@ function keydown(event: KeyboardEvent) {
 <template>
   <div class="p-splitter" :data-axis="axis">
     <div class="p-splitter__pane" :style="{ flexGrow: position }"><slot name="first" /></div>
-    <div class="p-splitter__handle" role="separator" tabindex="0" :aria-label="label"
+    <div class="p-splitter__handle" role="separator" tabindex="0" :aria-label="label ?? t('navigation.splitter')"
       :aria-orientation="vertical ? 'horizontal' : 'vertical'" :aria-valuemin="lower" :aria-valuemax="upper"
       :aria-valuenow="position" :aria-valuetext="position + '%'"
       @pointerdown="start" @pointermove="move" @keydown="keydown" />

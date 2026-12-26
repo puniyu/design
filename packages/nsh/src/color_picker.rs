@@ -1,5 +1,7 @@
 use crate::{
-    Size, input,
+    Size,
+    i18n::tr,
+    input,
     input::field_options,
     paint,
     styles::{color::*, radius},
@@ -29,6 +31,10 @@ impl IntoElement for ColorPicker {
         let value = self.value;
         let draft = signal(value.get_untracked());
         effect(move || draft.set(value.get()));
+        let field = input(draft)
+            .label(self.label)
+            .localized_label("color.label");
+        let name = field.label_text();
         let color = |s: &str| {
             s.strip_prefix('#')
                 .filter(|s| s.len() == 6 && s.bytes().all(|b| b.is_ascii_hexdigit()))
@@ -42,7 +48,7 @@ impl IntoElement for ColorPicker {
             .child(
                 view()
                     .role(AccessibilityRole::Button)
-                    .label(format!("屏幕取色 {}", self.label))
+                    .label(move || tr("color.screen", &[("name", &name())]))
                     .focusable(move || !disabled.get())
                     .disabled(disabled)
                     .w(move || px(self.size.height()))
@@ -83,8 +89,7 @@ impl IntoElement for ColorPicker {
             )
             .child(
                 view().flex_1().min_w(px(0.)).child(
-                    input(draft)
-                        .label(self.label)
+                    field
                         .size(self.size)
                         .disabled(disabled)
                         .max_length(7)

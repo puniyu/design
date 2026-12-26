@@ -5,6 +5,7 @@ export const meta = { title: '颜色选择器', group: '表单', order: 85, cust
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PColorPicker } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
@@ -27,7 +28,7 @@ const setupCode = computed(() => `import { ref } from 'vue'
 
 const value = ref<string>(${tokens.value.value})`)
 
-const example = computed(() => `<label for="colorpicker">主题色</label>
+const example = computed(() => `<label for="colorpicker">${demo('主题色')}</label>
 <PColorPicker id="colorpicker" v-model="value"${tokens.value.attrs} />`)
 </script>
 
@@ -35,11 +36,11 @@ const example = computed(() => `<label for="colorpicker">主题色</label>
   <Playground v-model:values="values" :controls="{ size: sizes, disabled: false }"
     :tokens="tokens" :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
-      <label for="colorpicker">主题色</label>
+      <label for="colorpicker">{{ demo('主题色') }}</label>
       <PColorPicker id="colorpicker" v-model="value" v-bind="values" />
     </template>
     <template #presets>
-      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
     </template>
   </Playground>
 </template>

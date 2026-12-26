@@ -1,7 +1,9 @@
 <script setup lang="ts" generic="T extends string | number">
+import { useI18n } from '../i18n'
 import { computed, useId } from 'vue'
 
-const { items, label = '选项卡' } = defineProps<{
+const { t } = useI18n()
+const { items, label } = defineProps<{
   items: readonly { label: string; value: NoInfer<T>; disabled?: boolean }[]
   label?: string
 }>()
@@ -40,7 +42,7 @@ function navigate(event: KeyboardEvent) {
 
 <template>
   <div class="p-tabs">
-    <div role="tablist" :aria-label="label" @keydown="navigate">
+    <div role="tablist" :aria-label="label ?? t('navigation.tabs')" @keydown="navigate">
       <button
         v-for="item in items"
         :id="tabId(item.value)"

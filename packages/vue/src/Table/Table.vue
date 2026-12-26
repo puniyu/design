@@ -1,8 +1,10 @@
 <script setup lang="ts" generic="K extends string, T extends Record<K, string | number>">
+import { useI18n } from '../i18n'
 import { computed, shallowRef } from 'vue'
 
 type Key = keyof T & string
-const { rows, columns, rowKey, label = '数据表格' } = defineProps<{
+const { t, locale } = useI18n()
+const { rows, columns, rowKey, label } = defineProps<{
   rows: readonly T[]
   columns: readonly { key: Key; label: string; sortable?: boolean; numeric?: boolean }[]
   rowKey: K
@@ -16,7 +18,7 @@ const sorted = computed(() => {
   return [...rows].sort((a, b) => {
     const x = a[order.key]
     const y = b[order.key]
-    return sign * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)))
+    return sign * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), locale.value))
   })
 })
 
@@ -27,8 +29,8 @@ function toggle(key: Key) {
 </script>
 
 <template>
-  <div class="p-table" tabindex="0" role="region" :aria-label="label">
-    <table :aria-label="label">
+  <div class="p-table" tabindex="0" role="region" :aria-label="label ?? t('table.label')">
+    <table :aria-label="label ?? t('table.label')">
       <thead>
         <tr>
           <th
@@ -53,7 +55,7 @@ function toggle(key: Key) {
           </td>
         </tr>
         <tr v-if="!rows.length">
-          <td :colspan="columns.length"><slot name="empty">暂无数据</slot></td>
+          <td :colspan="columns.length"><slot name="empty">{{ t('table.empty') }}</slot></td>
         </tr>
       </tbody>
     </table>

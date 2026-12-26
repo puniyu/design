@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from '../i18n'
 import { computed, ref, useId, useTemplateRef, watch, watchPostEffect } from 'vue'
 import PTree from '../Tree/Tree.vue'
 import { useFloating } from '../overlay/useFloating'
@@ -6,7 +7,7 @@ import { useFloating } from '../overlay/useFloating'
 defineOptions({ inheritAttrs: false })
 type Value = string | number
 type Item = { value: Value, label: string, disabled?: boolean, children?: readonly Item[] }
-const { items, disabled, required, label = '树形选择', size = 'md' } = defineProps<{
+const { items, disabled, required, label: customLabel, size = 'md' } = defineProps<{
   items: readonly Item[]
   disabled?: boolean
   required?: boolean
@@ -15,6 +16,8 @@ const { items, disabled, required, label = '树形选择', size = 'md' } = defin
   name?: string
   form?: string
 }>()
+const { t } = useI18n()
+const label = computed(() => customLabel ?? t('select.tree'))
 const model = defineModel<Value>()
 const id = useId()
 const trigger = useTemplateRef<HTMLInputElement>('trigger')
@@ -33,7 +36,7 @@ function find(nodes: readonly Item[]): Item | undefined {
 const selected = computed(() => find(items))
 watch(() => disabled, () => { open.value = false })
 watchPostEffect(() => {
-  trigger.value?.setCustomValidity(required && !selected.value ? '请选择选项' : '')
+  trigger.value?.setCustomValidity(required && !selected.value ? t('select.required') : '')
   const tree = panel.value?.querySelector<HTMLElement>('[role=tree]')
   if (tree) {
     tree.id = id
@@ -58,7 +61,7 @@ defineExpose({ focus: () => trigger.value?.focus() })
 
 <template>
   <div class="p-select-wrap" :data-size="size">
-    <input ref="trigger" :aria-label="label" v-bind="$attrs" class="p-select p-tree-select" :data-size="size"
+    <input ref="trigger" :aria-label="label" :placeholder="t('common.select')" v-bind="$attrs" class="p-select p-tree-select" :data-size="size"
       :disabled="disabled" :form="form" :aria-required="required" :value="selected?.label ?? ''" inputmode="none"
       autocomplete="off" role="combobox" aria-haspopup="tree" :aria-expanded="open" :aria-controls="open ? id : undefined"
       @mousedown="open && $event.preventDefault()" @beforeinput.prevent @click="open = !open" @keydown="keydown" />

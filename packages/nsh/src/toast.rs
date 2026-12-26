@@ -1,6 +1,6 @@
 use crate::{
-    Size, Variant, button,
-    overlay::{panel, timed},
+    Size,
+    overlay::{close_button, panel, timed},
     paint,
     styles::{color::*, radius},
 };
@@ -134,13 +134,7 @@ impl IntoElement for Toast {
                             .flex_shrink_1()
                             .text_color(paint(fg)),
                     )
-                    .child(
-                        button("×")
-                            .aria_label("关闭提示")
-                            .size(Size::Sm)
-                            .variant(Variant::Ghost)
-                            .on_press(close),
-                    );
+                    .child(close_button(Size::Sm, "overlay.closeToast").on_press(close));
                 overlay()
                     .top(px(16.0))
                     .left(px(16.0))

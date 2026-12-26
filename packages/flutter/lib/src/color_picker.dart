@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
@@ -103,7 +104,7 @@ class _ColorDialogState extends State<_ColorDialog> {
   Widget build(BuildContext context) {
     final c = Sakura.of(context);
     final valid = _hex.hasMatch(input.text);
-    final strings = MaterialLocalizations.of(context);
+    final strings = PuniyuLocalizations.of(context);
     return AlertDialog(
       backgroundColor: c.surfaceRaised,
       scrollable: true,
@@ -119,17 +120,21 @@ class _ColorDialogState extends State<_ColorDialog> {
               border: Border.all(color: c.borderControl),
             ),
           ),
-          for (final (i, label) in ['R', 'G', 'B'].indexed)
+          for (final (i, label) in [
+            'color.red',
+            'color.green',
+            'color.blue',
+          ].indexed)
             Builder(
               builder: (context) {
                 final shift = (2 - i) * 8;
                 final channel = rgb >> shift & 255;
                 return Row(
                   children: [
-                    Text(label),
+                    Text(strings.t(label)),
                     Expanded(
                       child: Semantics(
-                        label: label,
+                        label: strings.t(label),
                         child: Slider(
                           activeColor: c.focus,
                           value: channel.toDouble(),
@@ -153,8 +158,8 @@ class _ColorDialogState extends State<_ColorDialog> {
           TextField(
             controller: input,
             decoration: InputDecoration(
-              labelText: 'HEX',
-              errorText: valid ? null : '请输入 #RRGGBB',
+              labelText: strings.t('color.hex'),
+              errorText: valid ? null : strings.t('color.invalid'),
             ),
             onChanged: (text) => setState(() {
               if (_hex.hasMatch(text))
@@ -170,12 +175,12 @@ class _ColorDialogState extends State<_ColorDialog> {
         PButton(
           variant: PButtonVariant.ghost,
           onPressed: () => Navigator.pop(context),
-          child: Text(strings.cancelButtonLabel),
+          child: Text(strings.t('common.cancel')),
         ),
         PButton(
           disabled: !valid,
           onPressed: () => Navigator.pop(context, hex),
-          child: Text(strings.okButtonLabel),
+          child: Text(strings.t('common.confirm')),
         ),
       ],
     );

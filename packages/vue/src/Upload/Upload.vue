@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from '../i18n'
 import { nextTick, onBeforeUnmount, ref, useId, useTemplateRef } from 'vue'
 import PButton from '../Button/Button.vue'
 
+const { t } = useI18n()
 const { request, multiple, accept, maxSize, disabled } = defineProps<{
   request: (file: File, signal: AbortSignal) => Promise<void>
   multiple?: boolean
@@ -10,17 +12,19 @@ const { request, multiple, accept, maxSize, disabled } = defineProps<{
   disabled?: boolean
 }>()
 
+type Problem = { key: string; params: Record<string, string | number> }
+
 type Entry = {
   file: File
   id: number
-  status: '待上传' | '上传中' | '已取消' | '上传失败' | '上传成功'
+  status: 'upload.pending' | 'upload.uploading' | 'upload.cancelled' | 'upload.failure' | 'upload.success'
   controller?: AbortController
 }
 
 const picker = useTemplateRef('picker')
 const choose = useTemplateRef('choose')
 const errorId = useId()
-const errors = ref<string[]>([])
+const errors = ref<Problem[]>([])
 const entries = ref<Entry[]>([])
 let nextId = 0
 
@@ -36,15 +40,15 @@ function selectFiles() {
       if (rule.endsWith('/*')) return type.startsWith(rule.slice(0, -1))
       return type === rule
     })) {
-      errors.value.push(file.name + ' 格式不支持，请选择 ' + accept)
+      errors.value.push({ key: 'upload.format', params: { name: file.name, accept: accept ?? '' } })
     } else if (maxSize !== undefined && file.size > maxSize) {
-      errors.value.push(file.name + ' 过大，请选择不超过 ' + maxSize + ' 字节的文件')
+      errors.value.push({ key: 'upload.size', params: { name: file.name, size: maxSize } })
     } else {
       if (!multiple) {
         for (const entry of entries.value) entry.controller?.abort()
         entries.value = []
       }
-      entries.value.push({ file, id: nextId++, status: '待上传' })
+      entries.value.push({ file, id: nextId++, status: 'upload.pending' })
       if (!multiple) break
     }
   }
@@ -53,20 +57,20 @@ function selectFiles() {
 
 async function upload(entry: Entry, event: MouseEvent) {
   const row = (event.currentTarget as HTMLElement).closest('li')
-  if (disabled || entry.controller || entry.status === '上传成功') return
+  if (disabled || entry.controller || entry.status === 'upload.success') return
   const controller = new AbortController()
   entry.controller = controller
-  entry.status = '上传中'
+  entry.status = 'upload.uploading'
   try {
     await request(entry.file, controller.signal)
     if (!controller.signal.aborted) {
-      entry.status = '上传成功'
+      entry.status = 'upload.success'
       if (row?.contains(document.activeElement)) {
         nextTick(() => row.querySelector('button')?.focus())
       }
     }
   } catch {
-    if (!controller.signal.aborted) entry.status = '上传失败'
+    if (!controller.signal.aborted) entry.status = 'upload.failure'
   } finally {
     if (!controller.signal.aborted) delete entry.controller
   }
@@ -82,7 +86,7 @@ function cancel(entry: Entry) {
   if (disabled || !entry.controller) return
   entry.controller.abort()
   delete entry.controller
-  entry.status = '已取消'
+  entry.status = 'upload.cancelled'
   nextTick(() => choose.value?.$el.focus())
 }
 
@@ -101,38 +105,38 @@ onBeforeUnmount(() => {
       :aria-invalid="!!errors.length"
       :aria-describedby="errors.length ? errorId : undefined"
       @click="picker?.click()"
-    >选择文件</PButton>
+    >{{ t('upload.choose') }}</PButton>
     <div :id="errorId" role="alert">
-      <div v-for="(error, index) in errors" :key="index" class="p-upload__error">{{ error }}</div>
+      <div v-for="(error, index) in errors" :key="index" class="p-upload__error">{{ t(error.key, error.params) }}</div>
     </div>
-    <ul aria-label="已选文件" aria-live="polite" aria-relevant="all">
+    <ul :aria-label="t('upload.selected')" aria-live="polite" aria-relevant="all">
       <li v-for="(entry, index) in entries" :key="entry.id">
         <span class="p-upload__name">{{ entry.file.name }}</span>
-        <span :class="{ 'p-upload__error': entry.status === '上传失败' }">{{ entry.status }}</span>
+        <span :class="{ 'p-upload__error': entry.status === 'upload.failure' }">{{ t(entry.status) }}</span>
         <PButton
-          v-if="entry.status !== '上传成功'"
+          v-if="entry.status !== 'upload.success'"
           size="sm"
           :disabled
           :loading="!!entry.controller"
-          :aria-label="(entry.status === '上传失败' ? '重试 ' : '上传 ') + entry.file.name"
+          :aria-label="t(entry.status === 'upload.failure' ? 'upload.retryFile' : 'upload.uploadFile', { name: entry.file.name })"
           @click="upload(entry, $event)"
-        >{{ entry.status === '上传失败' ? '重试' : '上传' }}</PButton>
+        >{{ entry.status === 'upload.failure' ? t('common.retry') : t('upload.upload') }}</PButton>
         <PButton
           v-if="entry.controller"
           size="sm"
           variant="ghost"
           :disabled
-          :aria-label="'取消上传 ' + entry.file.name"
+          :aria-label="t('upload.cancelFile', { name: entry.file.name })"
           @click="cancel(entry)"
-        >取消</PButton>
+        >{{ t('common.cancel') }}</PButton>
         <PButton
           v-else
           size="sm"
           variant="ghost"
           :disabled
-          :aria-label="'移除 ' + entry.file.name"
+          :aria-label="t('upload.removeFile', { name: entry.file.name })"
           @click="remove(index)"
-        >移除</PButton>
+        >{{ t('common.remove') }}</PButton>
       </li>
     </ul>
   </div>

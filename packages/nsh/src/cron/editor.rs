@@ -1,6 +1,8 @@
 use super::{CronPrecision, WEEKDAYS, number, valid_field};
 use crate::{
-    ChoiceToggle, Size, Variant, button, checkbox, input, paint,
+    ChoiceToggle, Size, Variant, checkbox,
+    i18n::{localized_button, t, tr},
+    input, paint,
     styles::{color::*, radius},
     toggle::Kind,
 };
@@ -24,8 +26,8 @@ fn entry(label: &'static str, value: Signal<String>) -> View {
     view()
         .w(px(92.))
         .gap(px(4.))
-        .child(text(label).text_color(paint(FOREGROUND_SECONDARY)))
-        .child(input(value).size(Size::Sm).label(label))
+        .child(text(move || t(label)).text_color(paint(FOREGROUND_SECONDARY)))
+        .child(input(value).size(Size::Sm).localized_label(label))
 }
 
 pub(super) fn panel(
@@ -110,18 +112,18 @@ pub(super) fn panel(
     });
     let mut modes = row();
     for (label, kind) in [
-        ("每值", Mode::Every),
-        ("指定", Mode::Single),
-        ("范围", Mode::Range),
-        ("间隔", Mode::Step),
-        ("多选", Mode::Multiple),
+        ("cron.every", Mode::Every),
+        ("cron.single", Mode::Single),
+        ("cron.range", Mode::Range),
+        ("cron.interval", Mode::Step),
+        ("cron.multiple", Mode::Multiple),
     ] {
-        modes = modes.child(
-            ChoiceToggle::new(Kind::Segment, label)
+        modes = modes.child(dynamic(move || {
+            ChoiceToggle::new(Kind::Segment, t(label))
                 .size(Size::Sm)
                 .checked(move || mode.get() == Some(kind))
-                .on_value_change(move |_| mode.set(Some(kind))),
-        );
+                .on_value_change(move |_| mode.set(Some(kind)))
+        }));
     }
     let original = token.to_owned();
     view()
@@ -129,38 +131,41 @@ pub(super) fn panel(
         .p(px(12.))
         .rounded(px(radius::MD))
         .bg(paint(SURFACE_MUTED))
-        .child(text(format!("编辑{name} · {min}–{max}")).text_color(paint(FOREGROUND)))
+        .child(
+            text(move || format!("{} · {min}–{max}", tr("cron.edit", &[("name", &t(name))])))
+                .text_color(paint(FOREGROUND)),
+        )
         .child(modes)
         .child(dynamic(move || match mode.get() {
             None => Some(
-                text(format!("原值 {original}，请选择替换方式"))
+                text(tr("cron.original", &[("token", &original)]))
                     .text_color(paint(FOREGROUND_SECONDARY))
                     .into_element(),
             ),
             Some(Mode::Every) => None,
-            Some(Mode::Single) => Some(entry("指定值", start).into_element()),
+            Some(Mode::Single) => Some(entry("cron.value", start).into_element()),
             Some(Mode::Range) => Some(
                 row()
-                    .child(entry("起始", start))
-                    .child(entry("结束", finish))
+                    .child(entry("cron.start", start))
+                    .child(entry("cron.end", finish))
                     .into_element(),
             ),
             Some(Mode::Step) => Some(
                 view()
                     .gap(px(8.))
-                    .child(
-                        checkbox("限定范围")
+                    .child(dynamic(move || {
+                        checkbox(t("cron.bounded"))
                             .size(Size::Sm)
                             .checked(ranged)
-                            .on_value_change(move |v| ranged.set(v)),
-                    )
+                            .on_value_change(move |v| ranged.set(v))
+                    }))
                     .child(
                         row()
-                            .child(entry("步长", step))
+                            .child(entry("cron.step", step))
                             .child(when(ranged, move || {
                                 row()
-                                    .child(entry("起始", start))
-                                    .child(entry("结束", finish))
+                                    .child(entry("cron.start", start))
+                                    .child(entry("cron.end", finish))
                             })),
                     )
                     .into_element(),
@@ -168,8 +173,8 @@ pub(super) fn panel(
             Some(Mode::Multiple) => {
                 let mut items = row();
                 for n in min..=max {
-                    let label = if name == "星期" {
-                        format!("{n} 周{}", WEEKDAYS[n as usize])
+                    let label = if name == "cron.weekday" {
+                        format!("{n} {}", t(WEEKDAYS[n as usize]))
                     } else {
                         n.to_string()
                     };
@@ -196,13 +201,18 @@ pub(super) fn panel(
         .child(
             text(move || {
                 if ready.get() {
-                    format!("预览 · {name} {}", draft.get())
+                    format!("{} · {} {}", t("cron.preview"), t(name), draft.get())
                 } else {
                     match mode.get() {
-                        None => "尚未替换".into(),
-                        Some(Mode::Multiple) => "请至少选择一个值".into(),
-                        Some(Mode::Step) => format!("请检查范围，步长为 1–{}", max - min + 1),
-                        _ => format!("请输入 {min}–{max} 内的整数，起始值不能大于结束值"),
+                        None => t("cron.choose"),
+                        Some(Mode::Multiple) => t("cron.required"),
+                        Some(Mode::Step) => {
+                            tr("cron.checkStep", &[("width", &(max - min + 1).to_string())])
+                        }
+                        _ => tr(
+                            "cron.checkRange",
+                            &[("min", &min.to_string()), ("max", &max.to_string())],
+                        ),
                     }
                 }
             })
@@ -218,7 +228,7 @@ pub(super) fn panel(
         .child(
             row()
                 .child(
-                    button("应用")
+                    localized_button("common.apply")
                         .size(Size::Sm)
                         .disabled(move || locked.get() || !ready.get())
                         .on_press(move || {
@@ -237,7 +247,7 @@ pub(super) fn panel(
                         }),
                 )
                 .child(
-                    button("取消")
+                    localized_button("common.cancel")
                         .size(Size::Sm)
                         .variant(Variant::Secondary)
                         .on_press(move || close.close()),

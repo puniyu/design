@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'icon.dart';
@@ -60,11 +61,7 @@ class PButton extends StatelessWidget {
         label: _label,
         liveRegion: busy,
         value: busy
-            ? switch (Localizations.localeOf(context).languageCode) {
-                'zh' => '加载中',
-                'ja' => '読み込み中',
-                _ => 'Loading',
-              }
+            ? PuniyuLocalizations.of(context).t('common.loading')
             : null,
         child: MouseRegion(
           cursor: off

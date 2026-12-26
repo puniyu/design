@@ -1,4 +1,5 @@
 use crate::NavigationItem;
+use crate::i18n::{t, tr};
 use crate::navigation::{caption, control, key, toggle};
 use nsh_core::AccessibilityCurrent as Current;
 use nsh_core::prelude::*;
@@ -11,24 +12,30 @@ pub struct Tree<T> {
     value: Signal<T>,
     expanded: Option<Signal<Vec<T>>>,
     menu: bool,
-    label: String,
+    label: Reactive<SharedString>,
 }
 pub fn tree<T>(value: Signal<T>, nodes: impl IntoIterator<Item = TreeNode<T>>) -> Tree<T> {
-    new(value, nodes, false, "树形列表".into())
+    new(value, nodes, false)
 }
 
 pub(crate) fn new<T>(
     value: Signal<T>,
     nodes: impl IntoIterator<Item = TreeNode<T>>,
     menu: bool,
-    label: String,
 ) -> Tree<T> {
     Tree {
         value,
         nodes: nodes.into_iter().collect(),
         expanded: None,
         menu,
-        label,
+        label: (move || {
+            t(if menu {
+                "navigation.menu"
+            } else {
+                "tree.label"
+            })
+        })
+        .into_reactive(),
     }
 }
 impl<T> Tree<T> {
@@ -37,7 +44,7 @@ impl<T> Tree<T> {
         self
     }
     pub fn label(mut self, label: impl Into<String>) -> Self {
-        self.label = label.into();
+        self.label = label.into().into_reactive();
         self
     }
 }
@@ -234,7 +241,10 @@ impl<T: Clone + PartialEq + 'static> IntoElement for Tree<T> {
                         } else {
                             crate::button::icon_control(
                                 crate::Size::Md,
-                                format!("展开或收起{}", row.item.label),
+                                {
+                                    let label = row.item.label.clone();
+                                    move || tr("tree.toggle", &[("label", &label)])
+                                },
                                 move || disabled,
                                 text(move || if open.get() { "▾" } else { "▸" })
                                     .text_size(px(crate::Size::Md.icon()))

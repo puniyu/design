@@ -1,9 +1,16 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'form.dart';
+
+typedef FieldMessage = String Function(PuniyuLocalizations);
+
+abstract interface class LocalizedField {
+  FieldMessage? get validationMessage;
+}
 
 abstract interface class PFieldControl {
   String get value;
@@ -60,9 +67,10 @@ class PFormItemState extends State<PFormItem> {
   PFieldControl? _control;
   PFieldControl? get control => _control;
   int _version = 0;
-  String? _message;
-  String? get error =>
-      widget.error?.isNotEmpty == true ? widget.error : _message;
+  FieldMessage? _message;
+  String? get error => widget.error?.isNotEmpty == true
+      ? widget.error
+      : _message?.call(PuniyuLocalizations.of(context));
   String? get description => error ?? widget.help;
   Future<bool>? _pending;
   String? _pendingValue;
@@ -82,11 +90,12 @@ class PFormItemState extends State<PFormItem> {
   void didUpdateWidget(PFormItem oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.name != oldWidget.name ||
-        widget.label != oldWidget.label ||
         widget.required != oldWidget.required ||
         widget.error != oldWidget.error) {
       _cancel();
       _message = null;
+    } else if (widget.label != oldWidget.label && _pending != null) {
+      _cancel();
     }
   }
 
@@ -143,17 +152,26 @@ class PFormItemState extends State<PFormItem> {
     final version = ++_version;
     _pendingValue = value;
     Future<bool> check() async {
-      String? result;
+      FieldMessage? result;
       if (field?.disabled != true) {
         if (widget.error?.isNotEmpty == true) return false;
         try {
-          result = widget.required && value.trim().isEmpty
-              ? '请填写${widget.label}'
-              : await widget.validator?.call(value);
+          if (widget.required && value.trim().isEmpty) {
+            result = (l) => l.t('form.required', {'label': widget.label});
+          } else {
+            final custom = await widget.validator?.call(value);
+            if (custom != null && custom.isNotEmpty) result = (_) => custom;
+          }
         } catch (_) {
-          result = '校验失败，请重试';
+          result = (l) => l.t('form.failed');
         }
-        if (result == null || result.isEmpty) result = field?.validationError;
+        if (result == null) {
+          if (field case LocalizedField localized) {
+            result = localized.validationMessage;
+          } else if (field?.validationError case final text?) {
+            result = (_) => text;
+          }
+        }
       }
       if (!mounted || version != _version || value != (field?.value ?? ''))
         return false;

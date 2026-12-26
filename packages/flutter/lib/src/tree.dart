@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
@@ -21,14 +22,15 @@ class PTree<T extends Object> extends StatefulWidget {
   const PTree({
     super.key,
     required this.items,
-    this.label = '树形列表',
+    String? label,
     this.value,
     this.expanded,
     this.onValueChange,
     this.onExpandedChange,
-  });
+  }) : _label = label;
   final List<PTreeItem<T>> items;
-  final String label;
+  final String? _label;
+  String get label => _label ?? PuniyuLocalizations.fallback.t('tree.label');
   final T? value;
   final List<T>? expanded;
   final ValueChanged<T>? onValueChange;
@@ -60,6 +62,7 @@ class _TreeState<T extends Object> extends State<PTree<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final t = PuniyuLocalizations.of(context).t;
     final c = Sakura.of(context);
     final height = PSize.md.heightOf(context);
     final selected = widget.value ?? selection;
@@ -176,7 +179,11 @@ class _TreeState<T extends Object> extends State<PTree<T>> {
         focused: highlight,
         expanded: row.open,
         label: item.label,
-        value: '第 ${row.depth + 1} 层，第 ${row.position} 项，共 ${row.size} 项',
+        value: t('tree.position', {
+          'level': row.depth + 1,
+          'position': row.position,
+          'total': row.size,
+        }),
         onTap: disabled ? null : () => select(item.value),
         onExpand: !disabled && row.open == false ? () => toggle(row) : null,
         onCollapse: !disabled && row.open == true ? () => toggle(row) : null,
@@ -217,7 +224,9 @@ class _TreeState<T extends Object> extends State<PTree<T>> {
                               descendantsAreFocusable: false,
                               child: PButton.icon(
                                 variant: PButtonVariant.ghost,
-                                label: row.open! ? '收起' : '展开',
+                                label: row.open!
+                                    ? t('common.collapse')
+                                    : t('common.expand'),
                                 onPressed: disabled ? null : () => toggle(row),
                                 icon: Icon(
                                   row.open!
@@ -253,7 +262,7 @@ class _TreeState<T extends Object> extends State<PTree<T>> {
 
     return Semantics(
       container: true,
-      label: widget.label,
+      label: widget._label ?? t('tree.label'),
       child: Focus(
         focusNode: focus,
         canRequestFocus: enabled.isNotEmpty,

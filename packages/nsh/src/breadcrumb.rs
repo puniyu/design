@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use crate::navigation::{caption, control};
 use crate::{paint, styles::color::*};
 use nsh_core::AccessibilityCurrent as Current;
@@ -5,14 +6,14 @@ use nsh_core::prelude::*;
 
 pub struct Breadcrumb {
     items: Vec<String>,
-    label: String,
+    label: Reactive<SharedString>,
     separator: String,
     depth: Option<Signal<usize>>,
 }
 pub fn breadcrumb(items: impl IntoIterator<Item = impl Into<String>>) -> Breadcrumb {
     Breadcrumb {
         items: items.into_iter().map(Into::into).collect(),
-        label: "面包屑".into(),
+        label: (|| t("navigation.breadcrumb")).into_reactive(),
         separator: "/".into(),
         depth: None,
     }
@@ -23,7 +24,7 @@ impl Breadcrumb {
         self
     }
     pub fn label(mut self, v: impl Into<String>) -> Self {
-        self.label = v.into();
+        self.label = v.into().into_reactive();
         self
     }
     pub fn separator(mut self, v: impl Into<String>) -> Self {

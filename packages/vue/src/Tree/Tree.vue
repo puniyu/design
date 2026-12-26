@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from '../i18n'
 import { computed, nextTick, ref, useId } from 'vue'
 
 type Value = string | number
@@ -16,7 +17,8 @@ interface Row {
   size: number
   open?: boolean
 }
-const { items, label = '树形列表' } = defineProps<{ items: readonly Item[]; label?: string }>()
+const { t } = useI18n()
+const { items, label } = defineProps<{ items: readonly Item[]; label?: string }>()
 const selected = defineModel<Value>()
 const expanded = defineModel<Value[]>('expanded', { default: () => [] })
 const id = useId()
@@ -84,7 +86,7 @@ function navigate(event: KeyboardEvent) {
     class="p-tree"
     role="tree"
     tabindex="0"
-    :aria-label="label"
+    :aria-label="label ?? t('tree.label')"
     :aria-activedescendant="active && nodeId(active.item.value)"
     @keydown="navigate"
   >

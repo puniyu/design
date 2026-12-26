@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from '../i18n'
 import { computed, inject, nextTick, onUnmounted, ref, useId, watch } from 'vue'
 import { formKey, isNativeInvalid } from '../Form/context'
 
+const { t } = useI18n()
 const { name, label, required, validator, help, error } = defineProps<{
   name: string
   label: string
@@ -14,19 +16,30 @@ const { name, label, required, validator, help, error } = defineProps<{
 const form = inject(formKey)!
 const id = useId()
 const control = () => document.getElementById(id)
-const message = ref('')
-const invalid = computed(() => error || message.value)
+const message = ref<string | { key: string }>('')
+const invalid = computed(() => error || (typeof message.value === 'string' ? message.value : t(message.value.key, { label })))
 const value = computed(() => form.model[name])
 let revision = 0
 let pending: Promise<boolean> | undefined
 
-function clearValidate() {
+function cancelPending() {
   revision++
   pending = undefined
+}
+
+function clearValidate() {
+  cancelPending()
   message.value = ''
 }
 
-watch([value, () => name, () => label, () => error, () => required], () => {
+watch(() => label, () => {
+  if (pending) {
+    form.invalidate()
+    cancelPending()
+  }
+}, { flush: 'sync' })
+
+watch([value, () => name, () => error, () => required], () => {
   form.invalidate()
   clearValidate()
 }, { deep: true, flush: 'sync' })
@@ -53,12 +66,12 @@ async function check(current: number): Promise<boolean> {
     || (Array.isArray(input) && !input.length)
   let result
   if (required && empty) {
-    result = `请填写${label}`
+    result = { key: 'form.required' }
   } else {
     try {
       result = await validator?.(input)
     } catch {
-      result = '校验失败，请重试'
+      result = { key: 'form.failed' }
     }
   }
   if (current !== revision) return false

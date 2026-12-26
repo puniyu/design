@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const { axis = 'vertical', maxHeight = '240px', label = '滚动区域' } = defineProps<{
+import { useI18n } from '../i18n'
+const { t } = useI18n()
+const { axis = 'vertical', maxHeight = '240px', label } = defineProps<{
   axis?: 'horizontal' | 'vertical' | 'both'
   maxHeight?: string | number
   label?: string
@@ -7,7 +9,7 @@ const { axis = 'vertical', maxHeight = '240px', label = '滚动区域' } = defin
 </script>
 
 <template>
-  <div class="p-scroll-area" role="region" :aria-label="label" tabindex="0" :data-axis="axis"
+  <div class="p-scroll-area" role="region" :aria-label="label ?? t('navigation.scrollArea')" tabindex="0" :data-axis="axis"
     :style="{ maxHeight: typeof maxHeight === 'number' ? maxHeight + 'px' : maxHeight }">
     <slot />
   </div>

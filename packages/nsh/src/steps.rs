@@ -5,5 +5,5 @@ pub fn steps<T>(
     value: Signal<T>,
     items: impl IntoIterator<Item = NavigationItem<T>>,
 ) -> NavigationList<T> {
-    crate::tabs::new(value, items, true, "步骤".into())
+    crate::tabs::new(value, items, true)
 }

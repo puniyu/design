@@ -5,13 +5,14 @@ export const meta = { title: '折叠面板', group: '展示', order: 114 } satis
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { ref } from 'vue'
 import { PCollapse } from '@puniyu/design/vue'
 
 const expanded = ref(['save'])
 const items = [
-  { value: 'save', label: '如何保存草稿？', answer: '编辑时会自动保存，也可以按下保存按钮。' },
-  { value: 'edit', label: '发布后还能修改吗？', answer: '在已发布列表中打开文章，选择编辑即可。' },
+  { value: 'save', get label() { return demo('如何保存草稿？') }, get answer() { return demo('编辑时会自动保存，也可以按下保存按钮。') } },
+  { value: 'edit', get label() { return demo('发布后还能修改吗？') }, get answer() { return demo('在已发布列表中打开文章，选择编辑即可。') } },
 ]
 </script>
 

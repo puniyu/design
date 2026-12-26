@@ -2,6 +2,7 @@ use super::{Mode, Picker, option::flatten, state::State};
 use crate::{
     Size,
     choice::{Change, capture, toggle},
+    i18n::{t, tr},
     paint,
     styles::{color::*, font, radius},
 };
@@ -21,14 +22,22 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
         let panel = element_ref();
         let selected = self.selected;
         let options = rows.clone();
+        let entry_label = move |i: usize, name: &str| {
+            if i == 0 && matches!(mode, Mode::Cascade(_)) {
+                t("common.select")
+            } else {
+                name.to_owned()
+            }
+        };
         let display = computed(move || {
             let values = selected.get();
             options
                 .iter()
-                .filter(|r| values.contains(&r.value))
-                .map(|r| r.label.as_str())
+                .enumerate()
+                .filter(|(_, r)| values.contains(&r.value))
+                .map(|(i, r)| entry_label(i, &r.label))
                 .collect::<Vec<_>>()
-                .join("、")
+                .join(&t("select.separator"))
         });
         let edit = self.edit.as_ref().map(|(text, _)| *text);
 
@@ -114,14 +123,20 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                     raw_key(e.key.as_ref())
                 }
             });
-        let label = self.label;
+        let label = computed(move || match mode {
+            Mode::Cascade(level) => tr(
+                "select.level",
+                &[("label", &self.label), ("level", &level.to_string())],
+            ),
+            _ => self.label.clone(),
+        });
         if searchable {
             let placeholder = self.placeholder;
             trigger = trigger.child(
                 input()
                     .element_ref(&field)
                     .role(AccessibilityRole::Combobox)
-                    .label(label.clone())
+                    .label(move || label.get())
                     .accessibility_state(state)
                     .disabled(disabled)
                     .flex_1()
@@ -131,6 +146,8 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                     .placeholder(move || {
                         if !auto && open.get() && !display.get().is_empty() {
                             display.get()
+                        } else if auto {
+                            t("common.search")
                         } else {
                             placeholder.to_owned()
                         }
@@ -171,7 +188,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                     "enter", "space", "up", "down", "left", "right", "home", "end",
                 ]))
                 .role(AccessibilityRole::Combobox)
-                .label(label.clone())
+                .label(move || label.get())
                 .accessibility_state(state)
                 .accessibility_value(move || {
                     Some(nsh_core::AccessibilityValue {
@@ -188,10 +205,16 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                 })
                 .on_press(move || if open.get() { close() } else { show() })
                 .child(
-                    text(move || display.get())
-                        .flex_1()
-                        .text_size(px(font::LABEL_SIZE))
-                        .text_color(fg),
+                    text(move || {
+                        if selected.get().is_empty() {
+                            t("common.select")
+                        } else {
+                            display.get()
+                        }
+                    })
+                    .flex_1()
+                    .text_size(px(font::LABEL_SIZE))
+                    .text_color(fg),
                 );
         }
         if let Some(clear) = self.clear {
@@ -201,7 +224,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                     let clear = clear.clone();
                     crate::button::icon_control(
                         size,
-                        "清空选择",
+                        || t("common.clear"),
                         move || disabled.get(),
                         text("×").text_size(px(size.icon())).text_color(fg),
                     )
@@ -222,7 +245,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                 trigger.child(
                     crate::button::icon_control(
                         size,
-                        format!("展开{label}"),
+                        move || tr("select.expand", &[("label", &label.get())]),
                         move || disabled.get(),
                         arrow,
                     )
@@ -237,7 +260,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                 trigger.child(arrow)
             }
         }
-        let menu_label = label.clone();
+
         let popup = when(showing, move || {
             if searchable {
                 for (stroke, name) in [
@@ -270,7 +293,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
             });
             let rows = rows.clone();
             let pick = pick.clone();
-            let menu_label = menu_label.clone();
+
             overlay()
                 .anchor(&anchor)
                 .offset(px(4.))
@@ -290,19 +313,26 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                         } else {
                             AccessibilityRole::Listbox
                         })
-                        .label(menu_label)
+                        .label(move || label.get())
                         .child(dynamic(move || {
                             let mut list = view().p(px(4.));
                             let shown = visible.get();
                             if shown.is_empty() {
+                                let key = if rows.is_empty() {
+                                    "select.noOptions"
+                                } else {
+                                    "select.noMatch"
+                                };
                                 list = list.child(
-                                    text("无匹配选项")
+                                    text(move || t(key))
                                         .role(AccessibilityRole::Status)
                                         .text_color(paint(FOREGROUND_SECONDARY)),
                                 )
                             }
                             for i in shown {
                                 let item = &rows[i];
+                                let name = item.label.clone();
+                                let name = computed(move || entry_label(i, &name));
                                 let pick = pick.clone();
                                 let value = item.value.clone();
                                 let checked = computed(move || selected.get().contains(&value));
@@ -333,7 +363,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                                     } else {
                                         AccessibilityRole::Option
                                     })
-                                    .label(item.label.clone())
+                                    .label(move || name.get())
                                     .disabled(blocked)
                                     .on_press(move || pick(i))
                                     .accessibility_state(move || AccessibilityState {
@@ -346,7 +376,16 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                                     row = row.child(
                                         crate::button::icon_control(
                                             size,
-                                            format!("展开或收起{}", item.label),
+                                            move || {
+                                                tr(
+                                                    if expanded.get().contains(&i) {
+                                                        "select.collapse"
+                                                    } else {
+                                                        "select.expand"
+                                                    },
+                                                    &[("label", &name.get())],
+                                                )
+                                            },
                                             move || blocked,
                                             text(move || {
                                                 if expanded.get().contains(&i) {
@@ -373,7 +412,6 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                                         ),
                                     )
                                 }
-                                let name = item.label.clone();
                                 list = list.child(
                                     row.child(
                                         view()
@@ -384,7 +422,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                                                 text(move || {
                                                     format!(
                                                         "{}{}",
-                                                        name,
+                                                        name.get(),
                                                         if checked.get() { " ✓" } else { "" }
                                                     )
                                                 })
@@ -405,7 +443,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
         view()
             .gap(px(4.))
             .child(
-                text(label)
+                text(move || label.get())
                     .text_size(px(font::LABEL_SIZE))
                     .text_color(paint(FOREGROUND)),
             )

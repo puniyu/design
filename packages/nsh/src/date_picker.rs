@@ -12,6 +12,7 @@ enum Kind {
 pub struct DatePicker {
     value: Signal<String>,
     label: String,
+    label_key: &'static str,
     size: Size,
     disabled: Reactive<bool>,
     readonly: Reactive<bool>,
@@ -24,6 +25,7 @@ pub fn date_picker(value: Signal<String>) -> DatePicker {
     DatePicker {
         value,
         label: String::new(),
+        label_key: "date.label",
         size: Size::Md,
         disabled: false.into_reactive(),
         readonly: false.into_reactive(),
@@ -37,6 +39,7 @@ impl DatePicker {
     pub(crate) fn time(value: Signal<String>) -> Self {
         DatePicker {
             kind: Kind::Time,
+            label_key: "time.label",
             min: "00:00".into(),
             max: "23:59:59".into(),
             step: 60,
@@ -44,6 +47,10 @@ impl DatePicker {
         }
     }
     field_options!();
+    pub(crate) fn localized_label(mut self, key: &'static str) -> Self {
+        self.label_key = key;
+        self
+    }
     pub fn readonly(mut self, v: impl IntoReactive<bool>) -> Self {
         self.readonly = v.into_reactive();
         self
@@ -183,6 +190,7 @@ impl IntoElement for DatePicker {
         let field = input(draft)
             .size(self.size)
             .label(self.label)
+            .localized_label(self.label_key)
             .disabled(disabled)
             .readonly(readonly)
             .placeholder(match kind {

@@ -9,6 +9,7 @@ export type Row = { factory?: string, positional?: boolean, name: string, type: 
 function row(name: string, type: string, initial?: string, required?: boolean): Row {
   const kind = /^on[A-Z_]|^before_?[Cc]lose$/.test(name) ? 'events'
     : /^(children?|child|render[A-Z].*|.*Builder)$/.test(name) || /ReactNode|Widget|IntoElement/.test(type) ? 'slots' : 'props'
+  if (initial && /\b(?:t|translate|useI18n)\s*\(/.test(initial)) initial = undefined
   return { name, type: type.replace(/\s+/g, ' '), initial, required, kind }
 }
 
@@ -82,7 +83,7 @@ function react(program: ts.Program, name: string) {
       for (const type of props.isUnion() ? props.types : [props]) for (const prop of type.getProperties()) {
         const key = prop.name
         if (prop.declarations?.every(d => d.getSourceFile().isDeclarationFile) && !values.has(key) && !nativeProp(name, key)) continue
-        const text = checker.typeToString(checker.getTypeOfSymbolAtLocation(prop, param), param, ts.TypeFormatFlags.NoTruncation).replace(/ \| undefined$/, '').replaceAll('import("react").', 'React.')
+        const text = checker.typeToString(checker.getTypeOfSymbolAtLocation(prop, param), param, ts.TypeFormatFlags.NoTruncation).replace(/ \| undefined$/, '').replaceAll('import("react").', 'React.').replace(/import\("\.[^"]+"\)\./g, '')
         if (text === 'undefined' || text === 'never') continue
         const types = alternatives.get(key) ?? new Set<string>()
         types.add(text)
@@ -126,7 +127,7 @@ function flutter(source: string, name: string): Row[] {
       const [, required, explicit, key, initial] = field.match(/^(required )?(?:this\.|super\.|(.+?) )(\w+)(?: = (.+))?$/s) ?? []
       if (!key || key === 'key') return []
       const base = inherited.find(r => r.name === key)
-      const value = initial ?? base?.initial
+      const value = initial && /^(?:const )?_/.test(initial) ? undefined : initial ?? base?.initial
       const result = row(key, explicit ?? fields.get(key) ?? base?.type ?? '—', value, !!required || index < positional.length)
       if (params[1]) result.factory = 'P' + name + params[1]
       if (index < positional.length) result.positional = true
@@ -148,12 +149,17 @@ function nsh(source: string, name: string) {
   const impl = new RegExp('^impl(?:<.*>)? ' + target + '\\b[^\n]*\\n([\\s\\S]*?)^}', 'gm')
   for (const [, body] of source.matchAll(impl)) {
     const methods = body.replace('field_options!();', source.match(/macro_rules! field_options \{([\s\S]*?)^}/m)?.[1] ?? '')
-    for (const [, method, args, field] of methods.matchAll(/pub fn (\w+)(?:<[^\n]*>)?\(\s*(?:mut )?self,\s*([\s\S]*?)\) -> Self\s*\{(?:\s*self\.(\w+) =)?/g)) {
-      const params = split(args)
+    for (const [, method, args, field] of methods.matchAll(/pub fn (\w+)(?:<[^\n]*>)?\(\s*(?:mut )?self\s*(?:,\s*([\s\S]*?))?\) -> Self\s*\{(?:\s*self\.(\w+) =)?/g)) {
+      const params = split(args ?? '')
+      if (!params.length) {
+        rows.push(row(method, '()'))
+        continue
+      }
       const type = params.length === 1 ? params[0].replace(/^\w+: /, '') : '(' + params.join(', ') + ')'
       let value = fn[3].match(new RegExp('^ +' + (field ?? method) + ': ([^,\n]+),', 'm'))?.[1]
-        ?? fn[3].match(new RegExp('\\.' + method + '\\(([^)]+)\\)'))?.[1]
+        ?? fn[3].match(new RegExp('\\.' + method + '\\((true|false|[\\d.]+|\\w+::\\w+)\\)'))?.[1]
       if (method.startsWith('on_') && /\|[^|]*\| \{\}/.test(value ?? '')) value = undefined
+      value = value?.replace(/^String::new\(\)$/, '""').replace(/\.into\(\)$/, '')
       rows.push(row(method, type, value?.replace(/^Reactive::Static\((.*)\)$/, '$1').replace(/\.into_reactive\(\)$/, '')))
     }
   }

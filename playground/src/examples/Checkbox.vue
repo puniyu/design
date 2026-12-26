@@ -5,6 +5,7 @@ export const meta = { title: '复选框', group: '表单', order: 40, custom: tr
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PCheckbox } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
@@ -26,25 +27,25 @@ function reset(preset: typeof presets[number] = '部分选中') {
 
 const tokens = computed<Record<string, string>>(() => ({
   attrs: ` size="${values.value.size}"${values.value.disabled ? ' disabled' : ''}`,
-  channels: JSON.stringify(channels),
+  channels: JSON.stringify(channels.map(demo)),
   checked: JSON.stringify(checked.value),
-  selected: JSON.stringify(selected.value),
+  selected: JSON.stringify(selected.value.map(demo)),
 }))
 
 const setupCode = computed(() => "import { ref } from 'vue'\n\n" + (single.value
   ? `const checked = ref<boolean>(${checked.value})`
-  : `const channels = ${JSON.stringify(channels)}\nconst selected = ref<string[]>(${JSON.stringify(selected.value)})`))
+  : `const channels = ${JSON.stringify(channels.map(demo))}\nconst selected = ref<string[]>(${JSON.stringify(selected.value.map(demo))})`))
 
 const example = computed(() => {
   const attrs = formAttrs(values.value)
-  if (single.value) return `<PCheckbox v-model="checked"${attrs}>接收更新通知</PCheckbox>`
+  if (single.value) return `<PCheckbox v-model="checked"${attrs}>${demo('接收更新通知')}</PCheckbox>`
   return `<fieldset>
-  <legend>通知方式</legend>
+  <legend>${demo('通知方式')}</legend>
   <PCheckbox${attrs}
     :model-value="selected.length === channels.length"
     :indeterminate="selected.length > 0 && selected.length < channels.length"
     @update:model-value="selected = $event ? [...channels] : []"
-  >全选</PCheckbox>
+  >${demo('全选')}</PCheckbox>
   <PCheckbox v-for="channel in channels" :key="channel"
     v-model="selected" name="channels" :value="channel"${attrs}
   >{{ channel }}</PCheckbox>
@@ -57,28 +58,28 @@ const example = computed(() => {
     :tokens="tokens" :variant="single ? 'single' : 'group'"
     :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
-      <PCheckbox v-if="single" v-model="checked" v-bind="values">接收更新通知</PCheckbox>
+      <PCheckbox v-if="single" v-model="checked" v-bind="values">{{ demo('接收更新通知') }}</PCheckbox>
       <fieldset v-else class="notification-demo">
-        <legend>通知方式</legend>
+        <legend>{{ demo('通知方式') }}</legend>
         <PCheckbox v-bind="values" :model-value="count === channels.length"
           :indeterminate="count > 0 && count < channels.length"
-          @update:model-value="selected = $event ? [...channels] : []">全选</PCheckbox>
+          @update:model-value="selected = $event ? [...channels] : []">{{ demo('全选') }}</PCheckbox>
         <div class="channels">
           <PCheckbox v-for="channel in channels" :key="channel" v-model="selected"
-            name="channels" :value="channel" v-bind="values">{{ channel }}</PCheckbox>
+            name="channels" :value="channel" v-bind="values">{{ demo(channel) }}</PCheckbox>
         </div>
       </fieldset>
     </template>
     <template #controls>
-      <label>选择模式
+      <label>{{ demo('选择模式') }}
         <select v-model="single">
-          <option :value="false">多选</option>
-          <option :value="true">单个复选框</option>
+          <option :value="false">{{ demo('多选') }}</option>
+          <option :value="true">{{ demo('单个复选框') }}</option>
         </select>
       </label>
     </template>
     <template #presets>
-      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
     </template>
   </Playground>
 </template>

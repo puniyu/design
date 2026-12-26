@@ -5,6 +5,7 @@ export const meta = { title: '上传', group: '表单', order: 77 } satisfies Pl
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { PUpload } from '@puniyu/design/vue'
 
 function simulateUpload(_file: File, signal: AbortSignal) {
@@ -19,7 +20,7 @@ function simulateUpload(_file: File, signal: AbortSignal) {
 </script>
 
 <template>
-  <span>仅在本地模拟上传，可多选 PNG 或 JPEG 图片，每张不超过 5 MiB。上传中可取消，取消后可重新上传。</span>
+  <span>{{ demo('仅在本地模拟上传，可多选 PNG 或 JPEG 图片，每张不超过 5 MiB。上传中可取消，取消后可重新上传。') }}</span>
   <PUpload multiple accept="image/png,image/jpeg" :max-size="5 * 1024 * 1024" :request="simulateUpload" />
 </template>
 

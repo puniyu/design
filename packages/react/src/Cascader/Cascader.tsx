@@ -1,8 +1,9 @@
+import { useI18n } from '../i18n'
 import { type TreeItem } from '../Tree/Tree'
 import { type Value } from '../types'
 import { type Sized } from '../controlProps'
 
-export function PCascader<T extends Value>({ options, value, onValueChange, label = '级联选择', size = 'md',
+export function PCascader<T extends Value>({ options, value, onValueChange, label: customLabel, size = 'md',
   disabled, required, name, form, id }: Sized & {
   options: readonly TreeItem<T>[]
   value: readonly T[]
@@ -14,6 +15,8 @@ export function PCascader<T extends Value>({ options, value, onValueChange, labe
   form?: string
   id?: string
 }) {
+  const { t } = useI18n()
+  const label = customLabel ?? t('select.cascader')
   const result = []
   let choices = options
   while (true) {
@@ -26,7 +29,7 @@ export function PCascader<T extends Value>({ options, value, onValueChange, labe
   return <div className="p-cascader" role="group" aria-label={label}>
     {result.map(({ choices, index }, level) => (
       <select key={level} id={level === 0 ? id : undefined} className="p-select" data-size={size}
-        aria-label={label + ' 第' + (level + 1) + '级'} disabled={disabled} required={required} form={form}
+        aria-label={t('select.level', { label, level: level + 1 })} disabled={disabled} required={required} form={form}
         name={index >= 0 ? name : undefined} value={choices[index]?.value ?? ''}
         onChange={event => {
           const path = value.slice(0, level)
@@ -34,7 +37,7 @@ export function PCascader<T extends Value>({ options, value, onValueChange, labe
           if (item) path.push(item.value)
           onValueChange?.(path)
         }}>
-        <option value="">请选择</option>
+        <option value="">{t('common.select')}</option>
         {choices.map(item => <option key={item.value} value={item.value} disabled={item.disabled}>{item.label}</option>)}
       </select>
     ))}

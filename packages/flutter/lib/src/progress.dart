@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 class PProgress extends StatelessWidget {
@@ -20,8 +21,8 @@ class PProgress extends StatelessWidget {
     final status = label?.isNotEmpty == true
         ? label!
         : indeterminate
-        ? '处理中'
-        : '进度';
+        ? PuniyuLocalizations.of(context).t('display.processing')
+        : PuniyuLocalizations.of(context).t('display.progress');
     final percent = value.isNaN ? 0.0 : value.clamp(0, 100).toDouble();
     final text = indeterminate
         ? status

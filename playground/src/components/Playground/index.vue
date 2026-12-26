@@ -7,12 +7,14 @@ import {
 } from './definePlayground'
 import { nshSnippets, nshTokens } from './nsh'
 import { flutterSnippets, flutterTokens } from './flutter'
-import { t } from '@/locale'
+import { demo, locale, t } from '@/locale'
+import { translateDemoCode } from '@/i18n/demo'
 import Api from './Api.vue'
 import Code from './Code.vue'
 import Controls from './Controls.vue'
 
-const { values: external, tokens, variant = 'default', component, controls = {}, props, content, text, textLabel, presets, example, source, setupCode, imports, onReset } = defineProps<{
+const { raw, values: external, tokens, variant = 'default', component, controls = {}, props, content, text, textLabel, presets, example, source, setupCode, imports, onReset } = defineProps<{
+  raw?: boolean
   tokens?: Record<string, string>
   variant?: string
   values?: V
@@ -54,7 +56,7 @@ const local = ref(defaults())
 const values = computed<Values>(() => external ?? local.value)
 const slotText = modelFor('text', text ?? '')
 const label = computed(() => {
-  if (text !== undefined) return String(slotText.value).trim() || text
+  if (text !== undefined) return String(slotText.value)
   return typeof content === 'function' ? content(values.value) : content
 })
 const bindings = computed(() => ({
@@ -66,7 +68,7 @@ const framework = inject(frameworkKey)!
 const examples = inject(examplesKey)!
 const selected = computed(() => {
   const blocks = examples.value[framework.value]
-  const code = blocks?.[variant] ?? blocks?.default ?? ''
+  const code = translateDemoCode(blocks?.[variant] ?? blocks?.default ?? '', locale.value)
   const attrs = Object.entries(bindings.value).map(([key, value]) => ` ${key}={${JSON.stringify(value)}}`).join('')
   const replacements: Record<string, string> = framework.value === 'nsh'
     ? { ...tokens, ...nshTokens({ ...bindings.value, ...values.value }, label.value ?? String(values.value.text ?? '')) }
@@ -95,7 +97,21 @@ function markup() {
   const name = imports?.[0] ?? componentName.value
   const attrs = attributes(bindings.value, defaults())
   const content = label.value ?? slots.default?.().map(node => node.children).join('')
-  return content ? `<${name}${attrs}>${escapeMarkup(content)}</${name}>` : `<${name}${attrs} />`
+  return content !== undefined ? `<${name}${attrs}>${escapeMarkup(content)}</${name}>` : `<${name}${attrs} />`
+}
+
+function withLocaleSetup(source: string) {
+  if (!source || locale.value === 'zh-CN') return source
+  const setup = framework.value === 'vue'
+    ? `<!-- ${t('beforeMount')}
+import { createI18n } from '@puniyu/design/vue'
+app.use(createI18n({ locale: '${locale.value}' }))
+-->`
+    : `/* ${t('wrapApp')}
+import { I18nProvider } from '@puniyu/design/react'
+<I18nProvider locale="${locale.value}"><App /></I18nProvider>
+*/`
+  return setup + '\n\n' + source
 }
 
 function snippets() {
@@ -104,19 +120,23 @@ function snippets() {
     if (framework.value === 'flutter') return flutterSnippets(full)
     if (framework.value === 'nsh') return nshSnippets(full)
     const short = framework.value === 'react' ? reactTemplate(full) : full
-    return { short: short || full, full }
+    return { short: short || full, full: withLocaleSetup(full) }
+  }
+  if (raw) return {
+    short: translateDemoCode(example ?? '', locale.value),
+    full: withLocaleSetup(translateDemoCode(source ?? '', locale.value)),
   }
   const short = example ?? (component ? markup() : '')
-  return { short, full: source ?? composeSource(short, imports ?? [componentName.value], setupCode) }
+  return { short, full: withLocaleSetup(source ?? composeSource(short, imports ?? [componentName.value], setupCode)) }
 }
 </script>
 
 <template>
   <div class="panel" :class="{ 'preview-only': !generated && !$slots.controls }">
-    <section class="live" :aria-label="t('预览', 'Preview', '預覽', 'プレビュー')">
+    <section class="live" :aria-label="t('preview')">
       <div class="canvas">
         <div class="row caption">
-          <h2>{{ t('预览', 'Preview', '預覽', 'プレビュー') }}</h2>
+          <h2>{{ t('preview') }}</h2>
         </div>
         <div class="stage">
           <component :is="component" v-if="component" v-bind="bindings">
@@ -128,19 +148,19 @@ function snippets() {
       </div>
       <Code v-bind="snippets()" />
     </section>
-    <Controls v-if="generated || $slots.controls" v-model="slotText" :fields="fields" :text="text" :text-label="textLabel ?? t('文字', 'Text', '文字', 'テキスト')" :reset="generated || onReset ? reset : undefined">
+    <Controls v-if="generated || $slots.controls" v-model="slotText" :fields="fields" :text="text" :text-label="textLabel ?? t('text')" :reset="generated || onReset ? reset : undefined">
       <slot name="controls" />
     </Controls>
   </div>
   <Api />
   <section v-if="presets?.length || $slots.presets" class="examples">
-    <h2>{{ t('常用示例', 'Presets', '常用範例', 'プリセット') }}</h2>
+    <h2>{{ t('presets') }}</h2>
     <div class="presets">
       <slot name="presets" />
-      <button v-for="preset in presets" :key="preset.label" class="tool" type="button" @click="update({ ...defaults(), ...preset.values })">
+      <button v-for="(preset, index) in presets" :key="index" class="tool" type="button" @click="update({ ...defaults(), ...preset.values })">
         <slot name="preset" :preset>
-          <component v-if="previewPresets && component" :is="component" v-bind="presetBindings(preset.values)">{{ preset.label }}</component>
-          <template v-else>{{ preset.label }}</template>
+          <component v-if="previewPresets && component" :is="component" v-bind="presetBindings(preset.values)">{{ demo(preset.label) }}</component>
+          <template v-else>{{ demo(preset.label) }}</template>
         </slot>
       </button>
     </div>

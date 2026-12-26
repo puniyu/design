@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T extends string | number | (string | number)[]">
+import { useI18n } from '../i18n'
 import { computed, nextTick, ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
 import { useFloating } from '../overlay/useFloating'
 
@@ -16,6 +17,7 @@ const { size = 'md', options, searchable, multiple, disabled, required } = defin
   name?: string
   form?: string
 }>()
+const { t } = useI18n()
 
 const model = defineModel<T>({ required: true })
 const select = useTemplateRef<HTMLSelectElement>('select')
@@ -32,10 +34,10 @@ const selected = computed(() => {
   return options?.filter(option => values.has(option.value)) ?? []
 })
 watchEffect(() => {
-  trigger.value?.setCustomValidity(required && !selected.value.length ? '请选择选项' : '')
+  trigger.value?.setCustomValidity(required && !selected.value.length ? t('select.required') : '')
 })
 
-const display = computed(() => selected.value.map(option => option.label).join('、'))
+const display = computed(() => selected.value.map(option => option.label).join(t('select.separator')))
 const filtered = computed(() => {
   const text = query.value.trim().toLowerCase()
   return options?.filter(option => option.label.toLowerCase().includes(text)) ?? []
@@ -142,12 +144,12 @@ defineExpose({ focus: () => (trigger.value ?? select.value)?.focus() })
   <span v-else class="p-select-wrap" :data-size="size">
     <input ref="trigger" v-bind="$attrs" class="p-select" :data-size="size" role="combobox" autocomplete="off"
       :disabled="disabled" :form="form" :aria-required="required" :inputmode="searchable ? undefined : 'none'"
-      :placeholder="open && display ? display : placeholder"
+      :placeholder="open && display ? display : placeholder ?? t(searchable ? 'common.search' : 'common.select')"
       :value="open && searchable ? query : display" :aria-expanded="open" :aria-controls="open ? id : undefined"
       :aria-autocomplete="searchable ? 'list' : 'none'" :aria-activedescendant="open && active >= 0 ? id + '-' + active : undefined"
       @focus="selectText" @click="open = searchable || !open" @keydown="keydown" @blur="open = false"
       @beforeinput="!searchable && $event.preventDefault()" @input="onInput" />
-    <button v-if="multiple && selected.length" type="button" aria-label="清空选择" :disabled="disabled"
+    <button v-if="multiple && selected.length" type="button" :aria-label="t('common.clear')" :disabled="disabled"
       @mousedown.prevent @click.prevent="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     <span v-else aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></span>
     <template v-if="name">
@@ -159,7 +161,7 @@ defineExpose({ focus: () => (trigger.value ?? select.value)?.focus() })
       <span v-for="(option, index) in filtered" :id="id + '-' + index" :key="option.value" role="option"
         :aria-disabled="option.disabled" :aria-selected="selected.includes(option)" :data-active="active === index"
         @click="choose(option)">{{ option.label }}</span>
-      <span v-if="!filtered.length" role="status">无匹配选项</span>
+      <span v-if="!filtered.length" role="status">{{ t(options?.length ? 'select.noMatch' : 'select.noOptions') }}</span>
     </span>
   </span>
 </template>

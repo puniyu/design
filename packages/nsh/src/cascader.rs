@@ -39,7 +39,7 @@ struct CascadeLevels<T: 'static> {
 impl<T: Clone + PartialEq + 'static> CascadeLevels<T> {
     fn render(self, items: Vec<ChoiceOption<T>>, index: usize) -> AnyElement {
         let path = self.path;
-        let mut choices = vec![ChoiceOption::new(None, "请选择")];
+        let mut choices = vec![ChoiceOption::new(None, "")];
         choices.extend(items.iter().map(|o| {
             ChoiceOption::new(Some(o.value.clone()), o.label.clone()).disabled(o.disabled)
         }));
@@ -50,10 +50,12 @@ impl<T: Clone + PartialEq + 'static> CascadeLevels<T> {
             .flex_wrap()
             .gap(px(8.))
             .child(
-                select(
-                    format!("{} 第{}级", self.label, index + 1),
+                select::single(
+                    self.label.clone(),
                     choices,
-                    current,
+                    current.into_reactive(),
+                    select::Mode::Cascade(index + 1),
+                    String::new(),
                 )
                 .disabled(self.disabled)
                 .size(self.size)

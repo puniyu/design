@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'picker_button.dart';
@@ -39,7 +40,10 @@ class PDatePicker extends StatelessWidget {
         : today.isAfter(last)
         ? last
         : today;
-    final display = selected == null ? 'YYYY-MM-DD' : value;
+    final strings = PuniyuLocalizations.of(context);
+    final display = selected == null
+        ? strings.t('date.label')
+        : MaterialLocalizations.of(context).formatCompactDate(selected);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,

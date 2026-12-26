@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use crate::navigation::key;
 use crate::styles::{radius, size};
 use crate::{paint, styles::color::*};
@@ -14,7 +15,7 @@ pub struct Splitter {
     axis: SplitAxis,
     min: i32,
     max: i32,
-    label: String,
+    label: Reactive<SharedString>,
     first: AnyElement,
     second: AnyElement,
 }
@@ -24,7 +25,7 @@ pub fn splitter(value: Signal<i32>, first: impl IntoElement, second: impl IntoEl
         axis: SplitAxis::Horizontal,
         min: 0,
         max: 100,
-        label: "调整面板大小".into(),
+        label: (|| t("navigation.splitter")).into_reactive(),
         first: first.into_element(),
         second: second.into_element(),
     }
@@ -43,7 +44,7 @@ impl Splitter {
         self
     }
     pub fn label(mut self, v: impl Into<String>) -> Self {
-        self.label = v.into();
+        self.label = v.into().into_reactive();
         self
     }
 }

@@ -5,6 +5,7 @@ export const meta = { title: '日期范围选择器', group: '表单', order: 76
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PDateRangePicker } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
@@ -42,7 +43,7 @@ const example = computed(() => `<PDateRangePicker v-model="value"${tokens.value.
       <PDateRangePicker v-model="value" v-bind="bounds" :size="values.size" :disabled="values.disabled" :readonly="values.readonly" />
     </template>
     <template #presets>
-      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
     </template>
   </Playground>
 </template>

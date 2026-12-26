@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 import 'package:flutter/services.dart';
 
@@ -34,15 +35,15 @@ class _PTextState extends State<PText> {
   }
 
   Future<void> copy() async {
-    if (feedback == '复制中') return;
+    if (feedback == 'display.copying') return;
     final value = widget.text;
-    setState(() => feedback = '复制中');
+    setState(() => feedback = 'display.copying');
     String result;
     try {
       await Clipboard.setData(ClipboardData(text: value));
-      result = '已复制';
+      result = 'common.copied';
     } catch (_) {
-      result = '复制失败';
+      result = 'common.copyFailed';
     }
     if (mounted && widget.text == value && widget.copyable)
       setState(() => feedback = result);
@@ -59,6 +60,7 @@ class _PTextState extends State<PText> {
       PTextVariant.code => SakuraTypography.code,
     };
     final colors = Sakura.of(context);
+    final t = PuniyuLocalizations.of(context).t;
     final content = SelectionArea(
       child: Text(
         widget.text,
@@ -90,20 +92,22 @@ class _PTextState extends State<PText> {
                 child: PButton(
                   variant: PButtonVariant.ghost,
                   onPressed: () => setState(() => expanded = !expanded),
-                  child: Text(expanded ? '收起' : '展开'),
+                  child: Text(
+                    t(expanded ? 'common.collapse' : 'common.expand'),
+                  ),
                 ),
               ),
             if (widget.copyable)
               PButton(
                 variant: PButtonVariant.ghost,
                 onPressed: copy,
-                child: const Text('复制'),
+                child: Text(t('common.copy')),
               ),
             if (widget.copyable)
               Semantics(
                 liveRegion: true,
                 child: Text(
-                  feedback,
+                  feedback.isEmpty ? '' : t(feedback),
                   style: SakuraTypography.body
                       .of(context)
                       .copyWith(color: colors.foreground),

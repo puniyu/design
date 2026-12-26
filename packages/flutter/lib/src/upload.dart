@@ -3,6 +3,7 @@ import 'dart:ui' show SemanticsValidationResult;
 
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
@@ -24,16 +25,9 @@ class PUpload extends StatefulWidget {
   State<PUpload> createState() => _UploadState();
 }
 
-enum _UploadStatus {
-  pending('待上传'),
-  uploading('上传中'),
-  success('上传成功'),
-  failure('上传失败'),
-  cancelled('已取消');
+enum _UploadStatus { pending, uploading, success, failure, cancelled }
 
-  const _UploadStatus(this.label);
-  final String label;
-}
+typedef _Problem = String Function(PuniyuLocalizations);
 
 class _Entry {
   _Entry(this.file);
@@ -89,7 +83,7 @@ bool _accepts(XFile file, List<String> rules) {
 class _UploadState extends State<PUpload> {
   final choose = FocusNode();
   final entries = <_Entry>[];
-  List<String> errors = [];
+  List<_Problem> errors = [];
   bool selecting = false;
   int _revision = 0;
 
@@ -116,7 +110,7 @@ class _UploadState extends State<PUpload> {
   Future<void> _select() async {
     if (!mounted || selecting || widget.disabled) return;
     setState(() => selecting = true);
-    final problems = <String>[];
+    final problems = <_Problem>[];
     final revision = _revision;
     final added = <XFile>[];
     try {
@@ -136,23 +130,27 @@ class _UploadState extends State<PUpload> {
       for (final file in files) {
         if (!mounted || revision != _revision) return;
         if (!_accepts(file, rules)) {
-          problems.add('${file.name} 格式不支持，请选择 $accept');
+          problems.add(
+            (l) => l.t('upload.format', {'name': file.name, 'accept': accept}),
+          );
           continue;
         }
         try {
           if (limit != null && await file.length() > limit) {
-            problems.add('${file.name} 过大，请选择不超过 $limit 字节的文件');
+            problems.add(
+              (l) => l.t('upload.size', {'name': file.name, 'size': limit}),
+            );
             continue;
           }
         } catch (_) {
-          problems.add('${file.name} 无法读取，请重新选择');
+          problems.add((l) => l.t('upload.read', {'name': file.name}));
           continue;
         }
         added.add(file);
         if (!multiple) break;
       }
     } catch (_) {
-      problems.add('无法选择文件，请重试');
+      problems.add((l) => l.t('upload.pickFailed'));
     } finally {
       if (mounted) setState(() => selecting = false);
     }
@@ -214,6 +212,7 @@ class _UploadState extends State<PUpload> {
 
   @override
   Widget build(BuildContext context) {
+    final l = PuniyuLocalizations.of(context);
     final c = Sakura.of(context);
     Widget error(String text) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -235,7 +234,7 @@ class _UploadState extends State<PUpload> {
         spacing: 8,
         children: [
           Semantics(
-            hint: errors.join('\n'),
+            hint: errors.map((problem) => problem(l)).join('\n'),
             validationResult: errors.isEmpty
                 ? SemanticsValidationResult.none
                 : SemanticsValidationResult.invalid,
@@ -254,12 +253,12 @@ class _UploadState extends State<PUpload> {
                     (!widget.multiple && entries.any((e) => e.active != null)),
                 loading: selecting,
                 onPressed: _select,
-                child: const Text('选择文件'),
+                child: Text(l.t('upload.choose')),
               ),
             ),
           ),
           for (final message in errors)
-            Semantics(liveRegion: true, child: error(message)),
+            Semantics(liveRegion: true, child: error(message(l))),
           for (final entry in entries)
             Semantics(
               key: ObjectKey(entry),
@@ -273,34 +272,46 @@ class _UploadState extends State<PUpload> {
                 children: [
                   Text(entry.file.name),
                   entry.status == _UploadStatus.failure
-                      ? error(entry.status.label)
+                      ? error(l.t('upload.${entry.status.name}'))
                       : Text(
-                          entry.status.label,
+                          l.t('upload.${entry.status.name}'),
                           style: TextStyle(color: c.foregroundSecondary),
                         ),
                   if (entry.status != _UploadStatus.success)
-                    Semantics(
-                      label: entry.file.name,
-                      child: PButton(
-                        focusNode: entry.action,
-                        size: PSize.sm,
-                        disabled: widget.disabled,
-                        loading: entry.active != null,
-                        onPressed: () => _upload(entry),
-                        child: Text(
-                          entry.status == _UploadStatus.failure ? '重试' : '上传',
+                    PButton(
+                      focusNode: entry.action,
+                      size: PSize.sm,
+                      disabled: widget.disabled,
+                      loading: entry.active != null,
+                      onPressed: () => _upload(entry),
+                      child: Text(
+                        entry.status == _UploadStatus.failure
+                            ? l.t('common.retry')
+                            : l.t('upload.upload'),
+                        semanticsLabel: l.t(
+                          entry.status == _UploadStatus.failure
+                              ? 'upload.retryFile'
+                              : 'upload.uploadFile',
+                          {'name': entry.file.name},
                         ),
                       ),
                     ),
-                  Semantics(
-                    label: entry.file.name,
-                    child: PButton(
-                      focusNode: entry.dismiss,
-                      size: PSize.sm,
-                      variant: PButtonVariant.ghost,
-                      disabled: widget.disabled,
-                      onPressed: () => _dismiss(entry),
-                      child: Text(entry.active != null ? '取消' : '移除'),
+                  PButton(
+                    focusNode: entry.dismiss,
+                    size: PSize.sm,
+                    variant: PButtonVariant.ghost,
+                    disabled: widget.disabled,
+                    onPressed: () => _dismiss(entry),
+                    child: Text(
+                      entry.active != null
+                          ? l.t('common.cancel')
+                          : l.t('common.remove'),
+                      semanticsLabel: l.t(
+                        entry.active != null
+                            ? 'upload.cancelFile'
+                            : 'upload.removeFile',
+                        {'name': entry.file.name},
+                      ),
                     ),
                   ),
                 ],

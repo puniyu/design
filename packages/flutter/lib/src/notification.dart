@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'overlay/notice.dart';
@@ -20,7 +21,7 @@ class PNotification extends StatelessWidget {
   Widget build(BuildContext context) => TimedNotice(
     duration: duration,
     close: () => onClose?.call(),
-    label: '关闭通知',
+    label: PuniyuLocalizations.of(context).t('overlay.closeNotification'),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,

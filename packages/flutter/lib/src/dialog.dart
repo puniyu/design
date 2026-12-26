@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
@@ -250,7 +251,7 @@ class _PanelState extends State<_Panel> {
               ),
               PButton.icon(
                 focusNode: exit,
-                label: '关闭',
+                label: PuniyuLocalizations.of(context).t('common.close'),
                 icon: const Icon(Icons.close),
                 variant: PButtonVariant.ghost,
                 onPressed: widget.close,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'spinner.dart';
@@ -8,11 +9,13 @@ class PLoading extends StatelessWidget {
     super.key,
     required this.child,
     this.active = true,
-    this.label = '加载中',
-  });
+    String? label,
+  }) : _label = label;
   final Widget child;
   final bool active;
-  final String label;
+  final String? _label;
+  String get label =>
+      _label ?? PuniyuLocalizations.fallback.t('common.loading');
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -33,7 +36,7 @@ class PLoading extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.all(8),
-          child: PSpinner(label: label.isEmpty ? '加载中' : label),
+          child: PSpinner(label: _label),
         ),
       ],
     ],

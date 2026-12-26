@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'navigation.dart';
@@ -11,13 +12,15 @@ class PTabs<T> extends StatefulWidget {
     required this.items,
     required this.value,
     required this.onChanged,
-    this.label = '选项卡',
+    String? label,
     required this.panelBuilder,
-  });
+  }) : _label = label;
   final List<PNavigationItem<T>> items;
   final T value;
   final ValueChanged<T> onChanged;
-  final String label;
+  final String? _label;
+  String get label =>
+      _label ?? PuniyuLocalizations.fallback.t('navigation.tabs');
   final Widget Function(PNavigationItem<T>) panelBuilder;
   @override
   State<PTabs<T>> createState() => _PTabsState<T>();
@@ -26,6 +29,7 @@ class PTabs<T> extends StatefulWidget {
 class _PTabsState<T> extends State<PTabs<T>> with NavigationFocus<T, PTabs<T>> {
   @override
   Widget build(BuildContext context) {
+    final t = PuniyuLocalizations.of(context).t;
     void select(T value) {
       if (value != widget.value) widget.onChanged(value);
     }
@@ -56,7 +60,7 @@ class _PTabsState<T> extends State<PTabs<T>> with NavigationFocus<T, PTabs<T>> {
                 role: SemanticsRole.tabBar,
                 explicitChildNodes: true,
                 container: true,
-                label: widget.label,
+                label: widget._label ?? t('navigation.tabs'),
                 child: Row(
                   spacing: 4,
                   children: [

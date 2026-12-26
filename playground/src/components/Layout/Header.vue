@@ -9,8 +9,8 @@ import ThemeSwitch from './ThemeSwitch.vue'
     <div class="container brand">
       <img :src="sakura" alt="" width="32" height="32">
       <strong>Puniyu Design</strong>
-      <span>{{ t('游乐场', 'Playground', '遊樂場', 'プレイグラウンド') }}</span>
-      <select v-model="locale" :aria-label="t('语言', 'Language', '語言', '言語')">
+      <span>{{ t('playground') }}</span>
+      <select v-model="locale" :aria-label="t('language')">
         <option value="zh-CN">简体中文</option>
         <option value="en-US">English</option>
         <option value="zh-TW">繁體中文</option>

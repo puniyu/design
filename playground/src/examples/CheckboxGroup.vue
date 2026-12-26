@@ -5,14 +5,15 @@ export const meta = { title: '复选框组', group: '表单', order: 78, custom:
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PCheckboxGroup } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
 const items = [
-  { value: 0, label: '邮件' },
-  { value: 1, label: '短信', disabled: true },
-  { value: 2, label: '站内信' },
+  { value: 0, get label() { return demo('邮件') } },
+  { value: 1, get label() { return demo('短信') }, disabled: true },
+  { value: 2, get label() { return demo('站内信') } },
 ]
 const presets = ['邮件', '邮件和站内信', '全不选', '禁用'] as const
 const value = ref<number[]>([0])
@@ -34,17 +35,17 @@ const setupCode = computed(() => `import { ref } from 'vue'
 const items = ${tokens.value.items}
 const value = ref<number[]>(${tokens.value.value})`)
 
-const example = computed(() => `<PCheckboxGroup v-model="value" :items="items" name="notify" aria-label="通知方式"${tokens.value.attrs} />`)
+const example = computed(() => `<PCheckboxGroup v-model="value" :items="items" name="notify" aria-label="${demo('通知方式')}"${tokens.value.attrs} />`)
 </script>
 
 <template>
   <Playground v-model:values="values" :controls="{ size: sizes, disabled: false }"
     :tokens="tokens" :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
-      <PCheckboxGroup v-model="value" :items="items" name="notify" aria-label="通知方式" v-bind="values" />
+      <PCheckboxGroup v-model="value" :items="items" name="notify" :aria-label="demo('通知方式')" v-bind="values" />
     </template>
     <template #presets>
-      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
     </template>
   </Playground>
 </template>

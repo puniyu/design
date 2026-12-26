@@ -1,3 +1,5 @@
+export 'package:puniyu_i18n/puniyu_i18n.dart' show PuniyuLocalizations;
+
 export 'src/alert.dart' show PAlert, PFeedbackStatus;
 export 'src/autocomplete.dart' show PAutocomplete;
 export 'src/avatar.dart' show PAvatar;

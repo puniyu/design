@@ -1,10 +1,11 @@
 [workspace]
 resolver = "3"
-members = ["packages/styles", "packages/nsh"]
+members = ["packages/i18n", "packages/styles", "packages/nsh"]
 
 [workspace.package]
 edition = "2024"
 version = "0.1.0"
 
 [workspace.dependencies]
+puniyu-i18n = { path = "packages/i18n" }
 puniyu-styles = { path = "packages/styles" }

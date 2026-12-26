@@ -1,16 +1,19 @@
+import { useI18n } from '../i18n'
 import { useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { PTree, type TreeItem } from '../Tree/Tree'
 import { useFloating } from '../overlay/useFloating'
 import { type Value } from '../types'
 import { type Field, classes } from '../controlProps'
 
-export function PTreeSelect<T extends Value>({ items, value, onValueChange, disabled, required, label = '树形选择',
+export function PTreeSelect<T extends Value>({ items, value, onValueChange, disabled, required, label: customLabel,
   size = 'md', name, form, className, ref, onClick, onKeyDown, ...props }: Omit<Field, 'value' | 'defaultValue'> & {
   items: readonly TreeItem<T>[]
   value?: T
   onValueChange?: (value: T) => void
   label?: string
 }) {
+  const { t } = useI18n()
+  const label = customLabel ?? t('select.tree')
   const id = useId()
   const trigger = useRef<HTMLInputElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -29,8 +32,8 @@ export function PTreeSelect<T extends Value>({ items, value, onValueChange, disa
   const selected = find(items)
   useLayoutEffect(() => { setOpen(false) }, [disabled])
   useLayoutEffect(() => {
-    trigger.current?.setCustomValidity(required && !selected ? '请选择选项' : '')
-  }, [required, selected])
+    trigger.current?.setCustomValidity(required && !selected ? t('select.required') : '')
+  }, [required, selected, t])
   useLayoutEffect(() => {
     const tree = panel.current?.querySelector<HTMLElement>('[role=tree]')
     if (tree) {
@@ -40,7 +43,7 @@ export function PTreeSelect<T extends Value>({ items, value, onValueChange, disa
   }, [open, id])
 
   return <div className="p-select-wrap" data-size={size}>
-    <input aria-label={label} {...props} ref={trigger} className={classes('p-select p-tree-select', className)} data-size={size}
+    <input aria-label={label} placeholder={t('common.select')} {...props} ref={trigger} className={classes('p-select p-tree-select', className)} data-size={size}
       disabled={disabled} form={form} aria-required={required} value={selected?.label ?? ''} inputMode="none"
       autoComplete="off" role="combobox" aria-haspopup="tree" aria-expanded={open} aria-controls={open ? id : undefined}
       onMouseDown={event => {

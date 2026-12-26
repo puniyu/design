@@ -1,3 +1,4 @@
+use crate::i18n::{t, tr};
 use crate::navigation::control;
 use crate::{paint, styles::color::*};
 use nsh_core::prelude::*;
@@ -9,8 +10,8 @@ pub use column::TableColumn;
 pub struct Table<T> {
     rows: Vec<T>,
     columns: Vec<TableColumn<T>>,
-    label: String,
-    empty: String,
+    label: Reactive<SharedString>,
+    empty: Reactive<SharedString>,
 }
 pub fn table<T>(
     rows: impl IntoIterator<Item = T>,
@@ -19,17 +20,17 @@ pub fn table<T>(
     Table {
         rows: rows.into_iter().collect(),
         columns: columns.into_iter().collect(),
-        label: "数据表格".into(),
-        empty: "暂无数据".into(),
+        label: (|| t("table.label")).into_reactive(),
+        empty: (|| t("table.empty")).into_reactive(),
     }
 }
 impl<T> Table<T> {
     pub fn label(mut self, v: impl Into<String>) -> Self {
-        self.label = v.into();
+        self.label = v.into().into_reactive();
         self
     }
     pub fn empty(mut self, v: impl Into<String>) -> Self {
-        self.empty = v.into();
+        self.empty = v.into().into_reactive();
         self
     }
 }
@@ -84,15 +85,12 @@ impl<T: 'static> IntoElement for Table<T> {
                         .map(|(_, asc)| asc)
                 };
                 let label = move || {
-                    format!(
-                        "{}，{}",
-                        name,
-                        match direction() {
-                            Some(true) => "升序",
-                            Some(false) => "降序",
-                            None => "未排序",
-                        }
-                    )
+                    let value = t(match direction() {
+                        Some(true) => "table.ascending",
+                        Some(false) => "table.descending",
+                        None => "table.unsorted",
+                    });
+                    tr("table.cell", &[("label", &name), ("value", &value)])
                 };
                 cell = cell.child(
                     control(label, false, false)
@@ -150,7 +148,11 @@ impl<T: 'static> IntoElement for Table<T> {
                     line = line.child(
                         view()
                             .role(AccessibilityRole::Cell)
-                            .label(format!("{}，{}", column.label, value))
+                            .label({
+                                let label = column.label.clone();
+                                let value = value.to_string();
+                                move || tr("table.cell", &[("label", &label), ("value", &value)])
+                            })
                             .w(px(*width))
                             .flex_grow(1.)
                             .py(px(8.))
@@ -176,9 +178,9 @@ impl<T: 'static> IntoElement for Table<T> {
                 .child(body),
         )
         .axis(ScrollAxis::Horizontal)
-        .label(label)
         .max_height(f32::MAX)
         .build()
+        .label(label)
         .on_layout(move |bounds: &Bounds<Points>| viewport.set(bounds.size.width))
         .into_element()
     }

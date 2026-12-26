@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'option.dart';
@@ -10,18 +11,22 @@ class PCascader<T> extends StatelessWidget {
     required this.options,
     required this.value,
     required this.onChanged,
-    this.label = '级联选择',
+    String? label,
     this.size = PSize.md,
     this.disabled = false,
-  });
+  }) : _label = label;
   final List<POption<T>> options;
   final List<T> value;
   final ValueChanged<List<T>> onChanged;
-  final String label;
+  final String? _label;
+  String get label =>
+      _label ?? PuniyuLocalizations.fallback.t('select.cascader');
   final PSize size;
   final bool disabled;
   @override
   Widget build(BuildContext context) {
+    final t = PuniyuLocalizations.of(context).t;
+    final label = _label ?? t('select.cascader');
     final levels = <Widget>[];
     var choices = options;
     do {
@@ -32,11 +37,11 @@ class PCascader<T> extends StatelessWidget {
       levels.add(
         SelectField<T?>(
           options: [
-            POption<T?>(value: null, label: '请选择'),
+            POption<T?>(value: null, label: t('common.select')),
             ...choices,
           ],
           selected: [chosen?.value],
-          label: '$label 第${level + 1}级',
+          label: t('select.level', {'label': label, 'level': level + 1}),
           size: size,
           disabled: disabled,
           onPick: (next) =>

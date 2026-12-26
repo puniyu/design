@@ -4,12 +4,15 @@
   "private": true,
   "type": "module",
   "files": [
-    "packages/shared/cron.ts",
+    "packages/i18n/src/*.ts",
+    "packages/i18n/locales/*.json",
+    "packages/i18n/locales/*.json.d.ts",
     "packages/vue/src",
     "packages/react/src",
     "packages/styles/**/*.scss"
   ],
   "exports": {
+    "./i18n": "./packages/i18n/src/index.ts",
     "./vue": "./packages/vue/src/index.ts",
     "./react": "./packages/react/src/index.ts",
     "./style.scss": "./packages/styles/index.scss"

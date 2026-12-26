@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, shallowRef } from 'vue'
 import PAlert from '../Alert/Alert.vue'
 import PButton from '../Button/Button.vue'
+import { useI18n } from '../i18n'
 import { registerToastHost, type ToastOptions } from './toast'
 
 type Notice = {
@@ -11,6 +12,7 @@ type Notice = {
   target: HTMLElement
 }
 
+const { t } = useI18n()
 const current = shallowRef<Notice>()
 const queue: Notice[] = []
 let unregister: (() => void) | undefined
@@ -73,7 +75,7 @@ onBeforeUnmount(() => {
     <div class="p-toast" @mouseenter="hovered = true; pause()" @mouseleave="hovered = false; resume()"
       @focusin="focused = true; pause()" @focusout="focused = false; resume()">
       <PAlert :type="current.type">{{ current.message }}</PAlert>
-      <PButton variant="ghost" size="sm" aria-label="关闭提示" @click="dismiss">
+      <PButton variant="ghost" size="sm" :aria-label="t('overlay.closeToast')" @click="dismiss">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M6 6l12 12M18 6 6 18" />
         </svg>

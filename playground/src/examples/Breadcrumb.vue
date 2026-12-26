@@ -5,10 +5,11 @@ export const meta = { title: '面包屑', group: '导航', order: 192 } satisfie
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { ref } from 'vue'
 import { PBreadcrumb, PButton } from '@puniyu/design/vue'
 
-const path = [{ label: '工作区' }, { label: '文章' }, { label: '春日随笔' }]
+const path = [{ get label() { return demo('工作区') } }, { get label() { return demo('文章') } }, { get label() { return demo('春日随笔') } }]
 const depth = ref(path.length)
 </script>
 
@@ -19,7 +20,7 @@ const depth = ref(path.length)
     </template>
   </PBreadcrumb>
   <PButton v-if="depth < path.length" variant="secondary" @click="depth++">
-    打开{{ path[depth]?.label }}
+    {{ demo('打开') }} {{ path[depth]?.label }}
   </PButton>
 </template>
 

@@ -1,3 +1,4 @@
+export { createI18n, useI18n } from './i18n'
 export { default as PAlert } from './Alert/Alert.vue'
 export { default as PAutocomplete } from './Autocomplete/Autocomplete.vue'
 export { default as PAvatar } from './Avatar/Avatar.vue'

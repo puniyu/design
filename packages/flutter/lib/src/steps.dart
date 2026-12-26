@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 
 import 'navigation.dart';
 
@@ -8,13 +9,15 @@ class PSteps<T> extends StatefulWidget {
     required this.items,
     required this.value,
     required this.onChanged,
-    this.label = '步骤',
+    String? label,
     this.itemBuilder,
-  });
+  }) : _label = label;
   final List<PNavigationItem<T>> items;
   final T value;
   final ValueChanged<T> onChanged;
-  final String label;
+  final String? _label;
+  String get label =>
+      _label ?? PuniyuLocalizations.fallback.t('navigation.steps');
   final Widget Function(PNavigationItem<T>)? itemBuilder;
   @override
   State<PSteps<T>> createState() => _PStepsState<T>();
@@ -24,6 +27,7 @@ class _PStepsState<T> extends State<PSteps<T>>
     with NavigationFocus<T, PSteps<T>> {
   @override
   Widget build(BuildContext context) {
+    final t = PuniyuLocalizations.of(context).t;
     void select(T value) {
       if (value != widget.value) widget.onChanged(value);
     }
@@ -41,7 +45,7 @@ class _PStepsState<T> extends State<PSteps<T>>
       select: select,
       child: Semantics(
         container: true,
-        label: widget.label,
+        label: widget._label ?? t('navigation.steps'),
         child: Padding(
           padding: const EdgeInsets.all(4),
           child: Wrap(
@@ -78,7 +82,9 @@ class _PStepsState<T> extends State<PSteps<T>>
                           ),
                           child: Text(
                             index < current ? '✓' : '${index + 1}',
-                            semanticsLabel: index < current ? '已完成' : null,
+                            semanticsLabel: index < current
+                                ? t('navigation.completed')
+                                : null,
                           ),
                         ),
                       ),

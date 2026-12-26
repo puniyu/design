@@ -1,3 +1,4 @@
+export { I18nProvider, useI18n } from './i18n'
 export { PButton } from './Button/Button'
 export { PButtonGroup } from './ButtonGroup/ButtonGroup'
 export { PCron } from './Cron/Cron'

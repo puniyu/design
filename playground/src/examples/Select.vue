@@ -5,15 +5,16 @@ export const meta = { title: '选择器', group: '表单', order: 70, custom: tr
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PSelect } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
 const options = [5, 15, 30, 60]
 const presets = ['5 分钟', '30 分钟', '禁用', '可搜索', '多选'] as const
-const choices = [0, ...options].map(value => ({
-  value, label: value ? `提前 ${value} 分钟` : '准时', disabled: value === 15,
-}))
+const choices = computed(() => [0, ...options].map(value => ({
+  value, label: value ? demo(`提前 ${value} 分钟`) : demo('准时'), disabled: value === 15,
+})))
 const mode = ref<typeof presets[number]>(presets[0])
 const multiple = computed(() => mode.value === '多选')
 const custom = computed(() => multiple.value || mode.value === '可搜索')
@@ -30,23 +31,23 @@ function reset(preset: typeof presets[number] = presets[0]) {
 
 const tokens = computed<Record<string, string>>(() => ({
   attrs: ` size="${values.value.size}"${values.value.disabled ? ' disabled' : ''}`,
-  options: JSON.stringify(custom.value ? choices : options),
+  options: JSON.stringify(custom.value ? choices.value : options),
   minutes: String(minutes.value),
   reminders: JSON.stringify(reminders.value),
 }))
 
 const setupCode = computed(() => `import { ref } from 'vue'
 
-const options = ${JSON.stringify(custom.value ? choices : options)}
+const options = ${JSON.stringify(custom.value ? choices.value : options)}
 const minutes = ref<number${multiple.value ? '[]' : ''}>(${JSON.stringify(multiple.value ? reminders.value : minutes.value)})`)
 
 const example = computed(() => {
   const attrs = formAttrs(values.value)
-  if (custom.value) return `<label for="reminder">提醒时间</label>
-<PSelect id="reminder" v-model="minutes" :options="options" searchable${multiple.value ? ' multiple' : ''} placeholder="选择提醒时间"${attrs} />`
-  return `<label>提醒时间
+  if (custom.value) return `<label for="reminder">${demo('提醒时间')}</label>
+<PSelect id="reminder" v-model="minutes" :options="options" searchable${multiple.value ? ' multiple' : ''} placeholder="${demo('选择提醒时间')}"${attrs} />`
+  return `<label>${demo('提醒时间')}
   <PSelect v-model="minutes"${attrs}>
-    <option v-for="option in options" :key="option" :value="option">提前 {{ option }} 分钟</option>
+    <option v-for="option in options" :key="option" :value="option">${demo('提前')} {{ option }} ${demo('分钟')}</option>
   </PSelect>
 </label>`
 })
@@ -58,19 +59,19 @@ const example = computed(() => {
     :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
       <div v-if="custom" class="reminder-demo">
-        <label for="reminder">提醒时间</label>
+        <label for="reminder">{{ demo('提醒时间') }}</label>
         <PSelect v-if="multiple" id="reminder" v-model="reminders" :options="choices" searchable multiple
-          placeholder="选择提醒时间" v-bind="values" />
-        <PSelect v-else id="reminder" v-model="minutes" :options="choices" searchable placeholder="选择提醒时间" v-bind="values" />
+          :placeholder="demo('选择提醒时间')" v-bind="values" />
+        <PSelect v-else id="reminder" v-model="minutes" :options="choices" searchable :placeholder="demo('选择提醒时间')" v-bind="values" />
       </div>
-      <label v-else class="reminder-demo">提醒时间
+      <label v-else class="reminder-demo">{{ demo('提醒时间') }}
         <PSelect v-model="minutes" v-bind="values">
-          <option v-for="option in options" :key="option" :value="option">提前 {{ option }} 分钟</option>
+          <option v-for="option in options" :key="option" :value="option">{{ demo('提前') }} {{ option }} {{ demo('分钟') }}</option>
         </PSelect>
       </label>
     </template>
     <template #presets>
-      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
     </template>
   </Playground>
 </template>

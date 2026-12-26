@@ -1,3 +1,4 @@
+import { locale } from '@/locale'
 import type { Values } from './definePlayground'
 
 export function dartString(value: string) {
@@ -49,11 +50,18 @@ ${declarations.replace(/^/gm, '  ')}
 )` : expression
   const child = parts.length ? 'const Example()' : widget.replaceAll('\n', '\n        ')
   const asyncImport = /\b(?:Timer|Completer|StreamController|StreamSubscription|unawaited)\b/.test(source) ? "import 'dart:async';\n\n" : ''
+  const [language, region] = locale.value.split('-')
   const full = `${asyncImport}import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_design/puniyu_design.dart';
 
 void main() {
   runApp(MaterialApp(
+    locale: const Locale('${language}', '${region}'),
+    supportedLocales: PuniyuLocalizations.supportedLocales,
+    localizationsDelegates: const [
+      PuniyuLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
     darkTheme: ThemeData.dark(),
     home: Scaffold(
       body: Center(

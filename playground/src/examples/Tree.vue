@@ -5,28 +5,29 @@ export const meta = { title: '树形控件', group: '展示', order: 113 } satis
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { ref } from 'vue'
 import { PTree } from '@puniyu/design/vue'
 
 const selected = ref<string | number | undefined>('草稿')
 const expanded = ref<(string | number)[]>(['文章'])
 const items = [
-  { value: '文章', label: '文章', children: [
-    { value: '草稿', label: '草稿' },
-    { value: '已发布', label: '已发布', children: [
-      { value: '旅行', label: '旅行' },
-      { value: '日常', label: '日常' },
+  { value: '文章', get label() { return demo('文章') }, children: [
+    { value: '草稿', get label() { return demo('草稿') } },
+    { value: '已发布', get label() { return demo('已发布') }, children: [
+      { value: '旅行', get label() { return demo('旅行') } },
+      { value: '日常', get label() { return demo('日常') } },
     ] },
   ] },
-  { value: '收藏', label: '收藏' },
-  { value: '归档', label: '归档', disabled: true },
+  { value: '收藏', get label() { return demo('收藏') } },
+  { value: '归档', get label() { return demo('归档') }, disabled: true },
 ]
 </script>
 
 <template>
   <div class="sample">
-    <PTree v-model="selected" v-model:expanded="expanded" :items label="文章目录" />
-    <output>当前目录 · {{ selected }}</output>
+    <PTree v-model="selected" v-model:expanded="expanded" :items :label="demo('文章目录')" />
+    <output>{{ demo('当前目录 ·') }} {{ selected === undefined ? '' : demo(String(selected)) }}</output>
   </div>
 </template>
 

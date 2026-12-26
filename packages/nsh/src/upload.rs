@@ -1,4 +1,5 @@
-use crate::{Size, Variant, button, paint, styles::color::*};
+use crate::i18n::{localized_button, t, tr};
+use crate::{Size, Variant, paint, styles::color::*};
 use nsh_core::picker::{FilePickRequest, PickedFile, PickedStatus};
 use nsh_core::{LiveRegion, prelude::*};
 use std::rc::Rc;
@@ -67,10 +68,30 @@ enum Status {
     Failed(String),
     Cancelled,
 }
+#[derive(Clone, PartialEq)]
+enum Problem {
+    Format(String, String),
+    Size(String, u64),
+    Read(String),
+}
+impl Problem {
+    fn message(&self) -> String {
+        match self {
+            Self::Format(name, accept) => {
+                tr("upload.format", &[("name", name), ("accept", accept)])
+            }
+            Self::Size(name, size) => tr(
+                "upload.size",
+                &[("name", name), ("size", &size.to_string())],
+            ),
+            Self::Read(name) => tr("upload.read", &[("name", name)]),
+        }
+    }
+}
 impl IntoElement for Upload {
     fn into_element(self) -> AnyElement {
         let entries = signal(Vec::<(u64, PickedFile)>::new());
-        let errors = signal(String::new());
+        let errors = signal(Vec::<Problem>::new());
         let next = signal(0u64);
         let busy = signal(0usize);
         let disabled = computed(move || self.disabled.get());
@@ -80,7 +101,7 @@ impl IntoElement for Upload {
             picker = picker.max_size(size)
         }
         let accept = self.accept.to_ascii_lowercase();
-        let choose = button("选择文件")
+        let choose = localized_button("upload.choose")
             .variant(Variant::Secondary)
             .disabled(blocked)
             .on_press(move || {
@@ -98,16 +119,13 @@ impl IntoElement for Upload {
                     let mut selected = Vec::new();
                     for file in files {
                         if !accepts(&accept, &file) {
-                            messages.push(format!("{} 格式不支持，请选择 {}", file.name, accept))
+                            messages.push(Problem::Format(file.name.to_string(), accept.clone()))
                         } else if let Some(size) = self.max_size
                             && file.len > size
                         {
-                            messages.push(format!(
-                                "{} 过大，请选择不超过 {} 字节的文件",
-                                file.name, size
-                            ))
+                            messages.push(Problem::Size(file.name.to_string(), size))
                         } else if file.status != PickedStatus::Read {
-                            messages.push(format!("{} 无法读取", file.name))
+                            messages.push(Problem::Read(file.name.to_string()))
                         } else {
                             let id = next.get();
                             next.set(id + 1);
@@ -117,7 +135,7 @@ impl IntoElement for Upload {
                             }
                         }
                     }
-                    errors.set(messages.join("\n"));
+                    errors.set(messages);
                     if !selected.is_empty() {
                         entries.update(|items| {
                             if !self.multiple {
@@ -169,11 +187,13 @@ impl IntoElement for Upload {
                     .child(text(name).text_color(paint(FOREGROUND)))
                     .child(
                         text(move || match status.get() {
-                            Status::Pending => "待上传".to_string(),
-                            Status::Running => "上传中".into(),
-                            Status::Success => "上传成功".into(),
-                            Status::Failed(message) => format!("上传失败 {message}"),
-                            Status::Cancelled => "已取消".into(),
+                            Status::Pending => t("upload.pending"),
+                            Status::Running => t("upload.uploading"),
+                            Status::Success => t("upload.success"),
+                            Status::Failed(message) => {
+                                tr("upload.failureDetail", &[("message", &message)])
+                            }
+                            Status::Cancelled => t("upload.cancelled"),
                         })
                         .text_color(move || {
                             paint(if matches!(status.get(), Status::Failed(_)) {
@@ -184,14 +204,15 @@ impl IntoElement for Upload {
                         }),
                     )
                     .child(dynamic(move || {
-                        let label = match status.get() {
+                        let (label, action) = match status.get() {
                             Status::Success => return None,
-                            Status::Failed(_) => "重试",
-                            _ => "上传",
+                            Status::Failed(_) => ("common.retry", "upload.retryFile"),
+                            _ => ("upload.upload", "upload.uploadFile"),
                         };
+                        let name = name_for_upload.clone();
                         Some(
-                            button(label)
-                                .aria_label(format!("{label} {name_for_upload}"))
+                            localized_button(label)
+                                .reactive_aria_label(move || tr(action, &[("name", &name)]))
                                 .size(Size::Sm)
                                 .disabled(disabled)
                                 .loading(running)
@@ -199,10 +220,15 @@ impl IntoElement for Upload {
                         )
                     }))
                     .child(dynamic(move || {
-                        let label = if running() { "取消" } else { "移除" };
+                        let (label, action) = if running() {
+                            ("common.cancel", "upload.cancelFile")
+                        } else {
+                            ("common.remove", "upload.removeFile")
+                        };
                         let cancel = cancel.clone();
-                        button(label)
-                            .aria_label(format!("{label} {name_for_remove}"))
+                        let name = name_for_remove.clone();
+                        localized_button(label)
+                            .reactive_aria_label(move || tr(action, &[("name", &name)]))
                             .size(Size::Sm)
                             .variant(Variant::Ghost)
                             .disabled(disabled)
@@ -224,14 +250,21 @@ impl IntoElement for Upload {
             .gap(px(8.))
             .child(choose)
             .child(
-                text(move || errors.get())
-                    .text_color(paint(DANGER_FOREGROUND))
-                    .accessibility_live_region(|| LiveRegion::Assertive),
+                text(move || {
+                    errors
+                        .get()
+                        .iter()
+                        .map(Problem::message)
+                        .collect::<Vec<_>>()
+                        .join("\n")
+                })
+                .text_color(paint(DANGER_FOREGROUND))
+                .accessibility_live_region(|| LiveRegion::Assertive),
             )
             .child(
                 view()
                     .role(AccessibilityRole::Group)
-                    .label("已选文件")
+                    .label(|| t("upload.selected"))
                     .gap(px(8.))
                     .accessibility_live_region(|| LiveRegion::Polite)
                     .child(rows),

@@ -1,12 +1,16 @@
-use crate::{Size, Variant, button, date_picker, paint, styles::color::*};
+use crate::{
+    Size, Variant, date_picker,
+    i18n::{locale, localized_button, t, tr},
+    paint,
+    styles::color::*,
+};
 use nsh_core::{LiveRegion, prelude::*};
 
 pub struct DateRangePicker {
     start: Signal<String>,
     end: Signal<String>,
-    start_label: String,
-    end_label: String,
-    clear_label: String,
+    start_label: Option<String>,
+    end_label: Option<String>,
     size: Size,
     disabled: Reactive<bool>,
     readonly: Reactive<bool>,
@@ -17,9 +21,8 @@ pub fn date_range_picker(start: Signal<String>, end: Signal<String>) -> DateRang
     DateRangePicker {
         start,
         end,
-        start_label: "开始日期".into(),
-        end_label: "结束日期".into(),
-        clear_label: "清空".into(),
+        start_label: None,
+        end_label: None,
         size: Size::Md,
         disabled: false.into_reactive(),
         readonly: false.into_reactive(),
@@ -29,15 +32,11 @@ pub fn date_range_picker(start: Signal<String>, end: Signal<String>) -> DateRang
 }
 impl DateRangePicker {
     pub fn start_label(mut self, value: impl Into<String>) -> Self {
-        self.start_label = value.into();
+        self.start_label = Some(value.into());
         self
     }
     pub fn end_label(mut self, value: impl Into<String>) -> Self {
-        self.end_label = value.into();
-        self
-    }
-    pub fn clear_label(mut self, value: impl Into<String>) -> Self {
-        self.clear_label = value.into();
+        self.end_label = Some(value.into());
         self
     }
     pub fn min(mut self, value: impl Into<String>) -> Self {
@@ -67,16 +66,19 @@ impl IntoElement for DateRangePicker {
         let end = self.end;
         let disabled = computed(move || self.disabled.get());
         let readonly = computed(move || self.readonly.get());
-        let field = |label: String, value| {
+        let field = |label: Option<String>, key: &'static str, value| {
+            let name = label.clone().unwrap_or_default();
+            let label = move || label.clone().unwrap_or_else(|| t(key));
             view()
                 .w(px(200.))
                 .max_w_full()
                 .flex_grow(1.)
                 .gap(px(6.))
-                .child(text(label.clone()).text_color(paint(FOREGROUND)))
+                .child(text(label).text_color(paint(FOREGROUND)))
                 .child(
                     date_picker(value)
-                        .label(label)
+                        .label(name)
+                        .localized_label(key)
                         .size(self.size)
                         .min(self.min.clone())
                         .max(self.max.clone())
@@ -90,10 +92,10 @@ impl IntoElement for DateRangePicker {
             .flex_wrap()
             .items_end()
             .gap(px(8.))
-            .child(field(self.start_label, start))
-            .child(field(self.end_label, end))
+            .child(field(self.start_label, "date.start", start))
+            .child(field(self.end_label, "date.end", end))
             .child(
-                button(self.clear_label)
+                localized_button("common.clear")
                     .size(self.size)
                     .variant(Variant::Secondary)
                     .disabled(move || {
@@ -114,9 +116,20 @@ impl IntoElement for DateRangePicker {
                     .iter()
                     .any(|v| !v.is_empty() && (*v < &self.min || *v > &self.max))
             {
-                format!("请选择 {} 至 {} 之间的日期", self.min, self.max)
+                let display = |date: &str| {
+                    let parts: Vec<_> = date.split('-').collect();
+                    match parts.as_slice() {
+                        [y, m, d] if locale().as_str() == "en-US" => format!("{m}/{d}/{y}"),
+                        [y, m, d] => format!("{y}/{m}/{d}"),
+                        _ => date.to_owned(),
+                    }
+                };
+                tr(
+                    "date.range",
+                    &[("min", &display(&self.min)), ("max", &display(&self.max))],
+                )
             } else if !b.is_empty() && a > b {
-                "结束日期不能早于开始日期".into()
+                t("date.order")
             } else {
                 String::new()
             }

@@ -5,6 +5,7 @@ export const meta = { title: '分页', group: '导航', order: 191 } satisfies P
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { ref } from 'vue'
 import { PPagination } from '@puniyu/design/vue'
 
@@ -14,9 +15,9 @@ const total = ref<number | string>(86)
 
 <template>
   <div class="sample">
-    <label>文章总数 <input v-model="total" type="number" min="0" max="999" /></label>
+    <label>{{ demo('文章总数') }} <input v-model="total" type="number" min="0" max="999" /></label>
     <PPagination v-model="page" :total="Number(total)" :page-size="10" />
-    <output>第 {{ page }} 页</output>
+    <output>{{ demo('第页前缀') }} {{ page }} {{ demo('页') }}</output>
   </div>
 </template>
 

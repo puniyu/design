@@ -5,6 +5,7 @@ export const meta = { title: '骨架屏', group: '反馈', order: 153 } satisfie
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { ref } from 'vue'
 import { PSkeleton, PButton } from '@puniyu/design/vue'
 
@@ -18,10 +19,10 @@ const loading = ref(true)
         <PSkeleton circle />
         <PSkeleton :lines="3" radius="4px" />
       </div>
-      <div v-else>小林 · 今天分享了《春日散步路线》</div>
+      <div v-else>{{ demo('小林 · 今天分享了《春日散步路线》') }}</div>
     </div>
-    <span role="status">{{ loading ? '正在加载动态…' : '动态已加载' }}</span>
-    <PButton @click="loading = !loading">{{ loading ? '完成加载' : '重新加载' }}</PButton>
+    <span role="status">{{ loading ? demo('正在加载动态…') : demo('动态已加载') }}</span>
+    <PButton @click="loading = !loading">{{ loading ? demo('完成加载') : demo('重新加载') }}</PButton>
   </div>
 </template>
 

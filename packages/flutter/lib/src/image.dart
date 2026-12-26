@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
@@ -88,7 +89,10 @@ class _PImageState extends State<PImage> {
                       child: Semantics(
                         header: true,
                         child: Text(
-                          alt.isEmpty ? '图片预览' : alt,
+                          alt.isEmpty
+                              ? PuniyuLocalizations.of(context)
+                                    .t('image.preview')
+                              : alt,
                           style:
                               Sakura.textStyle(
                                 context,
@@ -101,7 +105,12 @@ class _PImageState extends State<PImage> {
                         ),
                       ),
                     ),
-                    const CloseButton(),
+                    IconButton(
+                      tooltip: PuniyuLocalizations.of(context)
+                          .t('common.close'),
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: const CloseButtonIcon(),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -147,7 +156,14 @@ class _PImageState extends State<PImage> {
           size: 14,
           height: 1.5,
         ).copyWith(color: c.foregroundSecondary, fontWeight: FontWeight.w400),
-        child: widget.fallback ?? Text('${widget.alt} 图片加载失败'),
+        child:
+            widget.fallback ??
+            Text(
+              widget.alt.isEmpty
+                  ? PuniyuLocalizations.of(context).t('image.failed')
+                  : PuniyuLocalizations.of(context)
+                        .t('image.failedAlt', {'alt': widget.alt}),
+            ),
       ),
     );
     if (source == null) return failure();
@@ -165,7 +181,10 @@ class _PImageState extends State<PImage> {
         final picture = ClipRRect(borderRadius: Sakura.radius, child: child);
         if (!widget.preview || frame == null) return picture;
         return Semantics(
-          label: '预览图片 ${widget.alt}',
+          label: widget.alt.isEmpty
+              ? PuniyuLocalizations.of(context).t('image.preview')
+              : PuniyuLocalizations.of(context)
+                    .t('image.previewAlt', {'alt': widget.alt}),
           child: TextButton(
             clipBehavior: Clip.none,
             onPressed: open,

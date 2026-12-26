@@ -5,6 +5,7 @@ export const meta = { title: '提示', group: '反馈', order: 120, custom: true
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { PAlert } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
@@ -17,7 +18,7 @@ const messages = {
 </script>
 
 <template>
-  <Playground :component="PAlert" :controls="{ type: Object.keys(messages) }" :content="({ type }) => messages[type as keyof typeof messages]" />
+  <Playground :component="PAlert" :controls="{ type: Object.keys(messages) }" :content="({ type }) => demo(messages[type as keyof typeof messages])" />
 </template>
 
 <example framework="react">

@@ -73,7 +73,12 @@ impl Statistic {
         } else {
             frac
         };
-        let locale = self.locale.replace('_', "-").to_ascii_lowercase();
+        let locale = if self.locale.is_empty() {
+            crate::i18n::locale().as_str()
+        } else {
+            &self.locale
+        };
+        let locale = locale.replace('_', "-").to_ascii_lowercase();
         let (language, region) = locale.split_once('-').unwrap_or((&locale, ""));
         let (group, decimal) = match (language, region) {
             ("de" | "it" | "en", "ch") => ('\'', '.'),
@@ -119,18 +124,18 @@ impl Statistic {
     }
 }
 impl IntoElement for Statistic {
-    fn into_element(self) -> AnyElement {
-        let formatted = self.formatted();
-        let value = if let Some(render) = self.render {
-            render(formatted, self.value)
+    fn into_element(mut self) -> AnyElement {
+        let label = std::mem::take(&mut self.label);
+        let value = if let Some(render) = self.render.take() {
+            render(self.formatted(), self.value)
         } else {
-            text(formatted).into_element()
+            text(move || self.formatted()).into_element()
         };
         view()
             .role(AccessibilityRole::Group)
             .gap(px(4.))
             .child(
-                text(self.label)
+                text(label)
                     .text_size(px(font::LABEL_SIZE))
                     .line_height(px(font::LABEL_SIZE * font::LABEL_LINE_HEIGHT))
                     .font_weight(FontWeight::MEDIUM)

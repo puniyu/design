@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { useState, type ReactNode } from 'react'
 import { type Value } from '../types'
 
@@ -9,7 +10,7 @@ export interface TableColumn<T> {
 }
 
 export function PTable<K extends string, T extends Record<K, Value>>({
-  rows, columns, rowKey, label = '数据表格', renderCell, empty = '暂无数据',
+  rows, columns, rowKey, label, renderCell, empty,
 }: {
   rows: readonly T[]
   columns: readonly TableColumn<T>[]
@@ -18,19 +19,20 @@ export function PTable<K extends string, T extends Record<K, Value>>({
   renderCell?: (row: T, column: TableColumn<T>, value: T[keyof T & string]) => ReactNode
   empty?: ReactNode
 }) {
+  const { t, locale } = useI18n()
   const [sort, setSort] = useState<{ key: keyof T & string; direction: 'ascending' | 'descending' }>()
   const sorted = sort && columns.some(column => column.sortable && column.key === sort.key)
     ? [...rows].sort((a, b) => {
         const x = a[sort.key]
         const y = b[sort.key]
         const sign = sort.direction === 'ascending' ? 1 : -1
-        return sign * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)))
+        return sign * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), locale))
       })
     : rows
 
   return (
-    <div className="p-table" tabIndex={0} role="region" aria-label={label}>
-      <table aria-label={label}>
+    <div className="p-table" tabIndex={0} role="region" aria-label={label ?? t('table.label')}>
+      <table aria-label={label ?? t('table.label')}>
         <thead>
           <tr>{columns.map(column => {
             const direction = column.sortable && sort?.key === column.key ? sort.direction : undefined
@@ -55,7 +57,7 @@ export function PTable<K extends string, T extends Record<K, Value>>({
               </td>
             ))}</tr>
           ))}
-          {!rows.length && <tr><td colSpan={columns.length}>{empty}</td></tr>}
+          {!rows.length && <tr><td colSpan={columns.length}>{empty === undefined ? t('table.empty') : empty}</td></tr>}
         </tbody>
       </table>
     </div>

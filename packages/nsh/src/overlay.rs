@@ -1,4 +1,7 @@
 use crate::{
+    Size,
+    button::icon_control,
+    i18n::t,
     paint,
     styles::{color::*, radius, shadow},
 };
@@ -8,6 +11,20 @@ use std::{
     time::{Duration, Instant},
 };
 pub(crate) mod anchor;
+
+pub(crate) fn close_button(size: Size, key: &'static str) -> View {
+    icon_control(
+        size,
+        move || t(key),
+        || false,
+        text("×")
+            .text_size(px(size.icon()))
+            .font_weight(FontWeight::MEDIUM)
+            .line_height(nsh_core::LineHeight::Multiple(1.))
+            .text_center()
+            .text_color(paint(FOREGROUND)),
+    )
+}
 
 pub(crate) fn elevation(token: shadow::Shadow) -> [BoxShadow; 1] {
     [BoxShadow {

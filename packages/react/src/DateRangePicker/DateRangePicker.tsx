@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { useId } from 'react'
 import { PButton } from '../Button/Button'
 import { PDatePicker } from '../DatePicker/DatePicker'
@@ -12,7 +13,6 @@ type DateRangePickerProps = Sized & {
   readOnly?: boolean
   startLabel?: string
   endLabel?: string
-  clearLabel?: string
   className?: string
 }
 
@@ -25,15 +25,23 @@ function valid(value: string, min: string, max: string) {
 
 export function PDateRangePicker({ value: [start, end] = ['', ''], onValueChange, size = 'md',
   min = '0001-01-01', max = '9999-12-31', disabled, readOnly, className,
-  startLabel = '开始日期', endLabel = '结束日期', clearLabel = '清空' }: DateRangePickerProps) {
+  startLabel: startText, endLabel: endText }: DateRangePickerProps) {
   const id = useId()
+  const { t, locale } = useI18n()
+  function display(value: string) {
+    const date = new Date(value)
+    return valid(value, '0001-01-01', '9999-12-31') && value
+      ? new Intl.DateTimeFormat(locale, { timeZone: 'UTC' }).format(date) : value
+  }
+  const startLabel = startText ?? t('date.start')
+  const endLabel = endText ?? t('date.end')
   const error = min > max || !valid(start, min, max) || !valid(end, min, max)
-    ? `请选择 ${min} 至 ${max} 之间的日期` : end && start > end ? '结束日期不能早于开始日期' : ''
+    ? t('date.range', { min: display(min), max: display(max) }) : end && start > end ? t('date.order') : ''
   const blocked = disabled || readOnly || !onValueChange
   return <div className={classes('p-date-range-picker', className)} role="group" aria-label={startLabel + ' – ' + endLabel}>
     {[startLabel, endLabel].map((label, i) => <label key={i}>
       {label}
-      <PDatePicker value={i ? end : start} size={size} min={min} max={max} disabled={disabled}
+      <PDatePicker aria-label={label} value={i ? end : start} size={size} min={min} max={max} disabled={disabled}
         readOnly={readOnly || !onValueChange} aria-invalid={!!error} aria-describedby={error ? id : undefined}
         onChange={event => {
           const next = event.currentTarget.value
@@ -41,7 +49,7 @@ export function PDateRangePicker({ value: [start, end] = ['', ''], onValueChange
         }} />
     </label>)}
     <PButton variant="secondary" size={size} disabled={blocked || (!start && !end)}
-      onClick={() => onValueChange?.(['', ''])}>{clearLabel}</PButton>
+      onClick={() => onValueChange?.(['', ''])}>{t('common.clear')}</PButton>
     <span id={id} role="status">{error}</span>
   </div>
 }

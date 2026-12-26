@@ -5,23 +5,24 @@ export const meta = { title: '导航菜单', group: '导航', order: 193 } satis
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { ref } from 'vue'
 import { PMenu } from '@puniyu/design/vue'
 
 const page = ref('草稿')
 const items = [
-  { label: '概览', value: '概览' },
-  { label: '文章', value: '文章', children: [
-    { label: '草稿', value: '草稿' },
-    { label: '已发布', value: '已发布' },
+  { get label() { return demo('概览') }, value: '概览' },
+  { get label() { return demo('文章') }, value: '文章', children: [
+    { get label() { return demo('草稿') }, value: '草稿' },
+    { get label() { return demo('已发布') }, value: '已发布' },
   ] },
-  { label: '团队设置', value: '团队设置', disabled: true },
+  { get label() { return demo('团队设置') }, value: '团队设置', disabled: true },
 ]
 </script>
 
 <template>
-  <PMenu v-model="page" :items label="工作区" />
-  <span aria-live="polite">当前页面为{{ page }}</span>
+  <PMenu v-model="page" :items :label="demo('工作区')" />
+  <span aria-live="polite">{{ demo('当前页面为') }} {{ demo(page) }}</span>
 </template>
 
 <example framework="react">

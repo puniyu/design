@@ -1,4 +1,7 @@
 <script setup lang="ts" generic="T extends { label: string }">
+import { useI18n } from '../i18n'
+
+const { t } = useI18n()
 defineProps<{ items: readonly T[] }>()
 </script>
 
@@ -8,5 +11,5 @@ defineProps<{ items: readonly T[] }>()
       <slot :item :index>{{ item.label }}</slot>
     </li>
   </ul>
-  <p v-else class="p-list p-list--empty"><slot name="empty">暂无数据</slot></p>
+  <p v-else class="p-list p-list--empty"><slot name="empty">{{ t('common.empty') }}</slot></p>
 </template>

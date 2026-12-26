@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { PButton } from '../Button/Button'
+import { useI18n } from '../i18n'
 
 export type NotificationProps = {
   title: string
@@ -10,6 +11,7 @@ export type NotificationProps = {
 }
 
 export function PNotification({ title, duration = 0, onClose, children, action }: NotificationProps) {
+  const { t } = useI18n()
   const [closed, setClosed] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
@@ -42,7 +44,7 @@ export function PNotification({ title, duration = 0, onClose, children, action }
         </div>
         {action != null && <div className="p-notification__action">{action}</div>}
       </div>
-      <PButton variant="ghost" aria-label="关闭通知" onClick={close}>
+      <PButton variant="ghost" aria-label={t('overlay.closeNotification')} onClick={close}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M6 6l12 12M18 6 6 18" />
         </svg>

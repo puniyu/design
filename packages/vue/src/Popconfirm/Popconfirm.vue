@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 import PButton from '../Button/Button.vue'
+import { useI18n } from '../i18n'
 import { useFloating } from '../overlay/useFloating'
 
 defineOptions({ inheritAttrs: false })
-const { title, confirmText = '确认', cancelText = '取消' } = defineProps<{
+const { t } = useI18n()
+const { title } = defineProps<{
   title: string
-  confirmText?: string
-  cancelText?: string
 }>()
 const emit = defineEmits<{ confirm: []; cancel: [] }>()
 const id = useId()
@@ -49,8 +49,8 @@ function finish(confirmed: boolean) {
     role="dialog" :aria-labelledby="id + '-title'" @focusout="dismiss">
     <strong :id="id + '-title'">{{ title }}</strong>
     <div @mousedown.prevent>
-      <PButton ref="cancel" size="sm" variant="secondary" @click="finish(false)">{{ cancelText }}</PButton>
-      <PButton size="sm" @click="finish(true)">{{ confirmText }}</PButton>
+      <PButton ref="cancel" size="sm" variant="secondary" @click="finish(false)">{{ t('common.cancel') }}</PButton>
+      <PButton size="sm" @click="finish(true)">{{ t('common.confirm') }}</PButton>
     </div>
   </div>
 </template>

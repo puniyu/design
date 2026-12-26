@@ -5,6 +5,7 @@ export const meta = { title: '头像', group: '展示', order: 115 } satisfies P
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { PAvatar } from '@puniyu/design/vue'
 
 const image = 'data:image/svg+xml,' + encodeURIComponent(
@@ -13,9 +14,9 @@ const image = 'data:image/svg+xml,' + encodeURIComponent(
 </script>
 
 <template>
-  <PAvatar size="sm" text="林" alt="林遥" />
-  <PAvatar :src="image" alt="个人头像" />
-  <PAvatar size="lg" alt="夏宁">XN</PAvatar>
+  <PAvatar size="sm" :text="demo('林')" :alt="demo('林遥')" />
+  <PAvatar :src="image" :alt="demo('个人头像')" />
+  <PAvatar size="lg" :alt="demo('夏宁')">XN</PAvatar>
 </template>
 
 <example framework="react">

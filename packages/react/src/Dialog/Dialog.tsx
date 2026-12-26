@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type KeyboardEvent } from 'react'
 import { PButton } from '../Button/Button'
+import { useI18n } from '../i18n'
 import { focusable, showDialog, type Content, renderContent } from '../overlay/content'
 
 export type DialogProps = Omit<ComponentPropsWithoutRef<'dialog'>, 'children' | 'open'> & {
@@ -13,6 +14,7 @@ export type DialogProps = Omit<ComponentPropsWithoutRef<'dialog'>, 'children' | 
 
 export function PDialog({ open, onOpenChange, title, beforeClose, children, footer, className = '',
   onKeyDown, onCancel, onSubmit, onClose, ...props }: DialogProps) {
+  const { t } = useI18n()
   const id = useId()
   const dialog = useRef<HTMLDialogElement>(null)
   const pending = useRef<symbol | null>(null)
@@ -79,7 +81,7 @@ export function PDialog({ open, onOpenChange, title, beforeClose, children, foot
     }}>
     <header className="p-dialog-header">
       <h2 id={id}>{title}</h2>
-      <PButton variant="ghost" aria-label="关闭" onClick={close}>
+      <PButton variant="ghost" aria-label={t('common.close')} onClick={close}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M6 6l12 12M18 6 6 18" />
         </svg>

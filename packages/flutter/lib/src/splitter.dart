@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'package:flutter/gestures.dart' show DragStartBehavior;
@@ -16,13 +17,15 @@ class PSplitter extends StatefulWidget {
     this.axis = Axis.horizontal,
     this.min = 0,
     this.max = 100,
-    this.label = '调整面板大小',
-  });
+    String? label,
+  }) : _label = label;
   final double value, min, max;
   final ValueChanged<double> onValueChange;
   final Widget first, second;
   final Axis axis;
-  final String label;
+  final String? _label;
+  String get label =>
+      _label ?? PuniyuLocalizations.fallback.t('navigation.splitter');
   @override
   State<PSplitter> createState() => _SplitterState();
 }
@@ -40,6 +43,7 @@ class _SplitterState extends State<PSplitter> {
 
   @override
   Widget build(BuildContext context) {
+    final t = PuniyuLocalizations.of(context).t;
     final c = Sakura.of(context);
     final vertical = widget.axis == Axis.vertical;
     final lower = widget.min.isNaN ? 0.0 : widget.min.clamp(0.0, 100.0);
@@ -85,7 +89,7 @@ class _SplitterState extends State<PSplitter> {
         );
         final grip = Semantics(
           container: true,
-          label: widget.label,
+          label: widget._label ?? t('navigation.splitter'),
           slider: true,
           value: percent(position),
           increasedValue: percent((position + 1).clamp(lower, upper)),

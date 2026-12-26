@@ -5,6 +5,7 @@ export const meta = { title: '单选按钮', group: '表单', order: 50, custom:
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PRadio } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
@@ -21,19 +22,19 @@ function reset(preset: typeof presets[number] = presets[0]) {
 
 const tokens = computed<Record<string, string>>(() => ({
   attrs: ` size="${values.value.size}"${values.value.disabled ? ' disabled' : ''}`,
-  options: JSON.stringify(options),
-  delivery: JSON.stringify(delivery.value),
+  options: JSON.stringify(options.map(demo)),
+  delivery: JSON.stringify(demo(delivery.value)),
 }))
 
 const setupCode = computed(() => `import { ref } from 'vue'
 
-const options = ${JSON.stringify(options)}
-const delivery = ref<string>(${JSON.stringify(delivery.value)})`)
+const options = ${JSON.stringify(options.map(demo))}
+const delivery = ref<string>(${JSON.stringify(demo(delivery.value))})`)
 
 const example = computed(() => {
   const attrs = formAttrs(values.value)
   return `<fieldset>
-  <legend>配送方式</legend>
+  <legend>${demo('配送方式')}</legend>
   <PRadio v-for="option in options" :key="option" v-model="delivery" name="delivery" :value="option"${attrs}>{{ option }}</PRadio>
 </fieldset>`
 })
@@ -45,12 +46,12 @@ const example = computed(() => {
     :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
       <fieldset class="delivery-demo">
-        <legend>配送方式</legend>
-        <PRadio v-for="option in options" :key="option" v-model="delivery" name="delivery" :value="option" v-bind="values">{{ option }}</PRadio>
+        <legend>{{ demo('配送方式') }}</legend>
+        <PRadio v-for="option in options" :key="option" v-model="delivery" name="delivery" :value="option" v-bind="values">{{ demo(option) }}</PRadio>
       </fieldset>
     </template>
     <template #presets>
-      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
     </template>
   </Playground>
 </template>

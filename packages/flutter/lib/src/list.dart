@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'divider.dart';
@@ -15,7 +16,7 @@ class PList<T extends PListItem> extends StatelessWidget {
     super.key,
     required this.items,
     this.renderItem,
-    this.empty = const Text('暂无数据'),
+    this.empty = const _EmptyLabel(),
   });
   final List<T> items;
   final Widget Function(T item, int index)? renderItem;
@@ -60,4 +61,12 @@ class PList<T extends PListItem> extends StatelessWidget {
       ),
     );
   }
+}
+
+class _EmptyLabel extends StatelessWidget {
+  const _EmptyLabel();
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(PuniyuLocalizations.of(context).t('common.empty'));
 }

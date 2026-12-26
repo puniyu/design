@@ -9,6 +9,8 @@ environment:
   flutter: '>=3.47.0'
 
 dependencies:
+  puniyu_i18n:
+    path: ../i18n
   puniyu_styles:
     path: ../styles
   material_ui: ^1.14.0

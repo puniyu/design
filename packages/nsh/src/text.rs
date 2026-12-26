@@ -1,4 +1,6 @@
-use super::{Variant, button, paint};
+use super::{Variant, paint};
+use crate::button::reactive_button;
+use crate::i18n::{localized_button, t};
 use nsh_core::prelude::*;
 use puniyu_styles::color::*;
 use puniyu_styles::font;
@@ -71,11 +73,20 @@ impl IntoElement for PText {
         let expanded = signal(false);
         let mut actions = view().flex_row().flex_wrap();
         let label = if self.lines > 0 {
-            actions = actions.child(dynamic(move || {
-                button(if expanded.get() { "收起" } else { "展开" })
-                    .variant(Variant::Ghost)
-                    .on_press(move || expanded.set(!expanded.get()))
-            }));
+            actions = actions.child(
+                reactive_button(
+                    (move || {
+                        t(if expanded.get() {
+                            "common.collapse"
+                        } else {
+                            "common.expand"
+                        })
+                    })
+                    .into_reactive(),
+                )
+                .variant(Variant::Ghost)
+                .on_press(move || expanded.set(!expanded.get())),
+            );
             label
                 .number_of_lines(move || if expanded.get() { 0 } else { self.lines })
                 .text_overflow(nsh_core::EllipsizeMode::Tail)
@@ -85,25 +96,32 @@ impl IntoElement for PText {
         if self.copyable {
             let feedback = signal("");
             actions = actions
-                .child(button("复制").variant(Variant::Ghost).on_press(move || {
-                    if feedback.get() == "复制中" {
-                        return;
-                    }
-                    feedback.set("复制中");
-                    let answer = set_clipboard_text(self.value.clone());
-                    spawn(async move {
-                        feedback.set(match answer.await {
-                            ClipboardWrite::Written => "已复制",
-                            ClipboardWrite::Failed => "复制失败",
-                            _ => "已请求复制",
-                        });
-                    });
-                }))
-                .child(dynamic(move || {
-                    text(feedback.get())
-                        .role(AccessibilityRole::Status)
-                        .text_color(paint(FOREGROUND))
-                }));
+                .child(
+                    localized_button("common.copy")
+                        .variant(Variant::Ghost)
+                        .on_press(move || {
+                            if feedback.get() == "display.copying" {
+                                return;
+                            }
+                            feedback.set("display.copying");
+                            let answer = set_clipboard_text(self.value.clone());
+                            spawn(async move {
+                                feedback.set(match answer.await {
+                                    ClipboardWrite::Written => "common.copied",
+                                    ClipboardWrite::Failed => "common.copyFailed",
+                                    _ => "display.copyRequested",
+                                });
+                            });
+                        }),
+                )
+                .child(
+                    text(move || match feedback.get() {
+                        "" => String::new(),
+                        key => t(key),
+                    })
+                    .role(AccessibilityRole::Status)
+                    .text_color(paint(FOREGROUND)),
+                );
         }
         view()
             .max_w_full()

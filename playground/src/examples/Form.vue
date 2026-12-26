@@ -5,30 +5,36 @@ export const meta = { title: '表单', group: '表单', order: 71 } satisfies Pl
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { reactive, ref } from 'vue'
 import { PButton, PForm, PFormItem, PInput } from '@puniyu/design/vue'
 
-const model = reactive({ nickname: '小樱', email: '' })
+const nickname = ref<string>()
+const model = reactive({
+  get nickname() { return nickname.value ?? demo('小樱') },
+  set nickname(value: string) { nickname.value = value },
+  email: '',
+})
 const saved = ref('')
 
 function checkEmail(value: unknown) {
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value))) return '请输入完整的邮箱地址'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value))) return demo('请输入完整的邮箱地址')
 }
 </script>
 
 <template>
-  <PForm style="width: min(100%, 320px); min-width: 0" :model @submit="saved = model.email" @reset="saved = ''">
-    <PFormItem v-slot="{ field }" name="nickname" label="昵称" required>
+  <PForm style="width: min(100%, 320px); min-width: 0" :model @submit="saved = model.email" @reset="saved = ''; nickname = undefined">
+    <PFormItem v-slot="{ field }" name="nickname" :label="demo('昵称')" required>
       <PInput v-model="model.nickname" v-bind="field" />
     </PFormItem>
-    <PFormItem v-slot="{ field }" name="email" label="联系邮箱" required :validator="checkEmail">
+    <PFormItem v-slot="{ field }" name="email" :label="demo('联系邮箱')" required :validator="checkEmail">
       <PInput v-model="model.email" v-bind="field" type="email" placeholder="you@example.com" />
     </PFormItem>
     <div style="display: flex; flex-wrap: wrap; gap: 8px">
-      <PButton type="submit">保存资料</PButton>
-      <PButton type="reset" variant="secondary">重置</PButton>
+      <PButton type="submit">{{ demo('保存资料') }}</PButton>
+      <PButton type="reset" variant="secondary">{{ demo('重置') }}</PButton>
     </div>
-    <output v-if="saved">已保存联系邮箱 {{ saved }}</output>
+    <output v-if="saved">{{ demo('已保存联系邮箱') }} {{ saved }}</output>
   </PForm>
 </template>
 
@@ -74,7 +80,7 @@ use puniyu_design::{form, form_item, input, InputType};
                 });
                 (!valid).then(|| "请输入完整的邮箱地址".to_string())
             }))
-            .submit_label("保存资料").reset_label("重置")
+            .reset_button()
             .on_submit(move || saved.set(email.get()))
             .on_reset(move || saved.set(String::new())))
         .child(when(move || !saved.get().is_empty(), move || {

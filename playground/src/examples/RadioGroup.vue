@@ -5,14 +5,15 @@ export const meta = { title: '单选框组', group: '表单', order: 79, custom:
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PRadioGroup } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
 const items = [
-  { value: 0, label: '自提' },
-  { value: 1, label: '闪送', disabled: true },
-  { value: 2, label: '快递' },
+  { value: 0, get label() { return demo('自提') } },
+  { value: 1, get label() { return demo('闪送') }, disabled: true },
+  { value: 2, get label() { return demo('快递') } },
 ]
 const presets = ['自提', '快递', '禁用'] as const
 const value = ref<number>(0)
@@ -34,17 +35,17 @@ const setupCode = computed(() => `import { ref } from 'vue'
 const items = ${tokens.value.items}
 const value = ref<number>(${tokens.value.value})`)
 
-const example = computed(() => `<PRadioGroup v-model="value" :items="items" name="delivery" aria-label="配送方式"${tokens.value.attrs} />`)
+const example = computed(() => `<PRadioGroup v-model="value" :items="items" name="delivery" aria-label="${demo('配送方式')}"${tokens.value.attrs} />`)
 </script>
 
 <template>
   <Playground v-model:values="values" :controls="{ size: sizes, disabled: false }"
     :tokens="tokens" :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
-      <PRadioGroup v-model="value" :items="items" name="delivery" aria-label="配送方式" v-bind="values" />
+      <PRadioGroup v-model="value" :items="items" name="delivery" :aria-label="demo('配送方式')" v-bind="values" />
     </template>
     <template #presets>
-      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
     </template>
   </Playground>
 </template>

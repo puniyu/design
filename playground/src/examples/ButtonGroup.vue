@@ -5,6 +5,7 @@ export const meta = { title: '按钮组', group: '基础', order: 16, custom: tr
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PButtonGroup } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
@@ -29,25 +30,25 @@ const setupCode = computed(() => `import { ref } from 'vue'
 
 const count = ref(${count.value})`)
 
-const example = computed(() => `<PButtonGroup aria-label="编辑操作">
-  <PButton variant="secondary"${tokens.value.attrs} @click="count++">添加</PButton>
-  <PButton variant="secondary"${tokens.value.attrs}${values.value.disabled ? '' : ' :disabled="count === 0"'} @click="count--">撤销</PButton>
+const example = computed(() => `<PButtonGroup aria-label="${demo('编辑操作')}">
+  <PButton variant="secondary"${tokens.value.attrs} @click="count++">${demo('添加')}</PButton>
+  <PButton variant="secondary"${tokens.value.attrs}${values.value.disabled ? '' : ' :disabled="count === 0"'} @click="count--">${demo('撤销')}</PButton>
 </PButtonGroup>
-<span>共 {{ count }} 项</span>`)
+<span>${demo('共')} {{ count }} ${demo('项')}</span>`)
 </script>
 
 <template>
   <Playground v-model:values="values" :controls="{ size: sizes, disabled: false }"
     :tokens="tokens" :imports="['PButtonGroup', 'PButton']" :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
-      <PButtonGroup aria-label="编辑操作">
-        <PButton variant="secondary" v-bind="values" @click="count++">添加</PButton>
-        <PButton variant="secondary" :size="values.size" :disabled="values.disabled || count === 0" @click="count--">撤销</PButton>
+      <PButtonGroup :aria-label="demo('编辑操作')">
+        <PButton variant="secondary" v-bind="values" @click="count++">{{ demo('添加') }}</PButton>
+        <PButton variant="secondary" :size="values.size" :disabled="values.disabled || count === 0" @click="count--">{{ demo('撤销') }}</PButton>
       </PButtonGroup>
-      <span>共 {{ count }} 项</span>
+      <span>{{ demo('共') }} {{ count }} {{ demo('项') }}</span>
     </template>
     <template #presets>
-      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ preset }}</PButton>
+      <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
     </template>
   </Playground>
 </template>

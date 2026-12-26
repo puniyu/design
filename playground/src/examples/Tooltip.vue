@@ -5,12 +5,13 @@ export const meta = { title: '文字提示', group: '浮层', order: 160, custom
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { PTooltip } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 </script>
 
 <template>
-  <Playground :component="PTooltip" :props="{ content: '草稿仅自己可见。发布后所有人可读。按 Esc 关闭提示。' }" content="保存草稿" />
+  <Playground :component="PTooltip" :props="{ content: demo('草稿仅自己可见。发布后所有人可读。按 Esc 关闭提示。') }" :content="demo('保存草稿')" />
 </template>
 
 <example framework="react">

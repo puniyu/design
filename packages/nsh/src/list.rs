@@ -1,3 +1,4 @@
+use crate::i18n::t;
 use crate::paint;
 use crate::{divider, theme::body};
 use nsh_core::prelude::*;
@@ -31,7 +32,7 @@ impl IntoElement for DisplayList {
                 .text_color(paint(FOREGROUND_SECONDARY))
                 .child(
                     self.empty
-                        .unwrap_or_else(|| text("暂无数据").into_element()),
+                        .unwrap_or_else(|| text(|| t("common.empty")).into_element()),
                 )
                 .into_element();
         }

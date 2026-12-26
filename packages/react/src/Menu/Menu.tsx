@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { type Value } from '../types'
 
@@ -63,7 +64,8 @@ function MenuList<T extends Value>({ items, value, onValueChange }: MenuProps<T>
   )
 }
 
-export function PMenu<T extends Value>({ label = '导航', ...props }: MenuProps<T>) {
+export function PMenu<T extends Value>({ label, ...props }: MenuProps<T>) {
+  const { t } = useI18n()
   function navigate(event: KeyboardEvent<HTMLElement>) {
     const current = event.target
     if (event.altKey || event.ctrlKey || event.metaKey || !(current instanceof HTMLElement)) return
@@ -91,7 +93,7 @@ export function PMenu<T extends Value>({ label = '导航', ...props }: MenuProps
     target?.focus()
   }
   return (
-    <nav className="p-menu" aria-label={label} onKeyDown={navigate}>
+    <nav className="p-menu" aria-label={label ?? t('navigation.menu')} onKeyDown={navigate}>
       <MenuList {...props} />
     </nav>
   )

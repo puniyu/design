@@ -1,8 +1,9 @@
 <script setup lang="ts" generic="T extends string | number">
+import { useI18n } from '../i18n'
 import { computed, nextTick } from 'vue'
 
 type Item = { label: string, value: T, disabled?: boolean, children?: readonly Item[] }
-const { options, label = '级联选择', size = 'md' } = defineProps<{
+const { options, label: customLabel, size = 'md' } = defineProps<{
   options: readonly Item[]
   label?: string
   size?: 'sm' | 'md' | 'lg'
@@ -12,6 +13,8 @@ const { options, label = '级联选择', size = 'md' } = defineProps<{
   form?: string
   id?: string
 }>()
+const { t } = useI18n()
+const label = computed(() => customLabel ?? t('select.cascader'))
 const model = defineModel<T[]>({ required: true })
 const levels = computed(() => {
   const result = []
@@ -40,10 +43,10 @@ async function change(event: Event, level: number, choices: readonly Item[]) {
 <template>
   <div class="p-cascader" role="group" :aria-label="label">
     <select v-for="({ choices, index }, level) in levels" :key="level" :id="level === 0 ? id : undefined"
-      class="p-select" :data-size="size" :aria-label="label + ' 第' + (level + 1) + '级'" :disabled="disabled"
+      class="p-select" :data-size="size" :aria-label="t('select.level', { label, level: level + 1 })" :disabled="disabled"
       :required="required" :form="form" :name="index >= 0 ? name : undefined" :value="choices[index]?.value ?? ''"
       @change="change($event, level, choices)">
-      <option value="">请选择</option>
+      <option value="">{{ t('common.select') }}</option>
       <option v-for="item in choices" :key="item.value" :value="item.value" :disabled="item.disabled">{{ item.label }}</option>
     </select>
   </div>

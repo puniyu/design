@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { useContext, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { FormContext, nativeInvalid } from '../Form/context'
 
@@ -18,16 +19,20 @@ type FormItemProps = {
 }
 
 export function PFormItem({ name, label, required = false, help, error, validator, children }: FormItemProps) {
+  const { t } = useI18n()
   const registry = useContext(FormContext)
   const id = useId()
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState<string | { key: string }>('')
   const revision = useRef(0)
   const pending = useRef<{ value: string, promise: Promise<boolean> } | null>(null)
   const latest = useRef(validator)
   useLayoutEffect(() => { latest.current = validator })
-  function clear() {
+  function cancelPending() {
     revision.current++
     pending.current = null
+  }
+  function clear() {
+    cancelPending()
     setMessage('')
   }
   function validate() {
@@ -47,9 +52,9 @@ export function PFormItem({ name, label, required = false, help, error, validato
       if (error) return false
       let result
       try {
-        result = required && !value.trim() ? `请填写${label}` : await latest.current?.(value)
+        result = required && !value.trim() ? { key: 'form.required' } : await latest.current?.(value)
       } catch {
-        result = '校验失败，请重试'
+        result = { key: 'form.failed' }
       }
       if (version !== revision.current || document.getElementById(id) !== element || read() !== value) return false
       const text = element?.matches(':disabled') ? '' : result || (nativeInvalid(element) ? element.validationMessage : '')
@@ -67,12 +72,18 @@ export function PFormItem({ name, label, required = false, help, error, validato
     registry?.fields.set(id, { validate, clear })
     if (registry) registry.version++
     return () => {
-      revision.current++
+      cancelPending()
       registry?.fields.delete(id)
       if (registry) registry.version++
     }
-  }, [registry, id, name, label, required, error])
-  const invalid = error || message
+  }, [registry, id, name, required, error])
+  useLayoutEffect(() => {
+    if (pending.current) {
+      cancelPending()
+      if (registry) registry.version++
+    }
+  }, [registry, label])
+  const invalid = error || (typeof message === 'string' ? message : t(message.key, { label }))
   const description = invalid || help ? `${id}-description` : undefined
   return <div className="p-form-item" onBlur={validate} onChange={() => { clear(); void validate() }}>
     <label htmlFor={id}>{label}{required && <span aria-hidden="true"> *</span>}</label>

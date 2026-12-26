@@ -1,6 +1,9 @@
 mod number;
 use crate::{
-    Size, Variant, button, paint,
+    Size,
+    button::icon_control,
+    i18n::{t, tr},
+    paint,
     styles::{color::*, font, radius},
 };
 use nsh_core::{AccessibilityState, prelude::*};
@@ -39,6 +42,7 @@ pub enum InputType {
 pub struct Input {
     pub(super) value: Signal<String>,
     pub(super) label: String,
+    label_key: Option<&'static str>,
     kind: InputType,
     placeholder: String,
     pub(super) size: Size,
@@ -57,6 +61,7 @@ pub fn input(value: Signal<String>) -> Input {
     Input {
         value,
         label: String::new(),
+        label_key: None,
         kind: InputType::Text,
         placeholder: String::new(),
         size: Size::Md,
@@ -78,6 +83,15 @@ pub fn textarea(value: Signal<String>) -> Textarea {
 }
 impl Input {
     field_options!();
+    pub(crate) fn localized_label(mut self, key: &'static str) -> Self {
+        self.label_key = Some(key);
+        self
+    }
+    pub(crate) fn label_text(&self) -> impl Fn() -> String + use<> {
+        let label = self.label.clone();
+        let key = self.label_key.filter(|_| label.is_empty());
+        move || key.map(t).unwrap_or_else(|| label.clone())
+    }
     pub fn kind(mut self, kind: InputType) -> Self {
         self.kind = kind;
         self
@@ -131,6 +145,7 @@ impl IntoElement for Input {
 }
 impl Input {
     pub(crate) fn render(self, trailing_button: bool) -> AnyElement {
+        let label = self.label_text();
         let disabled = computed(move || self.disabled.get());
         let invalid = computed(move || self.invalid.get());
         let readonly = computed(move || self.readonly.get());
@@ -143,7 +158,7 @@ impl Input {
         };
         let mut node = nsh_core::element::input()
             .value(self.value)
-            .label(self.label)
+            .label(label)
             .placeholder(self.placeholder)
             .keyboard_type(keyboard)
             .masked(self.kind == InputType::Password)
@@ -246,16 +261,33 @@ pub(crate) fn stepper(
     blocked: impl Fn() -> bool + Copy + 'static,
     step: impl Fn(i32) + Copy + 'static,
 ) -> AnyElement {
-    let control = |label: &str, action: &str, delta| {
-        button(label)
-            .aria_label(format!("{action}{}", field.label))
-            .variant(Variant::Ghost)
-            .size(field.size)
-            .disabled(blocked)
-            .on_press(move || step(delta))
+    let control = |label: &'static str, action: &'static str, delta| {
+        let name = field.label_text();
+        icon_control(
+            field.size,
+            move || tr(action, &[("label", &name())]),
+            blocked,
+            text(label)
+                .text_size(px(field.size.icon()))
+                .font_weight(FontWeight::MEDIUM)
+                .line_height(nsh_core::LineHeight::Multiple(1.))
+                .text_center()
+                .text_color(move || {
+                    paint(if blocked() {
+                        DISABLED_FOREGROUND
+                    } else {
+                        FOREGROUND
+                    })
+                }),
+        )
+        .on_press(move || {
+            if !blocked() {
+                step(delta)
+            }
+        })
     };
-    let minus = control("−", "减少", -1);
-    let plus = control("+", "增加", 1);
+    let minus = control("−", "input.decrease", -1);
+    let plus = control("+", "input.increase", 1);
     view()
         .flex_row()
         .items_center()

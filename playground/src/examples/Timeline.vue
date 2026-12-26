@@ -5,6 +5,7 @@ export const meta = { title: '时间线', group: '展示', order: 118, custom: t
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed } from 'vue'
 import { PButton, PTimeline } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
@@ -12,21 +13,23 @@ import { definePlayground } from '@/components/Playground/definePlayground'
 
 const { controls, values } = definePlayground({ events: ['文章发布', '订单配送'], showTime: true, reverse: false })
 const presets: { label: string, values: Partial<typeof values.value> }[] = [
-  { label: '发布时间线', values: {} },
-  { label: '配送进度', values: { events: '订单配送', reverse: true } },
-  { label: '省略时间', values: { showTime: false } },
+  { get label() { return demo('发布时间线') }, values: {} },
+  { get label() { return demo('配送进度') }, values: { events: '订单配送', reverse: true } },
+  { get label() { return demo('省略时间') }, values: { showTime: false } },
 ]
 
 const events = {
-  文章发布: [{ time: '09:20', label: '提交初稿' }, { time: '10:30', label: '完成审核' }, { time: '11:00', label: '发布文章' }],
-  订单配送: [{ time: '08:15', label: '仓库出库' }, { time: '12:30', label: '到达配送站' }, { time: '14:10', label: '正在派送' }, { time: '15:25', label: '已签收' }],
+  文章发布: [{ time: '09:20', get label() { return demo('提交初稿') } }, { time: '10:30', get label() { return demo('完成审核') } }, { time: '11:00', get label() { return demo('发布文章') } }],
+  订单配送: [{ time: '08:15', get label() { return demo('仓库出库') } }, { time: '12:30', get label() { return demo('到达配送站') } }, { time: '14:10', get label() { return demo('正在派送') } }, { time: '15:25', get label() { return demo('已签收') } }],
 }
 const items = computed(() => {
   const entries = events[values.value.events]
   return values.value.showTime ? entries : entries.map(({ label }) => ({ label }))
 })
 
+const eventsIds = { 文章发布: 'publication', 订单配送: 'delivery' }
 const tokens = computed(() => ({
+  eventsId: JSON.stringify(eventsIds[values.value.events]),
   reverse: String(values.value.reverse),
   items: JSON.stringify(items.value),
 }))
@@ -34,14 +37,14 @@ const setupCode = computed(() => `import { ref } from 'vue'
 
 const items = ${tokens.value.items}
 const reverse = ref(${tokens.value.reverse})`)
-const example = `<PTimeline :items="reverse ? [...items].reverse() : items" />
-<PButton @click="reverse = !reverse">{{ reverse ? '最早优先' : '最新优先' }}</PButton>`
+const example = computed(() => `<PTimeline :items="reverse ? [...items].reverse() : items" />
+<PButton @click="reverse = !reverse">{{ reverse ? '${demo('最早优先')}' : '${demo('最新优先')}' }}</PButton>`)
 </script>
 
 <template>
   <Playground v-model:values="values" :controls :presets :tokens :example :setup-code="setupCode" :imports="['PButton', 'PTimeline']">
     <PTimeline :items="values.reverse ? [...items].reverse() : items" />
-    <PButton @click="values.reverse = !values.reverse">{{ values.reverse ? '最早优先' : '最新优先' }}</PButton>
+    <PButton @click="values.reverse = !values.reverse">{{ values.reverse ? demo('最早优先') : demo('最新优先') }}</PButton>
   </Playground>
 </template>
 
@@ -64,8 +67,8 @@ export default function Example() {
 use puniyu_design::{button, timeline};
 
 {
-    let events: &[(&str, &str)] = match %%nsh:events%% {
-        "订单配送" => &[("08:15", "仓库出库"), ("12:30", "到达配送站"), ("14:10", "正在派送"), ("15:25", "已签收")],
+    let events: &[(&str, &str)] = match %%eventsId%% {
+        "delivery" => &[("08:15", "仓库出库"), ("12:30", "到达配送站"), ("14:10", "正在派送"), ("15:25", "已签收")],
         _ => &[("09:20", "提交初稿"), ("10:30", "完成审核"), ("11:00", "发布文章")],
     };
     let reverse = signal(%%nsh:reverse%%);

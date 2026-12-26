@@ -1,5 +1,6 @@
+use crate::i18n::{localized_button, t, tr};
+use crate::paint;
 use crate::theme::body;
-use crate::{button, paint};
 use nsh_core::{
     AccessibilityState,
     element::{ImageSrc, modal},
@@ -41,9 +42,6 @@ impl IntoElement for DisplayImage {
     fn into_element(self) -> AnyElement {
         let failed = signal(self.src.is_empty());
         let open = signal(false);
-        let fallback = self
-            .fallback
-            .unwrap_or_else(|| format!("{} 图片加载失败", self.alt));
         let mut frame = body().max_w_full();
         if let Some(width) = self.width {
             frame = frame.w(px(width));
@@ -51,10 +49,20 @@ impl IntoElement for DisplayImage {
         frame
             .child(dynamic(move || {
                 if failed.get() {
-                    return text(fallback.clone())
-                        .text_color(paint(FOREGROUND_SECONDARY))
-                        .role(AccessibilityRole::Status)
-                        .into_element();
+                    let fallback = self.fallback.clone();
+                    let alt = self.alt.clone();
+                    return text(move || {
+                        fallback.clone().unwrap_or_else(|| {
+                            if alt.is_empty() {
+                                t("image.failed")
+                            } else {
+                                tr("image.failedAlt", &[("alt", &alt)])
+                            }
+                        })
+                    })
+                    .text_color(paint(FOREGROUND_SECONDARY))
+                    .role(AccessibilityRole::Status)
+                    .into_element();
                 }
                 let fail = move |_: &str| {
                     open.set(false);
@@ -72,11 +80,16 @@ impl IntoElement for DisplayImage {
                         .label(self.alt.clone())
                         .into_element();
                 }
-                let title = if self.alt.is_empty() {
-                    "图片预览".to_string()
-                } else {
-                    self.alt.clone()
-                };
+                let alt = self.alt.clone();
+                let title: Reactive<SharedString> = (move || {
+                    if alt.is_empty() {
+                        t("image.preview")
+                    } else {
+                        alt.clone()
+                    }
+                })
+                .into_reactive();
+                let alt = self.alt.clone();
                 let src = self.src.clone();
                 view()
                     .min_w(px(44.))
@@ -85,7 +98,13 @@ impl IntoElement for DisplayImage {
                     .rounded(px(radius::MD))
                     .focusable(true)
                     .role(AccessibilityRole::ImageButton)
-                    .label(format!("预览图片 {}", self.alt))
+                    .label(move || {
+                        if alt.is_empty() {
+                            t("image.preview")
+                        } else {
+                            tr("image.previewAlt", &[("alt", &alt)])
+                        }
+                    })
                     .accessibility_state(AccessibilityState {
                         has_popup: true,
                         ..Default::default()
@@ -106,7 +125,9 @@ impl IntoElement for DisplayImage {
                             .items_center()
                             .gap(px(12.))
                             .child(text(title.clone()).flex_1().role(AccessibilityRole::Header))
-                            .child(button("关闭").on_press(move || open.set(false)));
+                            .child(
+                                localized_button("common.close").on_press(move || open.set(false)),
+                            );
                         let full_size = nsh_core::prelude::image(src.clone())
                             .role(AccessibilityRole::Image)
                             .label(title.clone())

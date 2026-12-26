@@ -3,13 +3,13 @@ import { computed, onUnmounted, provide, ref, shallowRef, watch, watchEffect } f
 import Playground from '@/components/Playground/index.vue'
 import Header from '@/components/Layout/Header.vue'
 import Sidebar from '@/components/Layout/Sidebar.vue'
-import { t } from '@/locale'
+import { demo, t } from '@/locale'
 import { pages as examplesPages, type CatalogPage } from '@/examples'
 import { componentNameKey, examplesKey, frameworkKey } from '@/components/Playground/definePlayground'
 
 const pages: CatalogPage[] = [...examplesPages, {
   name: 'Tokens', hash: '#tokens', group: '设计', order: 0, custom: true,
-  get title() { return t('设计变量', 'Design tokens', '設計變數', 'デザイントークン') },
+  get title() { return t('designTokens') },
   load: () => import('@/components/Tokens.vue'),
 }]
 
@@ -64,7 +64,7 @@ provide(frameworkKey, framework)
 provide(componentNameKey, computed(() => 'P' + page.value.name))
 
 watchEffect(() => {
-  document.title = page.value.name + ' ' + page.value.title + ' · Puniyu Design'
+  document.title = page.value.name + ' ' + demo(page.value.title) + ' · Puniyu Design'
 })
 
 function reload() {
@@ -89,11 +89,11 @@ onUnmounted(() => {
   <div class="container layout">
     <Sidebar :pages :page :query @update:query="search" :frameworks :framework @update:framework="switchFramework" />
     <main :key="page.hash">
-      <h1>{{ page.name }} <span>{{ page.title }}</span></h1>
-      <p v-if="failed" role="alert">{{ t('加载失败', 'Loading failed', '載入失敗', '読み込みに失敗しました') }} <a href="" @click.prevent="reload">{{ t('重新加载', 'Reload', '重新載入', '再読み込み') }}</a></p>
-      <p v-else-if="!content" role="status">{{ t('正在加载…', 'Loading…', '載入中…', '読み込み中…') }}</p>
+      <h1>{{ page.name }} <span>{{ demo(page.title) }}</span></h1>
+      <p v-if="failed" role="alert">{{ t('loadingFailed') }} <a href="" @click.prevent="reload">{{ t('reload') }}</a></p>
+      <p v-else-if="!content" role="status">{{ t('loading') }}</p>
       <component v-else-if="page.custom" :is="content.default" />
-      <Playground v-else v-bind="content.snippets">
+      <Playground v-else raw v-bind="content.snippets">
         <component :is="content.default" />
       </Playground>
     </main>

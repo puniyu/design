@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'overlay/notice.dart';
@@ -81,25 +82,25 @@ class _PToastState extends State<PToast> {
           c.infoBackground,
           c.infoForeground,
           Icons.info_outline,
-          '信息',
+          PuniyuLocalizations.of(context).t('overlay.info'),
         ),
         PToastType.success => (
           c.successBackground,
           c.successForeground,
           Icons.check_circle_outline,
-          '成功',
+          PuniyuLocalizations.of(context).t('overlay.success'),
         ),
         PToastType.warning => (
           c.warningBackground,
           c.warningForeground,
           Icons.warning_amber,
-          '警告',
+          PuniyuLocalizations.of(context).t('overlay.warning'),
         ),
         PToastType.danger => (
           c.dangerBackground,
           c.dangerForeground,
           Icons.error_outline,
-          '错误',
+          PuniyuLocalizations.of(context).t('overlay.error'),
         ),
       };
       return Positioned(
@@ -111,7 +112,7 @@ class _PToastState extends State<PToast> {
             key: n.key,
             duration: n.duration,
             close: () => dismiss(n.key),
-            label: '关闭提示',
+            label: PuniyuLocalizations.of(context).t('overlay.closeToast'),
             background: bg,
             toast: true,
             child: Semantics(

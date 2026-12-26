@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
@@ -26,14 +27,15 @@ class PTable<T> extends StatefulWidget {
     required this.rows,
     required this.columns,
     required this.rowKey,
-    this.label = '数据表格',
-    this.empty = const Text('暂无数据'),
+    String? label,
+    this.empty = const _EmptyLabel(),
     this.renderCell,
-  });
+  }) : _label = label;
   final List<T> rows;
   final List<PTableColumn<T>> columns;
   final Object Function(T row) rowKey;
-  final String label;
+  final String? _label;
+  String get label => _label ?? PuniyuLocalizations.fallback.t('table.label');
   final Widget empty;
   final Widget Function(T row, PTableColumn<T> column, Object? value)?
   renderCell;
@@ -46,6 +48,7 @@ class _TableState<T> extends State<PTable<T>> {
   bool ascending = true;
   @override
   Widget build(BuildContext context) {
+    final t = PuniyuLocalizations.of(context).t;
     final c = Sakura.of(context);
     final column = widget.columns
         .where((col) => col.sortable && col.key == sort)
@@ -92,10 +95,10 @@ class _TableState<T> extends State<PTable<T>> {
           value: !col.sortable
               ? null
               : !active
-              ? '未排序'
+              ? t('table.unsorted')
               : ascending
-              ? '升序'
-              : '降序',
+              ? t('table.ascending')
+              : t('table.descending'),
           child: !col.sortable
               ? Text(
                   col.label,
@@ -167,7 +170,7 @@ class _TableState<T> extends State<PTable<T>> {
           mainAxisSize: MainAxisSize.min,
           children: [
             PScrollArea(
-              label: widget.label,
+              label: widget._label ?? t('table.label'),
               axis: PScrollAxis.horizontal,
               maxHeight: double.infinity,
               child: ConstrainedBox(
@@ -209,4 +212,12 @@ class _TableState<T> extends State<PTable<T>> {
       ),
     );
   }
+}
+
+class _EmptyLabel extends StatelessWidget {
+  const _EmptyLabel();
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(PuniyuLocalizations.of(context).t('table.empty'));
 }

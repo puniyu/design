@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { type ReactNode } from 'react'
 
 export interface BreadcrumbItem {
@@ -5,14 +6,15 @@ export interface BreadcrumbItem {
   href?: string
 }
 
-export function PBreadcrumb<T extends BreadcrumbItem>({ items, separator = '/', label = '面包屑', renderItem }: {
+export function PBreadcrumb<T extends BreadcrumbItem>({ items, separator = '/', label, renderItem }: {
   items: readonly T[]
   separator?: ReactNode
   label?: string
   renderItem?: (item: T, index: number) => ReactNode
 }) {
+  const { t } = useI18n()
   return (
-    <nav className="p-breadcrumb" aria-label={label}>
+    <nav className="p-breadcrumb" aria-label={label ?? t('navigation.breadcrumb')}>
       <ol>
         {items.map((item, index) => (
           <li key={index}>

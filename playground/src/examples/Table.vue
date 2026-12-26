@@ -5,22 +5,23 @@ export const meta = { title: '表格', group: '展示', order: 111 } satisfies P
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { PTable } from '@puniyu/design/vue'
 
 const rows = [
-  { id: 1, title: '春日摄影指南', author: '小林', views: 1280 },
-  { id: 2, title: '城市漫步', author: '阿遥', views: 362 },
-  { id: 3, title: '海边的清晨', author: '小林', views: 856 },
+  { id: 1, get title() { return demo('春日摄影指南') }, get author() { return demo('小林') }, views: 1280 },
+  { id: 2, get title() { return demo('城市漫步') }, get author() { return demo('阿遥') }, views: 362 },
+  { id: 3, get title() { return demo('海边的清晨') }, get author() { return demo('小林') }, views: 856 },
 ]
 const columns = [
-  { key: 'title', label: '文章', sortable: true },
-  { key: 'author', label: '作者' },
-  { key: 'views', label: '阅读量', sortable: true, numeric: true },
+  { key: 'title', get label() { return demo('文章') }, sortable: true },
+  { key: 'author', get label() { return demo('作者') } },
+  { key: 'views', get label() { return demo('阅读量') }, sortable: true, numeric: true },
 ] as const
 </script>
 
 <template>
-  <PTable class="sample" :rows :columns row-key="id" label="文章统计">
+  <PTable class="sample" :rows :columns row-key="id" :label="demo('文章统计')">
     <template #cell="{ column, row, value }">
       {{ column.key === 'views' ? row.views.toLocaleString() : value }}
     </template>

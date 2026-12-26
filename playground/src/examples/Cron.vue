@@ -5,9 +5,9 @@ export const meta = { title: 'Cron 表达式', group: '表单', order: 86, custo
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PCron } from '@puniyu/design/vue'
-import { t } from '@/locale'
 import Playground from '@/components/Playground/index.vue'
 import { nshTokens } from '@/components/Playground/nsh'
 
@@ -41,11 +41,11 @@ const example = computed(() => `<PCron v-model="value"${tokens.value.attrs}${val
 <template>
   <Playground v-model:values="values" :controls :tokens :example :setup-code="setupCode" @reset="reset">
     <template #controls>
-      <label>{{ t('精度', 'Precision', '精度', '精度') }}
+      <label>{{ demo('精度') }}
         <select v-model="mode">
-          <option value="auto">{{ t('自动识别', 'Auto-detect', '自動識別', '自動判定') }}</option>
-          <option value="minute">{{ t('分钟级', 'Minute', '分鐘級', '分単位') }}</option>
-          <option value="second">{{ t('秒级', 'Second', '秒級', '秒単位') }}</option>
+          <option value="auto">{{ demo('自动识别') }}</option>
+          <option value="minute">{{ demo('分钟级') }}</option>
+          <option value="second">{{ demo('秒级') }}</option>
         </select>
       </label>
     </template>

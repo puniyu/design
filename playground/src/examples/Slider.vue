@@ -5,6 +5,7 @@ export const meta = { title: '滑块', group: '表单', order: 74 } satisfies Pl
 </script>
 
 <script setup lang="ts">
+import { demo } from '@/locale'
 import { ref } from 'vue'
 import { PButton, PSlider } from '@puniyu/design/vue'
 
@@ -13,11 +14,11 @@ const value = ref(50)
 
 <template>
   <div class="field">
-    <label for="range">音量（每次调整 5%）</label>
+    <label for="range">{{ demo('音量（每次调整 5%）') }}</label>
     <PSlider id="range" v-model="value" :min="0" :max="100" :step="5" />
     <div class="row">
       <output for="range">{{ `${value}%` }}</output>
-      <PButton variant="secondary" @click="value = 50">重置</PButton>
+      <PButton variant="secondary" @click="value = 50">{{ demo('重置') }}</PButton>
     </div>
   </div>
 </template>

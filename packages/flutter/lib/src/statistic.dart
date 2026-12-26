@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
+import 'package:intl/locale.dart' as intl;
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 class PStatistic extends StatelessWidget {
@@ -78,11 +80,18 @@ class PStatistic extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Sakura.of(context);
+    final defaultLocale = PuniyuLocalizations.of(context).locale;
+    final requested = locale?.replaceAll('_', '-');
+    final valid =
+        requested != null &&
+        intl.Locale.tryParse(requested) != null &&
+        (requested.split('-').last.length > 1 ||
+            requested.toLowerCase().contains('-x-'));
     final formatter = NumberFormat.decimalPattern(
       Intl.verifiedLocale(
-        locale ?? Localizations.maybeLocaleOf(context)?.toString(),
+        valid ? requested : defaultLocale,
         NumberFormat.localeExists,
-        onFailure: (_) => 'en_US',
+        onFailure: (_) => defaultLocale,
       ),
     );
     final formatted = _format(formatter);

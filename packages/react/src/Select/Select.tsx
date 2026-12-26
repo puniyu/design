@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n'
 import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent } from 'react'
 import { useFloating } from '../overlay/useFloating'
 import { type Value } from '../types'
@@ -32,6 +33,7 @@ export function PSelect<T extends Value>(props: NativeProps | OptionsProps<T>) {
 function OptionsSelect<T extends Value>({ options, value, onValueChange, searchable, multiple,
   size = 'md', ref, disabled, required, name, form, placeholder, className = '', onChange, onClick,
   onBlur, onFocus, onKeyDown, onBeforeInput, ...props }: OptionsProps<T>) {
+  const { t } = useI18n()
   const id = useId()
   const trigger = useRef<HTMLInputElement>(null)
   const panel = useRef<HTMLSpanElement>(null)
@@ -43,7 +45,7 @@ function OptionsSelect<T extends Value>({ options, value, onValueChange, searcha
 
   const values = new Set<T>(multiple ? value : [value])
   const selected = options.filter(option => values.has(option.value))
-  const display = selected.map(option => option.label).join('、')
+  const display = selected.map(option => option.label).join(t('select.separator'))
   const text = query.trim().toLowerCase()
   const filtered = options.filter(option => option.label.toLowerCase().includes(text))
   const current = filtered.findIndex(option => !option.disabled && values.has(option.value))
@@ -54,8 +56,8 @@ function OptionsSelect<T extends Value>({ options, value, onValueChange, searcha
   }
   useLayoutEffect(() => { setOpen(false) }, [disabled, searchable, multiple])
   useLayoutEffect(() => {
-    trigger.current?.setCustomValidity(required && !selected.length ? '请选择选项' : '')
-  }, [required, selected.length])
+    trigger.current?.setCustomValidity(required && !selected.length ? t('select.required') : '')
+  }, [required, selected.length, t])
   useLayoutEffect(() => {
     if (!open) {
       setQuery('')
@@ -116,7 +118,7 @@ function OptionsSelect<T extends Value>({ options, value, onValueChange, searcha
   return <span className="p-select-wrap" data-size={size}>
     <input {...props} ref={trigger} className={('p-select ' + className).trim()} data-size={size} role="combobox"
       autoComplete="off" disabled={disabled} form={form} aria-required={required} inputMode={searchable ? undefined : 'none'}
-      placeholder={open && display ? display : placeholder} value={open && searchable ? query : display}
+      placeholder={open && display ? display : placeholder ?? t(searchable ? 'common.search' : 'common.select')} value={open && searchable ? query : display}
       aria-expanded={open} aria-controls={open ? id : undefined} aria-autocomplete={searchable ? 'list' : 'none'}
       aria-activedescendant={open && active >= 0 ? `${id}-${active}` : undefined}
       onFocus={event => { onFocus?.(event); selectText() }} onKeyDown={keydown}
@@ -133,7 +135,7 @@ function OptionsSelect<T extends Value>({ options, value, onValueChange, searcha
         setQuery(event.currentTarget.value)
         show()
       }} />
-    {multiple && selected.length ? <button type="button" aria-label="清空选择" disabled={disabled}
+    {multiple && selected.length ? <button type="button" aria-label={t('common.clear')} disabled={disabled}
       onMouseDown={event => event.preventDefault()} onClick={event => {
         event.preventDefault()
         onValueChange?.([])
@@ -147,7 +149,7 @@ function OptionsSelect<T extends Value>({ options, value, onValueChange, searcha
       {filtered.map((option, index) => <span id={`${id}-${index}`} key={option.value} role="option"
         aria-disabled={option.disabled} aria-selected={values.has(option.value)} data-active={active === index}
         onClick={() => choose(option)}>{option.label}</span>)}
-      {!filtered.length && <span role="status">无匹配选项</span>}
+      {!filtered.length && <span role="status">{t(options.length ? 'select.noMatch' : 'select.noOptions')}</span>}
     </span>}
   </span>
 }

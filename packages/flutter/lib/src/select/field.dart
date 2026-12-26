@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import '../button.dart';
@@ -61,12 +62,21 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
     }
   }
 
+  late String separator;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    separator = PuniyuLocalizations.of(context).t('select.separator');
+    sync();
+  }
+
   String get display =>
       widget.input ??
       walk(widget.options, all: true)
           .where((row) => widget.selected.contains(row.item.value))
           .map((row) => row.item.label)
-          .join('、');
+          .join(separator);
   List<_Row<T>> get rows => filteredRows(widget);
 
   List<_Row<T>> filteredRows(SelectField<T> field) {
@@ -89,7 +99,6 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
   void initState() {
     super.initState();
     focus.addListener(focusChanged);
-    sync();
   }
 
   @override
@@ -328,7 +337,8 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
                         child: PButton.icon(
                           size: widget.size,
                           variant: PButtonVariant.ghost,
-                          label: opened ? '收起' : '展开',
+                          label: PuniyuLocalizations.of(context)
+                              .t(opened ? 'common.collapse' : 'common.expand'),
                           onPressed: item.disabled ? null : () => toggle(item),
                           icon: Icon(
                             opened ? Icons.expand_more : Icons.chevron_right,
@@ -406,7 +416,11 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
                     Semantics(
                       liveRegion: true,
                       child: Text(
-                        '无匹配选项',
+                        PuniyuLocalizations.of(context).t(
+                          widget.options.isEmpty
+                              ? 'select.noOptions'
+                              : 'select.noMatch',
+                        ),
                         style: TextStyle(color: c.foreground),
                       ),
                     ),
@@ -423,6 +437,7 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final t = PuniyuLocalizations.of(context).t;
     final c = Sakura.of(context);
     final enabled = !widget.disabled;
     final height = widget.size.heightOf(context);
@@ -494,7 +509,12 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
                           !autocomplete &&
                           display.isNotEmpty
                       ? display
-                      : widget.placeholder,
+                      : widget.placeholder ??
+                            t(
+                              widget.searchable
+                                  ? 'common.search'
+                                  : 'common.select',
+                            ),
                   hintStyle: TextStyle(
                     color: enabled ? c.foregroundSecondary : color,
                   ),
@@ -506,10 +526,10 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
                       ? null
                       : clear
                       ? Tooltip(
-                          message: '清空选择',
+                          message: t('common.clear'),
                           excludeFromSemantics: true,
                           child: PButton.icon(
-                            label: '清空选择',
+                            label: t('common.clear'),
                             variant: PButtonVariant.ghost,
                             size: widget.size,
                             icon: const Icon(Icons.close),

@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_i18n/puniyu_i18n.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'navigation.dart';
@@ -16,23 +17,26 @@ class PBreadcrumb extends StatelessWidget {
     super.key,
     required this.items,
     this.separator = const Text('/'),
-    this.label = '面包屑',
+    String? label,
     this.onNavigate,
     this.itemBuilder,
-  });
+  }) : _label = label;
   final List<PBreadcrumbItem> items;
   final Widget separator;
-  final String label;
+  final String? _label;
+  String get label =>
+      _label ?? PuniyuLocalizations.fallback.t('navigation.breadcrumb');
   final ValueChanged<String>? onNavigate;
   final Widget Function(PBreadcrumbItem, int)? itemBuilder;
   @override
   Widget build(BuildContext context) {
+    final t = PuniyuLocalizations.of(context).t;
     final c = Sakura.of(context);
     return Semantics(
       role: SemanticsRole.navigation,
       explicitChildNodes: true,
       container: true,
-      label: label,
+      label: _label ?? t('navigation.breadcrumb'),
       child: DefaultTextStyle.merge(
         style: TextStyle(
           color: c.foregroundSecondary,
