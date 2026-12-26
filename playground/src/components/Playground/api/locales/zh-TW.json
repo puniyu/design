@@ -94,6 +94,6 @@
   "updateValue": "同步綁定值",
   "toastOptions": "提示樣式與時長",
   "eventCallback": "事件回呼",
-  "customContent": "自訂內容",
+  "customContent": "自訂 {name} 內容",
   "setProperty": "設定 {name}"
 }

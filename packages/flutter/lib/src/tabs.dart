@@ -55,14 +55,14 @@ class _PTabsState<T> extends State<PTabs<T>> with NavigationFocus<T, PTabs<T>> {
             ),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(SakuraSpacing.xs),
               child: Semantics(
                 role: SemanticsRole.tabBar,
                 explicitChildNodes: true,
                 container: true,
                 label: widget._label ?? t('navigation.tabs'),
                 child: Row(
-                  spacing: 4,
+                  spacing: SakuraSpacing.xs,
                   children: [
                     for (final item in widget.items)
                       NavigationButton(
@@ -76,7 +76,9 @@ class _PTabsState<T> extends State<PTabs<T>> with NavigationFocus<T, PTabs<T>> {
                         onPressed: item.disabled
                             ? null
                             : () => select(item.value),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: SakuraSpacing.lg,
+                        ),
                         child: Text(item.label),
                       ),
                   ],
@@ -89,7 +91,7 @@ class _PTabsState<T> extends State<PTabs<T>> with NavigationFocus<T, PTabs<T>> {
           if (!item.disabled && item.value == active)
             Padding(
               key: ValueKey(item.value),
-              padding: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.only(top: SakuraSpacing.md),
               child: Semantics(
                 container: true,
                 role: SemanticsRole.tabPanel,

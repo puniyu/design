@@ -2,7 +2,7 @@
 import { computed, inject, shallowRef, watch } from 'vue'
 import { t } from '@/locale'
 import { componentNameKey, frameworkKey } from './definePlayground'
-import type { Row } from './api/plugin'
+import type { Row } from './api/model'
 import { describe } from './api/describe'
 
 type Metadata = Record<string, Row[]>

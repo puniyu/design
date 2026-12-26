@@ -124,7 +124,7 @@ class _PToastState extends State<PToast> {
                   mainAxisSize: MainAxisSize.min,
                   spacing: SakuraSpacing.sm,
                   children: [
-                    Icon(icon, color: fg, size: 20),
+                    Icon(icon, color: fg, size: PSize.md.iconSize),
                     Flexible(
                       child: Text(n.message, style: TextStyle(color: fg)),
                     ),

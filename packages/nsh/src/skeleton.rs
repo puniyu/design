@@ -1,6 +1,6 @@
 use crate::paint;
 use nsh_core::prelude::*;
-use puniyu_styles::{color::BORDER, radius};
+use puniyu_styles::{color::BORDER, font, radius, size, spacing};
 
 pub struct Skeleton {
     lines: usize,
@@ -47,18 +47,18 @@ impl IntoElement for Skeleton {
         let mut frame = view().accessible(false).bind_opacity(&opacity);
         if self.circle {
             return frame
-                .w(px(44.))
-                .h(px(44.))
+                .w(px(size::LG))
+                .h(px(size::LG))
                 .flex_shrink_0()
                 .rounded_full()
                 .bg(paint(BORDER))
                 .into_element();
         }
-        frame = frame.w_full().gap(px(8.));
+        frame = frame.w_full().gap(px(spacing::SM));
         for i in 0..self.lines {
             frame = frame.child(
                 view()
-                    .min_h(px(14.))
+                    .min_h(px(font::BODY.size))
                     .rounded(px(self.radius))
                     .bg(paint(BORDER))
                     .w(relative(if i > 0 && i + 1 == self.lines {

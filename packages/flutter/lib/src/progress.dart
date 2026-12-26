@@ -57,8 +57,8 @@ class PProgress extends StatelessWidget {
             ? bar(percent / 100)
             : TweenAnimationBuilder(
                 tween: Tween<double>(end: percent / 100),
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.fastOutSlowIn,
+                duration: SakuraMotion.normal,
+                curve: SakuraMotion.normalCurve,
                 builder: (context, width, _) => bar(width),
               ),
       ),
@@ -75,7 +75,7 @@ class PProgress extends StatelessWidget {
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
-          spacing: 12,
+          spacing: SakuraSpacing.md,
           children: [
             Expanded(child: track),
             ConstrainedBox(
@@ -84,10 +84,10 @@ class PProgress extends StatelessWidget {
               ),
               child: Text(
                 text,
-                style: Sakura.textStyle(context, size: 14, height: 1.5)
+                style: SakuraTypography.body
+                    .of(context)
                     .copyWith(
                       color: c.foreground,
-                      fontWeight: FontWeight.w400,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
               ),

@@ -28,8 +28,10 @@ export function describe(name: string, kind: string, component: string) {
   }
   const label = labels[aliases[key] ?? key]
   if (label) return label
-  const words = name.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
   if (kind === 'events') return messages.eventCallback
-  if (kind === 'slots') return messages.customContent.replace('{words}', words)
-  return messages.setProperty.replace('{words}', words).replace('{name}', name)
+  const template = kind === 'slots' ? messages.customContent : messages.setProperty
+  const displayName = locale.value === 'en-US'
+    ? name.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
+    : name
+  return template.replace('{name}', displayName)
 }

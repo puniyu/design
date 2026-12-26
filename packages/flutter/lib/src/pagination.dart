@@ -2,6 +2,7 @@ import 'dart:ui' show SemanticsRole;
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'package:puniyu_i18n/puniyu_i18n.dart';
 
@@ -92,8 +93,8 @@ class _PPaginationState extends State<PPagination> {
       container: true,
       label: widget._label ?? t('pagination.label'),
       child: Wrap(
-        spacing: 4,
-        runSpacing: 4,
+        spacing: SakuraSpacing.xs,
+        runSpacing: SakuraSpacing.xs,
         children: [
           button(page - 1, '‹', t('common.previous')),
           for (var n = start; n <= math.min(count, start + 4); n++)

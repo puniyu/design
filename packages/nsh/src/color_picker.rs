@@ -4,7 +4,7 @@ use crate::{
     input,
     input::field_options,
     paint,
-    styles::{color::*, radius},
+    styles::{color::*, radius, spacing},
 };
 use nsh_core::prelude::*;
 
@@ -44,7 +44,7 @@ impl IntoElement for ColorPicker {
         view()
             .flex_row()
             .items_center()
-            .gap(px(8.))
+            .gap(px(spacing::SM))
             .child(
                 view()
                     .role(AccessibilityRole::Button)

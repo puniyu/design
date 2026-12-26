@@ -1,10 +1,11 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '结果', group: '反馈', order: 155, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'result.title', group: 'group.feedback', order: 155, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
+import { vueLiteral } from '@/i18n/example'
 import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PResult } from '@puniyu/design/vue'
@@ -17,10 +18,10 @@ const { controls, values } = definePlayground({
   showMessage: true,
 })
 const states = {
-  danger: { get title() { return demo('保存失败') }, get message() { return demo('草稿已在本地保留，请重试。') } },
-  success: { get title() { return demo('保存成功') }, get message() { return demo('草稿已同步。') } },
-  warning: { get title() { return demo('同步中断') }, get message() { return demo('请检查网络后重试。') } },
-  info: { get title() { return demo('等待保存') }, get message() { return demo('草稿尚未同步。') } },
+  danger: { get title() { return demo('result.saveFailed') }, get message() { return demo('result.localDraftNotice') } },
+  success: { get title() { return demo('result.saved') }, get message() { return demo('result.draftSynced') } },
+  warning: { get title() { return demo('result.syncInterrupted') }, get message() { return demo('result.retryHint') } },
+  info: { get title() { return demo('result.waitingToSave') }, get message() { return demo('result.draftHasNotSyncedYet') } },
 }
 const presets = computed(() => Object.entries(states).map(([status, { title }]) => ({ label: title, values: { status } })))
 const saved = computed(() => values.value.status === 'success')
@@ -42,7 +43,7 @@ const status = ref<keyof typeof states>('${values.value.status}')`)
 const example = computed(() => `<PResult :status="status" v-bind="states[status]">
   <template #actions>
     <PButton @click="status = status === 'success' ? 'danger' : 'success'">
-      {{ status === 'success' ? '${demo('模拟失败')}' : status === 'info' ? '${demo('保存')}' : '${demo('重试')}' }}
+      {{ status === 'success' ? ${vueLiteral(demo('result.simulateFailure'))} : status === 'info' ? ${vueLiteral(demo('result.save'))} : ${vueLiteral(demo('result.retry'))} }}
     </PButton>
   </template>
 </PResult>`)
@@ -52,7 +53,7 @@ const example = computed(() => `<PResult :status="status" v-bind="states[status]
   <Playground v-model:values="values" :controls :presets :example :tokens :setup-code="setupCode" :imports="['PButton', 'PResult']">
     <PResult :status="values.status" :title="current.title" :message="values.showMessage ? current.message : undefined">
       <template #actions>
-        <PButton @click="values.status = saved ? 'danger' : 'success'">{{ saved ? demo('模拟失败') : values.status === 'info' ? demo('保存') : demo('重试') }}</PButton>
+        <PButton @click="values.status = saved ? 'danger' : 'success'">{{ saved ? demo('result.simulateFailure') : values.status === 'info' ? demo('result.save') : demo('result.retry') }}</PButton>
       </template>
     </PResult>
   </Playground>
@@ -68,7 +69,7 @@ export default function Example() {
   const [status, setStatus] = useState<keyof typeof states>('%%status%%')
   return <PResult status={status} {...states[status]} actions={
     <PButton onClick={() => setStatus(status === 'success' ? 'danger' : 'success')}>
-      {status === 'success' ? '模拟失败' : status === 'info' ? '保存' : '重试'}
+      {status === 'success' ? '%%js:result.simulateFailure%%' : status === 'info' ? '%%js:result.save%%' : '%%js:result.retry%%'}
     </PButton>
   } />
 }
@@ -81,10 +82,10 @@ use puniyu_design::{FeedbackStatus, button, result};
     let status = signal(FeedbackStatus::%%case:status%%);
     dynamic(move || {
         let (title, message, action) = match status.get() {
-            FeedbackStatus::Danger => ("保存失败", "草稿已在本地保留，请重试。", "重试"),
-            FeedbackStatus::Success => ("保存成功", "草稿已同步。", "模拟失败"),
-            FeedbackStatus::Warning => ("同步中断", "请检查网络后重试。", "重试"),
-            FeedbackStatus::Info => ("等待保存", "草稿尚未同步。", "保存"),
+            FeedbackStatus::Danger => ("%%rust:result.saveFailed%%", "%%rust:result.localDraftNotice%%", "%%rust:result.retry%%"),
+            FeedbackStatus::Success => ("%%rust:result.saved%%", "%%rust:result.draftSynced%%", "%%rust:result.simulateFailure%%"),
+            FeedbackStatus::Warning => ("%%rust:result.syncInterrupted%%", "%%rust:result.retryHint%%", "%%rust:result.retry%%"),
+            FeedbackStatus::Info => ("%%rust:result.waitingToSave%%", "%%rust:result.draftHasNotSyncedYet%%", "%%rust:result.save%%"),
         };
         let mut panel = result(title).status(status.get());
         if %%nsh:showMessage%% {
@@ -104,10 +105,10 @@ use puniyu_design::{FeedbackStatus, button, result};
 <example framework="flutter">
 var status = PFeedbackStatus.%%enum:status%%;
 final states = {
-  PFeedbackStatus.danger: ('保存失败', '草稿已在本地保留，请重试。', '重试'),
-  PFeedbackStatus.success: ('保存成功', '草稿已同步。', '模拟失败'),
-  PFeedbackStatus.warning: ('同步中断', '请检查网络后重试。', '重试'),
-  PFeedbackStatus.info: ('等待保存', '草稿尚未同步。', '保存'),
+  PFeedbackStatus.danger: ('%%dart:result.saveFailed%%', '%%dart:result.localDraftNotice%%', '%%dart:result.retry%%'),
+  PFeedbackStatus.success: ('%%dart:result.saved%%', '%%dart:result.draftSynced%%', '%%dart:result.simulateFailure%%'),
+  PFeedbackStatus.warning: ('%%dart:result.syncInterrupted%%', '%%dart:result.retryHint%%', '%%dart:result.retry%%'),
+  PFeedbackStatus.info: ('%%dart:result.waitingToSave%%', '%%dart:result.draftHasNotSyncedYet%%', '%%dart:result.save%%'),
 };
 // ---
 PResult(

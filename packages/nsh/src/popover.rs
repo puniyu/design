@@ -7,6 +7,7 @@ use crate::{
     },
 };
 use nsh_core::prelude::*;
+use puniyu_styles::spacing;
 
 pub struct Popover {
     label: Reactive<SharedString>,
@@ -41,9 +42,9 @@ impl IntoElement for Popover {
                 .role(AccessibilityRole::Dialog)
                 .label(self.title.clone())
                 .w(px(280.0))
-                .max_w(|| px((window().width.0 - 16.0).max(0.0)))
-                .p(px(16.0))
-                .gap(px(16.0))
+                .max_w(|| px((window().width.0 - 2.0 * spacing::SM).max(0.0)))
+                .p(px(spacing::LG))
+                .gap(px(spacing::LG))
                 .on_layout(move |_: &Bounds<Points>| {
                     if first.replace(false) && focus.get() {
                         popup.anchor.focus_past(None, true);

@@ -11,37 +11,33 @@ class PCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Sakura.of(context);
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(SakuraSpacing.lg),
       decoration: BoxDecoration(
         color: c.surface,
         border: Border.all(color: c.border),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(SakuraRadius.lg),
       ),
       child: DefaultTextStyle(
-        style: Sakura.textStyle(
-          context,
-          size: 14,
-          height: 1.5,
-        ).copyWith(color: c.foreground, fontWeight: FontWeight.w400),
+        style: SakuraTypography.body.of(context).copyWith(color: c.foreground),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (header != null) ...[
               DefaultTextStyle.merge(
-                style: const TextStyle(
-                  fontFamily: 'Nunito',
-                  fontWeight: FontWeight.w600,
+                style: TextStyle(
+                  fontFamily: SakuraTypography.heading,
+                  fontWeight: SakuraTypography.component.weight,
                 ),
                 child: header!,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SakuraSpacing.md),
             ],
             child,
             if (footer != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: SakuraSpacing.lg),
               const PDivider(),
-              const SizedBox(height: 12),
+              const SizedBox(height: SakuraSpacing.md),
               DefaultTextStyle.merge(
                 style: TextStyle(color: c.foregroundSecondary),
                 child: footer!,

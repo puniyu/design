@@ -1,6 +1,6 @@
 use crate::{
     Size, paint,
-    styles::{color::*, font, radius},
+    styles::{color::*, font, radius, spacing},
 };
 use nsh_core::prelude::*;
 
@@ -58,8 +58,8 @@ impl IntoElement for InputGroup {
             .w_full()
             .flex_row()
             .items_center()
-            .gap(px(8.))
-            .px(px(12.))
+            .gap(px(spacing::SM))
+            .px(px(spacing::MD))
             .rounded(px(radius::MD))
             .bg(paint(SURFACE))
             .ring_inset()

@@ -3,6 +3,7 @@ use crate::paint;
 use crate::{divider, theme::body};
 use nsh_core::prelude::*;
 use puniyu_styles::color::FOREGROUND_SECONDARY;
+use puniyu_styles::spacing;
 
 pub struct DisplayList {
     items: Vec<AnyElement>,
@@ -41,7 +42,7 @@ impl IntoElement for DisplayList {
             if i > 0 {
                 frame = frame.child(divider());
             }
-            frame = frame.child(view().py(px(12.)).child(item));
+            frame = frame.child(view().py(px(spacing::MD)).child(item));
         }
         frame.into_element()
     }

@@ -53,8 +53,8 @@ class PDatePicker extends StatelessWidget {
             label,
             style: Sakura.textStyle(
               context,
-              size: 14,
-              height: 1.5,
+              size: SakuraTypography.body.size,
+              height: SakuraTypography.body.height,
             ).copyWith(color: Sakura.of(context).foreground),
           ),
         ),

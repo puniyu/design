@@ -90,8 +90,8 @@ class PDateRangePicker extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: SakuraSpacing.sm,
+          runSpacing: SakuraSpacing.sm,
           crossAxisAlignment: WrapCrossAlignment.end,
           children: [
             field(_startLabel ?? strings.t('date.start'), start, true),

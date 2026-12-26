@@ -1,6 +1,7 @@
 use crate::{ChoiceControl, ChoiceOption};
 use crate::{Size, choice::Change, select};
 use nsh_core::prelude::*;
+use puniyu_styles::spacing;
 pub fn cascader<T: Clone + PartialEq + 'static>(
     label: impl Into<String>,
     items: impl IntoIterator<Item = ChoiceOption<T>>,
@@ -23,7 +24,7 @@ pub fn cascader<T: Clone + PartialEq + 'static>(
             .label(levels.label.clone())
             .flex_row()
             .flex_wrap()
-            .gap(px(8.))
+            .gap(px(spacing::SM))
             .child(levels.render(items, 0))
             .into_element()
     })
@@ -48,7 +49,7 @@ impl<T: Clone + PartialEq + 'static> CascadeLevels<T> {
         view()
             .flex_row()
             .flex_wrap()
-            .gap(px(8.))
+            .gap(px(spacing::SM))
             .child(
                 select::single(
                     self.label.clone(),

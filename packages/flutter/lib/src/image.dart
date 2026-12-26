@@ -73,13 +73,13 @@ class _PImageState extends State<PImage> {
         final c = Sakura.of(context);
         return Dialog(
           backgroundColor: c.surfaceRaised,
-          insetPadding: const EdgeInsets.all(16),
+          insetPadding: const EdgeInsets.all(SakuraSpacing.lg),
           constraints: const BoxConstraints(maxWidth: 960),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(SakuraRadius.lg),
           ),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(SakuraSpacing.lg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -96,11 +96,11 @@ class _PImageState extends State<PImage> {
                           style:
                               Sakura.textStyle(
                                 context,
-                                size: 16,
-                                height: 1.5,
+                                size: SakuraTypography.component.size,
+                                height: SakuraTypography.component.height,
                               ).copyWith(
                                 color: c.foreground,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: SakuraTypography.component.weight,
                               ),
                         ),
                       ),
@@ -113,7 +113,7 @@ class _PImageState extends State<PImage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: SakuraSpacing.md),
                 ConstrainedBox(
                   constraints: BoxConstraints(
                     maxHeight: MediaQuery.sizeOf(context).height * .7,
@@ -151,11 +151,9 @@ class _PImageState extends State<PImage> {
     Widget failure() => Semantics(
       role: SemanticsRole.status,
       child: DefaultTextStyle(
-        style: Sakura.textStyle(
-          context,
-          size: 14,
-          height: 1.5,
-        ).copyWith(color: c.foregroundSecondary, fontWeight: FontWeight.w400),
+        style: SakuraTypography.body
+            .of(context)
+            .copyWith(color: c.foregroundSecondary),
         child:
             widget.fallback ??
             Text(
@@ -189,7 +187,9 @@ class _PImageState extends State<PImage> {
             clipBehavior: Clip.none,
             onPressed: open,
             style: ButtonStyle(
-              minimumSize: const WidgetStatePropertyAll(Size.square(44)),
+              minimumSize: const WidgetStatePropertyAll(
+                Size.square(SakuraSize.touch),
+              ),
               padding: const WidgetStatePropertyAll(EdgeInsets.zero),
               mouseCursor: const WidgetStatePropertyAll(
                 SystemMouseCursors.zoomIn,

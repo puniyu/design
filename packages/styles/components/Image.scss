@@ -29,7 +29,7 @@
 }
 
 .p-dialog.p-image__dialog {
-  width: min(960px, 100% - 32px);
+  width: min(960px, 100% - var(--p-spacing-2xl));
 
   > img {
     display: block;

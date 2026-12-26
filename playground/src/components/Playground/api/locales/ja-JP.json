@@ -94,6 +94,6 @@
   "updateValue": "バインド値の同期",
   "toastOptions": "通知の種類と表示時間",
   "eventCallback": "イベントコールバック",
-  "customContent": "表示内容のカスタマイズ",
+  "customContent": "{name} の表示内容をカスタマイズ",
   "setProperty": "{name} の設定"
 }

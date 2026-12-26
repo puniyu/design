@@ -213,7 +213,7 @@ class _PanelState extends State<_Panel> {
           : double.infinity,
       height: side ? double.infinity : null,
       padding: EdgeInsets.all(
-        MediaQuery.sizeOf(context).width < 768
+        MediaQuery.sizeOf(context).width < SakuraSize.tablet
             ? SakuraSpacing.lg
             : SakuraSpacing.xl,
       ),
@@ -242,9 +242,9 @@ class _PanelState extends State<_Panel> {
                   namesRoute: true,
                   child: Text(
                     d.title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                    style: TextStyle(
+                      fontSize: SakuraTypography.component.size,
+                      fontWeight: SakuraTypography.component.weight,
                     ),
                   ),
                 ),
@@ -289,11 +289,11 @@ class _PanelState extends State<_Panel> {
       explicitChildNodes: true,
       child: Material(
         type: MaterialType.transparency,
-        animationDuration: Duration.zero,
+        animationDuration: SakuraMotion.instant,
         textStyle: Sakura.textStyle(
           context,
-          size: 14,
-          height: 1.5,
+          size: SakuraTypography.body.size,
+          height: SakuraTypography.body.height,
         ).copyWith(color: c.foreground),
         child: Stack(
           fit: StackFit.expand,

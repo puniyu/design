@@ -248,10 +248,10 @@ class _InputState extends State<PInput>
     final color = disabled ? c.disabledForeground : c.foreground;
     final style = Sakura.textStyle(
       context,
-      size: 14,
-      height: 1.5,
+      size: SakuraTypography.body.size,
+      height: SakuraTypography.body.height,
     ).copyWith(color: color);
-    final radius = BorderRadius.circular(8);
+    final radius = BorderRadius.circular(SakuraRadius.md);
     final field = TextField(
       controller: _controller,
       focusNode: _node,
@@ -384,7 +384,7 @@ class _InputState extends State<PInput>
                   color: disabled ? color : c.foregroundSecondary,
                 ),
                 child: Row(
-                  spacing: 8,
+                  spacing: SakuraSpacing.sm,
                   children: [
                     if (widget.prefix case final prefix?) prefix,
                     Expanded(child: field),

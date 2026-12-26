@@ -1,6 +1,7 @@
 use super::paint;
 use nsh_core::prelude::*;
 use puniyu_styles::color::*;
+use puniyu_styles::font;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LabelVariant {
@@ -48,9 +49,9 @@ impl IntoElement for Label {
         };
         let frame = view().max_w_full().bg(paint(bg));
         let label = text(self.text)
-            .text_size(px(12.0))
+            .text_size(px(font::SMALL_LABEL.size))
             .font_weight(FontWeight::MEDIUM)
-            .line_height(px(18.0))
+            .line_height(px(font::SMALL_LABEL.size * font::SMALL_LABEL.line_height))
             .text_color(paint(fg));
         (self.frame)(frame, label)
     }

@@ -1,6 +1,11 @@
 mod editor;
 use crate::i18n::{localized_button, t, tr};
-use crate::{Size, Variant, button, input, input::field_options, paint, styles::color::*};
+use crate::{
+    Size, Variant, button, input,
+    input::field_options,
+    paint,
+    styles::{color::*, font, spacing},
+};
 use nsh_core::{LiveRegion, prelude::*};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -281,7 +286,7 @@ impl IntoElement for Cron {
             move || {
                 let active = signal(None);
                 let first = stored(true);
-                let mut presets = view().flex_row().flex_wrap().gap(px(8.));
+                let mut presets = view().flex_row().flex_wrap().gap(px(spacing::SM));
                 for (label, expr) in [
                     ("cron.five", "*/5 * * * *"),
                     ("cron.hourly", "0 * * * *"),
@@ -310,8 +315,8 @@ impl IntoElement for Cron {
                     .label(edit)
                     .w(px(440.))
                     .max_w(|| px((window().width.0 - 16.).max(0.)))
-                    .p(px(12.))
-                    .gap(px(8.))
+                    .p(px(spacing::MD))
+                    .gap(px(spacing::SM))
                     .on_layout(move |_: &Bounds<Points>| {
                         if first.replace(false) {
                             popup.anchor.focus_past(None, true);
@@ -319,7 +324,7 @@ impl IntoElement for Cron {
                     })
                     .child(
                         text(move || hint.get())
-                            .text_size(px(12.))
+                            .text_size(px(font::CAPTION.size))
                             .text_color(paint(FOREGROUND_SECONDARY)),
                     )
                     .child(dynamic(move || {
@@ -400,7 +405,7 @@ impl IntoElement for Cron {
                         .element_ref(&description)
                         .mt(px(6.))
                         .accessibility_live_region(|| LiveRegion::Polite)
-                        .text_size(px(12.))
+                        .text_size(px(font::CAPTION.size))
                         .text_color(paint(DANGER_FOREGROUND))
                 })
             }))

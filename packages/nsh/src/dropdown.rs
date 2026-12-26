@@ -5,7 +5,7 @@ use crate::{
         panel,
     },
     paint,
-    styles::{color::*, radius},
+    styles::{color::*, radius, spacing},
 };
 use nsh_core::prelude::*;
 use std::rc::Rc;
@@ -128,7 +128,7 @@ impl IntoElement for Dropdown {
                 .role(AccessibilityRole::Menu)
                 .label(self.label.clone())
                 .w(move || px(width.get()))
-                .p(px(4.0))
+                .p(px(spacing::XS))
                 .capture_keys(keys(true))
                 .on_key_down(keydown)
                 .on_layout(move |_: &Bounds<Points>| {
@@ -153,7 +153,7 @@ impl IntoElement for Dropdown {
                     })
                     .min_h(|| px(Size::Md.height()))
                     .justify_center()
-                    .px(px(12.0))
+                    .px(px(spacing::MD))
                     .py(px(6.0))
                     .rounded(px(radius::MD))
                     .child(text(item.label.clone()).text_color(paint(if disabled {

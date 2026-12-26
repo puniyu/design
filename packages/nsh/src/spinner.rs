@@ -3,6 +3,7 @@ use crate::i18n::t;
 use crate::theme::body;
 use nsh_core::{AccessibilityState, canvas::LineCap, prelude::*};
 use puniyu_styles::color::FOCUS;
+use puniyu_styles::spacing;
 
 pub struct Spinner {
     size: Size,
@@ -46,7 +47,7 @@ impl IntoElement for Spinner {
             })
             .flex_row()
             .items_center()
-            .gap(px(8.))
+            .gap(px(spacing::SM))
             .child(
                 canvas(move || {
                     Painter::new()

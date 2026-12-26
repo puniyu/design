@@ -10,7 +10,7 @@ const { variant = 'body', lines = 0, copyable = false } = defineProps<{
 }>()
 const content = ref<HTMLElement>()
 const expanded = ref(false)
-const feedback = ref('')
+const feedback = ref<'' | 'display.copying' | 'common.copied' | 'common.copyFailed'>('')
 watch(() => lines, () => expanded.value = false)
 
 async function copy() {

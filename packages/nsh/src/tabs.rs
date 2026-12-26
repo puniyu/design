@@ -4,6 +4,8 @@ use crate::navigation::{caption, control, key};
 use crate::{paint, styles::color::*};
 use nsh_core::AccessibilityCurrent as Current;
 use nsh_core::prelude::*;
+use puniyu_styles::size;
+use puniyu_styles::spacing;
 use std::rc::Rc;
 
 pub struct NavigationList<T> {
@@ -83,8 +85,8 @@ impl<T: Clone + PartialEq + 'static> IntoElement for NavigationList<T> {
         });
         let mut row = view()
             .flex_row()
-            .gap(px(if steps { 8. } else { 4. }))
-            .p(px(4.))
+            .gap(px(if steps { spacing::SM } else { spacing::XS }))
+            .p(px(spacing::XS))
             .label(label)
             .role(if steps {
                 AccessibilityRole::List
@@ -101,7 +103,7 @@ impl<T: Clone + PartialEq + 'static> IntoElement for NavigationList<T> {
                 } else {
                     AccessibilityRole::Tab
                 })
-                .gap(px(8.))
+                .gap(px(spacing::SM))
                 .accessibility_state(move || AccessibilityState {
                     disabled,
                     selected: !steps && selected(),
@@ -142,8 +144,8 @@ impl<T: Clone + PartialEq + 'static> IntoElement for NavigationList<T> {
                     })
                 };
                 node = node
-                    .min_h(px(44.))
-                    .px(px(12.))
+                    .min_h(px(size::TOUCH))
+                    .px(px(spacing::MD))
                     .bg(move || {
                         paint(if disabled {
                             DISABLED_BACKGROUND
@@ -178,7 +180,7 @@ impl<T: Clone + PartialEq + 'static> IntoElement for NavigationList<T> {
                     .child(text(item.label.clone()).text_color(color));
             } else {
                 node = node
-                    .px(px(16.))
+                    .px(px(spacing::LG))
                     .border_b(px(2.))
                     .border_color(move || {
                         if selected() {
@@ -201,7 +203,7 @@ impl<T: Clone + PartialEq + 'static> IntoElement for NavigationList<T> {
                 .child(row)
                 .into_element()
         };
-        let mut root = view().gap(px(12.)).child(list);
+        let mut root = view().gap(px(spacing::MD)).child(list);
         if let Some(panel) = panel {
             root = root.child(dynamic(move || {
                 active.get().map(|i| {

@@ -7,7 +7,7 @@
     z-index: 1;
     display: grid;
     place-items: center;
-    padding: 8px;
+    padding: var(--p-spacing-sm);
     background: color-mix(in srgb, var(--p-surface) 94%, transparent);
     color: var(--p-foreground);
     cursor: progress;

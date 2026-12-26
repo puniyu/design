@@ -46,7 +46,7 @@ class PPopconfirm extends StatelessWidget {
           Wrap(
             alignment: WrapAlignment.end,
             spacing: SakuraSpacing.sm,
-            runSpacing: 8,
+            runSpacing: SakuraSpacing.sm,
             children: [
               PButton(
                 size: PSize.sm,

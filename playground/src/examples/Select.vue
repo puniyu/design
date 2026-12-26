@@ -1,23 +1,25 @@
 <script lang="ts">
 import { type PlaygroundMeta, sizes, type Size, formAttrs } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '选择器', group: '表单', order: 70, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'select.title', group: 'group.form', order: 70, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
+import { escapeMarkup } from '@/components/Playground/definePlayground'
 import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PSelect } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
+const remindersByMinute: Record<number, string> = { 5: 'select.fiveMinutesBefore', 15: 'select.fifteenMinutesBefore', 30: 'select.thirtyMinutesBefore', 60: 'select.sixtyMinutesBefore' }
 const options = [5, 15, 30, 60]
-const presets = ['5 分钟', '30 分钟', '禁用', '可搜索', '多选'] as const
+const presets = ['select.fiveMinutes', 'select.thirtyMinutes', 'select.disabled', 'select.searchable', 'select.multipleSelection'] as const
 const choices = computed(() => [0, ...options].map(value => ({
-  value, label: value ? demo(`提前 ${value} 分钟`) : demo('准时'), disabled: value === 15,
+  value, label: value ? demo(remindersByMinute[value]) : demo('select.onTime'), disabled: value === 15,
 })))
 const mode = ref<typeof presets[number]>(presets[0])
-const multiple = computed(() => mode.value === '多选')
-const custom = computed(() => multiple.value || mode.value === '可搜索')
+const multiple = computed(() => mode.value === 'select.multipleSelection')
+const custom = computed(() => multiple.value || mode.value === 'select.searchable')
 const reminders = ref([0, 30])
 const minutes = ref(5)
 const values = ref({ size: 'md' as Size, disabled: false })
@@ -25,8 +27,8 @@ const values = ref({ size: 'md' as Size, disabled: false })
 function reset(preset: typeof presets[number] = presets[0]) {
   mode.value = preset
   reminders.value = [0, 30]
-  minutes.value = preset === '30 分钟' ? 30 : 5
-  values.value = { size: 'md', disabled: preset === '禁用' }
+  minutes.value = preset === 'select.thirtyMinutes' ? 30 : 5
+  values.value = { size: 'md', disabled: preset === 'select.disabled' }
 }
 
 const tokens = computed<Record<string, string>>(() => ({
@@ -43,11 +45,11 @@ const minutes = ref<number${multiple.value ? '[]' : ''}>(${JSON.stringify(multip
 
 const example = computed(() => {
   const attrs = formAttrs(values.value)
-  if (custom.value) return `<label for="reminder">${demo('提醒时间')}</label>
-<PSelect id="reminder" v-model="minutes" :options="options" searchable${multiple.value ? ' multiple' : ''} placeholder="${demo('选择提醒时间')}"${attrs} />`
-  return `<label>${demo('提醒时间')}
+  if (custom.value) return `<label for="reminder">${escapeMarkup(demo('select.reminderTime'))}</label>
+<PSelect id="reminder" v-model="minutes" :options="options" searchable${multiple.value ? ' multiple' : ''} placeholder="${escapeMarkup(demo('select.selectReminderTime'))}"${attrs} />`
+  return `<label>${escapeMarkup(demo('select.reminderTime'))}
   <PSelect v-model="minutes"${attrs}>
-    <option v-for="option in options" :key="option" :value="option">${demo('提前')} {{ option }} ${demo('分钟')}</option>
+    <option v-for="option in options" :key="option" :value="option">${escapeMarkup(demo('select.earlyBy'))} {{ option }} ${escapeMarkup(demo('select.minutes'))}</option>
   </PSelect>
 </label>`
 })
@@ -59,14 +61,14 @@ const example = computed(() => {
     :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
       <div v-if="custom" class="reminder-demo">
-        <label for="reminder">{{ demo('提醒时间') }}</label>
+        <label for="reminder">{{ demo('select.reminderTime') }}</label>
         <PSelect v-if="multiple" id="reminder" v-model="reminders" :options="choices" searchable multiple
-          :placeholder="demo('选择提醒时间')" v-bind="values" />
-        <PSelect v-else id="reminder" v-model="minutes" :options="choices" searchable :placeholder="demo('选择提醒时间')" v-bind="values" />
+          :placeholder="demo('select.selectReminderTime')" v-bind="values" />
+        <PSelect v-else id="reminder" v-model="minutes" :options="choices" searchable :placeholder="demo('select.selectReminderTime')" v-bind="values" />
       </div>
-      <label v-else class="reminder-demo">{{ demo('提醒时间') }}
+      <label v-else class="reminder-demo">{{ demo('select.reminderTime') }}
         <PSelect v-model="minutes" v-bind="values">
-          <option v-for="option in options" :key="option" :value="option">{{ demo('提前') }} {{ option }} {{ demo('分钟') }}</option>
+          <option v-for="option in options" :key="option" :value="option">{{ demo('select.earlyBy') }} {{ option }} {{ demo('select.minutes') }}</option>
         </PSelect>
       </label>
     </template>
@@ -88,9 +90,9 @@ export default function Example() {
   const options = %%options%%
   const [minutes, setMinutes] = useState(%%minutes%%)
   return (
-    <label>提醒时间
+    <label>%%markup:select.reminderTime%%
       <PSelect%%attrs%% value={minutes} onValueChange={(value: string) => setMinutes(Number(value))}>
-        {options.map(option => <option key={option} value={option}>提前 {option} 分钟</option>)}
+        {options.map(option => <option key={option} value={option}>%%markup:select.earlyBy%% {option} %%markup:select.minutes%%</option>)}
       </PSelect>
     </label>
   )
@@ -106,8 +108,8 @@ export default function Example() {
   const [minutes, setMinutes] = useState(%%minutes%%)
   return (
     <div>
-      <label htmlFor="reminder">提醒时间</label>
-      <PSelect id="reminder" options={options} searchable placeholder="选择提醒时间"%%attrs%%
+      <label htmlFor="reminder">%%markup:select.reminderTime%%</label>
+      <PSelect id="reminder" options={options} searchable placeholder="%%markup:select.selectReminderTime%%"%%attrs%%
         value={minutes} onValueChange={setMinutes} />
     </div>
   )
@@ -123,8 +125,8 @@ export default function Example() {
   const [reminders, setReminders] = useState<number[]>(%%reminders%%)
   return (
     <div>
-      <label htmlFor="reminder">提醒时间</label>
-      <PSelect id="reminder" options={options} searchable placeholder="选择提醒时间"%%attrs%%
+      <label htmlFor="reminder">%%markup:select.reminderTime%%</label>
+      <PSelect id="reminder" options={options} searchable placeholder="%%markup:select.selectReminderTime%%"%%attrs%%
         multiple value={reminders} onValueChange={setReminders} />
     </div>
   )
@@ -135,11 +137,11 @@ export default function Example() {
 int value = %%dart:minutes%%;
 // ---
 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-  const Text('提醒时间'),
+  const Text('%%dart:select.reminderTime%%'),
   const SizedBox(height: 8),
   PSelect<int>(
-    label: '提醒时间',
-    options: [for (final n in <int>%%dart:options%%) POption(value: n, label: '提前 $n 分钟')],
+    label: '%%dart:select.reminderTime%%',
+    options: [for (final n in <int>%%dart:options%%) POption(value: n, label: '%%dart:select.earlyBy%% $n %%dart:select.minutes%%')],
     value: value,
     size: PSize.%%enum:size%%,
     disabled: %%dart:disabled%%,
@@ -152,19 +154,19 @@ Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 int value = %%dart:minutes%%;
 // ---
 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-  const Text('提醒时间'),
+  const Text('%%dart:select.reminderTime%%'),
   const SizedBox(height: 8),
   PSelect<int>(
-    label: '提醒时间',
+    label: '%%dart:select.reminderTime%%',
     options: const [
-      POption(value: 0, label: '准时'),
-      POption(value: 5, label: '提前 5 分钟'),
-      POption(value: 15, label: '提前 15 分钟', disabled: true),
-      POption(value: 30, label: '提前 30 分钟'),
-      POption(value: 60, label: '提前 60 分钟'),
+      POption(value: 0, label: '%%dart:select.onTime%%'),
+      POption(value: 5, label: '%%dart:select.fiveMinutesBefore%%'),
+      POption(value: 15, label: '%%dart:select.fifteenMinutesBefore%%', disabled: true),
+      POption(value: 30, label: '%%dart:select.thirtyMinutesBefore%%'),
+      POption(value: 60, label: '%%dart:select.sixtyMinutesBefore%%'),
     ],
     searchable: true,
-    placeholder: '选择提醒时间',
+    placeholder: '%%dart:select.selectReminderTime%%',
     value: value,
     size: PSize.%%enum:size%%,
     disabled: %%dart:disabled%%,
@@ -177,19 +179,19 @@ Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 List<int> value = %%dart:reminders%%;
 // ---
 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-  const Text('提醒时间'),
+  const Text('%%dart:select.reminderTime%%'),
   const SizedBox(height: 8),
   PSelect<int>.multiple(
-    label: '提醒时间',
+    label: '%%dart:select.reminderTime%%',
     options: const [
-      POption(value: 0, label: '准时'),
-      POption(value: 5, label: '提前 5 分钟'),
-      POption(value: 15, label: '提前 15 分钟', disabled: true),
-      POption(value: 30, label: '提前 30 分钟'),
-      POption(value: 60, label: '提前 60 分钟'),
+      POption(value: 0, label: '%%dart:select.onTime%%'),
+      POption(value: 5, label: '%%dart:select.fiveMinutesBefore%%'),
+      POption(value: 15, label: '%%dart:select.fifteenMinutesBefore%%', disabled: true),
+      POption(value: 30, label: '%%dart:select.thirtyMinutesBefore%%'),
+      POption(value: 60, label: '%%dart:select.sixtyMinutesBefore%%'),
     ],
     searchable: true,
-    placeholder: '选择提醒时间',
+    placeholder: '%%dart:select.selectReminderTime%%',
     value: value,
     size: PSize.%%enum:size%%,
     disabled: %%dart:disabled%%,
@@ -203,8 +205,8 @@ use puniyu_design::{select, ChoiceOption, Size};
 
 {
     let value = signal(%%minutes%%);
-    let options = %%options%%.map(|n| ChoiceOption::new(n, format!("提前 {n} 分钟")));
-    select("提醒时间", options, value)
+    let options = %%options%%.map(|n| ChoiceOption::new(n, format!("%%format:select.earlyBy%% {n} %%format:select.minutes%%")));
+    select("%%rust:select.reminderTime%%", options, value)
         .size(Size::%%nshSize%%)
         .disabled(%%nsh:disabled%%)
         .on_value_change(move |next| value.set(next))
@@ -217,10 +219,10 @@ use puniyu_design::{searchable_select, ChoiceOption, Size};
 {
     let value = signal(%%minutes%%);
     let options = [0, 5, 15, 30, 60].map(|n| {
-        let label = if n == 0 { "准时".to_owned() } else { format!("提前 {n} 分钟") };
+        let label = if n == 0 { "%%rust:select.onTime%%".to_owned() } else { format!("%%format:select.earlyBy%% {n} %%format:select.minutes%%") };
         ChoiceOption::new(n, label).disabled(n == 15)
     });
-    searchable_select("提醒时间", options, value, "选择提醒时间")
+    searchable_select("%%rust:select.reminderTime%%", options, value, "%%rust:select.selectReminderTime%%")
         .size(Size::%%nshSize%%)
         .disabled(%%nsh:disabled%%)
         .on_value_change(move |next| value.set(next))
@@ -233,10 +235,10 @@ use puniyu_design::{multiple_select, ChoiceOption, Size};
 {
     let value = signal(%%reminders%%.to_vec());
     let options = [0, 5, 15, 30, 60].map(|n| {
-        let label = if n == 0 { "准时".to_owned() } else { format!("提前 {n} 分钟") };
+        let label = if n == 0 { "%%rust:select.onTime%%".to_owned() } else { format!("%%format:select.earlyBy%% {n} %%format:select.minutes%%") };
         ChoiceOption::new(n, label).disabled(n == 15)
     });
-    multiple_select("提醒时间", options, value, "选择提醒时间")
+    multiple_select("%%rust:select.reminderTime%%", options, value, "%%rust:select.selectReminderTime%%")
         .size(Size::%%nshSize%%)
         .disabled(%%nsh:disabled%%)
         .on_value_change(move |next| value.set(next))

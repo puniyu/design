@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '上传', group: '表单', order: 77 } satisfies PlaygroundMeta
+export const meta = { title: 'upload.title', group: 'group.form', order: 77 } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -20,7 +20,7 @@ function simulateUpload(_file: File, signal: AbortSignal) {
 </script>
 
 <template>
-  <span>{{ demo('仅在本地模拟上传，可多选 PNG 或 JPEG 图片，每张不超过 5 MiB。上传中可取消，取消后可重新上传。') }}</span>
+  <span>{{ demo('upload.uploadHint') }}</span>
   <PUpload multiple accept="image/png,image/jpeg" :max-size="5 * 1024 * 1024" :request="simulateUpload" />
 </template>
 
@@ -28,7 +28,7 @@ function simulateUpload(_file: File, signal: AbortSignal) {
 use puniyu_design::{upload};
 {
     view().gap(px(8.))
-        .child(text("仅在本地模拟上传，可多选 PNG 或 JPEG 图片，每张不超过 5 MiB。上传中可取消，取消后可重新上传。"))
+        .child(text("%%rust:upload.uploadHint%%"))
         .child(upload(|_| async {
             timer(std::time::Duration::from_secs(3)).await;
             Ok(())
@@ -51,7 +51,7 @@ function simulateUpload(_file: File, signal: AbortSignal) {
 
 export default function Example() {
   return <>
-    <span>仅在本地模拟上传，可多选 PNG 或 JPEG 图片，每张不超过 5 MiB。上传中可取消，取消后可重新上传。</span>
+    <span>%%markup:upload.uploadHint%%</span>
     <PUpload multiple accept="image/png,image/jpeg" maxSize={5 * 1024 * 1024} request={simulateUpload} />
   </>
 }
@@ -63,7 +63,7 @@ Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   spacing: 8,
   children: [
-    const Text('仅在本地模拟上传，可多选 PNG 或 JPEG 图片，每张不超过 5 MiB。上传中可取消，取消后可重新上传。'),
+    const Text('%%dart:upload.uploadHint%%'),
     PUpload(
       multiple: true,
       accept: 'image/png,image/jpeg',

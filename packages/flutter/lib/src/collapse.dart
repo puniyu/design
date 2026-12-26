@@ -55,7 +55,7 @@ class PCollapse<T> extends StatelessWidget {
                           if (!open) item.value,
                         ]),
                   child: Row(
-                    spacing: 12,
+                    spacing: SakuraSpacing.md,
                     children: [
                       Expanded(child: Text(item.label)),
                       ExcludeSemantics(child: Text(open ? '−' : '+')),
@@ -71,8 +71,8 @@ class PCollapse<T> extends StatelessWidget {
                   label: item.label,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 12,
+                      horizontal: SakuraSpacing.sm,
+                      vertical: SakuraSpacing.md,
                     ),
                     child: item.content,
                   ),

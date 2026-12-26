@@ -2,7 +2,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 8px;
+  gap: var(--p-spacing-sm);
   min-width: 0;
   width: 100%;
   overflow-wrap: anywhere;
@@ -22,9 +22,9 @@
     flex-basis: 100%;
     color: var(--p-danger-foreground);
     background: var(--p-danger-background);
-    font: 400 12px/1.5 var(--p-font-sans);
-    padding: 4px 8px;
-    border-radius: 6px;
+    font: var(--p-font-caption);
+    padding: var(--p-spacing-xs) var(--p-spacing-sm);
+    border-radius: var(--p-radius-sm);
 
     &:empty { display: none; }
   }

@@ -1,7 +1,7 @@
 <script lang="ts">
 import { type PlaygroundMeta, sizes, type Size, formAttrs } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '日期范围选择器', group: '表单', order: 76, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'dateRangePicker.title', group: 'group.form', order: 76, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -10,14 +10,14 @@ import { computed, ref } from 'vue'
 import { PButton, PDateRangePicker } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
-const presets = ['默认', '未选择', '日期倒序', '超出范围', '只读', '禁用'] as const
+const presets = ['dateRangePicker.default', 'dateRangePicker.noneSelected', 'dateRangePicker.reversedDates', 'dateRangePicker.outOfRange', 'dateRangePicker.readOnly', 'dateRangePicker.disabled'] as const
 const value = ref<[string, string]>(['2026-04-12', '2026-04-18'])
 const values = ref({ size: 'md' as Size, disabled: false, readonly: false, bounded: true })
 
 function reset(preset: typeof presets[number] = presets[0]) {
-  value.value = preset === '未选择' ? ['', ''] : preset === '日期倒序' ? ['2026-04-18', '2026-04-12']
-    : preset === '超出范围' ? ['2025-12-31', '2026-04-18'] : ['2026-04-12', '2026-04-18']
-  values.value = { size: 'md', disabled: preset === '禁用', readonly: preset === '只读', bounded: true }
+  value.value = preset === 'dateRangePicker.noneSelected' ? ['', ''] : preset === 'dateRangePicker.reversedDates' ? ['2026-04-18', '2026-04-12']
+    : preset === 'dateRangePicker.outOfRange' ? ['2025-12-31', '2026-04-18'] : ['2026-04-12', '2026-04-18']
+  values.value = { size: 'md', disabled: preset === 'dateRangePicker.disabled', readonly: preset === 'dateRangePicker.readOnly', bounded: true }
 }
 
 const bounds = computed(() => values.value.bounded ? { min: '2026-01-01', max: '2026-12-31' }

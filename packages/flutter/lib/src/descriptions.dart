@@ -22,11 +22,7 @@ class PDescriptions<T extends PDescriptionItem> extends StatelessWidget {
       explicitChildNodes: true,
       role: SemanticsRole.list,
       child: DefaultTextStyle(
-        style: Sakura.textStyle(
-          context,
-          size: 14,
-          height: 1.5,
-        ).copyWith(color: c.foreground, fontWeight: FontWeight.w400),
+        style: SakuraTypography.body.of(context).copyWith(color: c.foreground),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -35,7 +31,9 @@ class PDescriptions<T extends PDescriptionItem> extends StatelessWidget {
                 container: true,
                 role: SemanticsRole.listItem,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: SakuraSpacing.sm,
+                  ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -45,7 +43,7 @@ class PDescriptions<T extends PDescriptionItem> extends StatelessWidget {
                           style: TextStyle(color: c.foregroundSecondary),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: SakuraSpacing.md),
                       Expanded(
                         flex: 2,
                         child:

@@ -29,7 +29,7 @@ class PSpinner extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 8,
+        spacing: SakuraSpacing.sm,
         children: [
           MediaQuery.disableAnimationsOf(context)
               ? icon
@@ -44,11 +44,9 @@ class PSpinner extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: Sakura.textStyle(
-                  context,
-                  size: 14,
-                  height: 1.5,
-                ).copyWith(color: c.foreground, fontWeight: FontWeight.w400),
+                style: SakuraTypography.body
+                    .of(context)
+                    .copyWith(color: c.foreground),
               ),
             ),
         ],

@@ -123,7 +123,10 @@ class _PContextMenuState extends State<PContextMenu> {
               color: colors.focus,
               focused: focused && !widget.disabled,
               child: Container(
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                constraints: const BoxConstraints(
+                  minWidth: SakuraSize.touch,
+                  minHeight: SakuraSize.touch,
+                ),
 
                 child: Align(
                   widthFactor: 1,

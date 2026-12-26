@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '步骤条', group: '展示', order: 119, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'steps.title', group: 'group.display', order: 119, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -14,16 +14,16 @@ import { definePlayground } from '@/components/Playground/definePlayground'
 const { controls, values } = definePlayground({ step: [0, 1, 2], disablePublish: true })
 const fields = computed(() => values.value.disablePublish ? { ...controls, step: [0, 1] } : controls)
 const presets: { label: string, values: Partial<typeof values.value> }[] = [
-  { get label() { return demo('撰写中') }, values: { step: 0 } },
-  { get label() { return demo('待发布') }, values: { step: 1, disablePublish: false } },
-  { get label() { return demo('已发布') }, values: { step: 2, disablePublish: false } },
+  { get label() { return demo('steps.writing') }, values: { step: 0 } },
+  { get label() { return demo('steps.readyToPublish') }, values: { step: 1, disablePublish: false } },
+  { get label() { return demo('steps.published') }, values: { step: 2, disablePublish: false } },
 ]
 const items = computed(() => [
-  { label: demo('撰写'), value: 0 },
-  { label: demo('预览'), value: 1 },
-  { label: demo('发布'), value: 2, disabled: values.value.disablePublish },
+  { label: demo('steps.write'), value: 0 },
+  { label: demo('steps.preview'), value: 1 },
+  { label: demo('steps.publish'), value: 2, disabled: values.value.disablePublish },
 ] as const)
-const messages = ['编辑文章内容', '预览排版效果', '文章已发布']
+const messages = ['steps.editArticleContent', 'steps.previewLayout', 'steps.articlePublished']
 watch(() => values.value.disablePublish, disabled => {
   if (disabled && values.value.step === 2) values.value.step = 1
 })
@@ -70,12 +70,12 @@ use puniyu_design::{NavigationItem, steps};
 
 {
     let step = signal(%%nsh:step%%);
-    let messages = ["编辑文章内容", "预览排版效果", "文章已发布"];
+    let messages = ["%%rust:steps.editArticleContent%%", "%%rust:steps.previewLayout%%", "%%rust:steps.articlePublished%%"];
     view().gap(px(12.0))
         .child(steps(step, [
-            NavigationItem::new(0, "撰写"),
-            NavigationItem::new(1, "预览"),
-            NavigationItem::new(2, "发布").disabled(%%nsh:disablePublish%%),
+            NavigationItem::new(0, "%%rust:steps.write%%"),
+            NavigationItem::new(1, "%%rust:steps.preview%%"),
+            NavigationItem::new(2, "%%rust:steps.publish%%").disabled(%%nsh:disablePublish%%),
         ]))
         .child(text(move || messages[step.get()]))
 }
@@ -88,9 +88,9 @@ Column(mainAxisSize: MainAxisSize.min, children: [
   PSteps<int>(
     value: step,
     items: const [
-      PNavigationItem(label: '撰写', value: 0),
-      PNavigationItem(label: '预览', value: 1),
-      PNavigationItem(label: '发布', value: 2, disabled: %%dart:disablePublish%%),
+      PNavigationItem(label: '%%dart:steps.write%%', value: 0),
+      PNavigationItem(label: '%%dart:steps.preview%%', value: 1),
+      PNavigationItem(label: '%%dart:steps.publish%%', value: 2, disabled: %%dart:disablePublish%%),
     ],
     onChanged: (value) => setState(() => step = value),
   ),

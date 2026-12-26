@@ -42,18 +42,23 @@ class _Label extends StatelessWidget {
       constraints: badge ? const BoxConstraints(minWidth: 20) : null,
       padding: badge
           ? const EdgeInsets.symmetric(horizontal: 6, vertical: 1)
-          : const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          : const EdgeInsets.symmetric(
+              horizontal: SakuraSpacing.sm,
+              vertical: 2,
+            ),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(badge ? 999 : 6),
+        borderRadius: BorderRadius.circular(badge ? 999 : SakuraRadius.sm),
       ),
       child: Text(
         text,
         textAlign: badge ? TextAlign.center : TextAlign.start,
-        style: Sakura.textStyle(context, size: 12, height: 1.5).copyWith(
-          color: fg,
-          fontFeatures: badge ? const [FontFeature.tabularFigures()] : null,
-        ),
+        style: SakuraTypography.smallLabel
+            .of(context)
+            .copyWith(
+              color: fg,
+              fontFeatures: badge ? const [FontFeature.tabularFigures()] : null,
+            ),
       ),
     );
   }

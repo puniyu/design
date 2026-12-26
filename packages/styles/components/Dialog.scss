@@ -2,8 +2,8 @@
 
 .p-dialog {
   box-sizing: border-box;
-  width: min(480px, 100% - 32px);
-  max-height: calc(100dvh - 32px);
+  width: min(480px, 100% - var(--p-spacing-2xl));
+  max-height: calc(100dvh - var(--p-spacing-2xl));
   margin: auto;
   padding: var(--p-spacing-xl);
   border: 1px solid var(--p-border);

@@ -147,13 +147,13 @@ class _SplitterState extends State<PSplitter> {
                 child: focusFrame(
                   color: c.focus,
                   focused: focused,
-                  radius: 8,
+                  radius: SakuraRadius.md,
                   child: Container(
                     width: vertical ? double.infinity : handle,
                     height: vertical ? handle : null,
                     constraints: vertical
                         ? null
-                        : const BoxConstraints(minHeight: 44),
+                        : const BoxConstraints(minHeight: SakuraSize.touch),
                     decoration: BoxDecoration(
                       borderRadius: Sakura.radius,
 
@@ -170,7 +170,7 @@ class _SplitterState extends State<PSplitter> {
                         height: vertical ? 4 : 32,
                         decoration: BoxDecoration(
                           color: c.foregroundSecondary,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(SakuraRadius.xs),
                         ),
                       ),
                     ),

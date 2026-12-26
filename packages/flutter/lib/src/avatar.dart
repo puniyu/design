@@ -24,7 +24,7 @@ class PAvatar extends StatelessWidget {
       child: DefaultTextStyle(
         style: Sakura.textStyle(
           context,
-          size: 14,
+          size: SakuraTypography.body.size,
           height: 1,
         ).copyWith(color: c.accentForeground, fontWeight: FontWeight.w600),
         maxLines: 1,

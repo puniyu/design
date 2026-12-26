@@ -28,7 +28,7 @@
     background: transparent;
     color: inherit;
     cursor: pointer;
-    margin-inline: -8px;
+    margin-inline: calc(-1 * var(--p-spacing-sm));
     font-weight: 600;
 
     &:enabled:hover { background: var(--p-surface-hover); }

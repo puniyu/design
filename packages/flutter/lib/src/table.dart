@@ -53,12 +53,13 @@ class _TableState<T> extends State<PTable<T>> {
     final column = widget.columns
         .where((col) => col.sortable && col.key == sort)
         .firstOrNull;
-    final rows = widget.rows.indexed.toList();
+    Iterable<T> rows = widget.rows;
     if (column != null) {
+      final indexed = widget.rows.indexed.toList();
       final values = column.compare == null
           ? widget.rows.map(column.value).toList()
           : null;
-      rows.sort((a, b) {
+      indexed.sort((a, b) {
         final x = values?[a.$1], y = values?[b.$1];
         final result =
             column.compare?.call(a.$2, b.$2) ??
@@ -71,9 +72,13 @@ class _TableState<T> extends State<PTable<T>> {
             ? result
             : -result;
       });
+      rows = indexed.map((entry) => entry.$2);
     }
     Widget cell(PTableColumn<T> col, Widget child) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      padding: const EdgeInsets.symmetric(
+        vertical: SakuraSpacing.sm,
+        horizontal: SakuraSpacing.md,
+      ),
       child: Align(
         alignment: col.numeric
             ? AlignmentDirectional.centerEnd
@@ -109,11 +114,11 @@ class _TableState<T> extends State<PTable<T>> {
                   style: ButtonStyle(
                     foregroundColor: WidgetStatePropertyAll(c.foreground),
                     minimumSize: WidgetStatePropertyAll(
-                      Size(44, PSize.md.heightOf(context)),
+                      Size(SakuraSize.touch, PSize.md.heightOf(context)),
                     ),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     padding: const WidgetStatePropertyAll(
-                      EdgeInsets.symmetric(horizontal: 8),
+                      EdgeInsets.symmetric(horizontal: SakuraSpacing.sm),
                     ),
                     overlayColor: WidgetStateProperty.resolveWith(
                       (s) => s.contains(WidgetState.pressed)
@@ -164,7 +169,11 @@ class _TableState<T> extends State<PTable<T>> {
 
     final border = Border(bottom: BorderSide(color: c.border));
     return DefaultTextStyle(
-      style: TextStyle(color: c.foreground, fontSize: 14, height: 1.5),
+      style: TextStyle(
+        color: c.foreground,
+        fontSize: SakuraTypography.body.size,
+        height: SakuraTypography.body.height,
+      ),
       child: LayoutBuilder(
         builder: (context, box) => Column(
           mainAxisSize: MainAxisSize.min,
@@ -188,7 +197,7 @@ class _TableState<T> extends State<PTable<T>> {
                       ),
                       children: widget.columns.map(header).toList(),
                     ),
-                    for (final (_, row) in rows)
+                    for (final row in rows)
                       TableRow(
                         key: ValueKey(widget.rowKey(row)),
                         decoration: BoxDecoration(border: border),
@@ -203,7 +212,7 @@ class _TableState<T> extends State<PTable<T>> {
             if (rows.isEmpty)
               Container(
                 alignment: Alignment.center,
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(SakuraSpacing.xl),
                 decoration: BoxDecoration(border: border),
                 child: widget.empty,
               ),

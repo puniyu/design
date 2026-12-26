@@ -1,7 +1,7 @@
 use crate::paint;
 use crate::theme::body;
 use nsh_core::prelude::*;
-use puniyu_styles::{color::*, radius};
+use puniyu_styles::{color::*, radius, spacing};
 
 pub struct Card {
     header: Option<AnyElement>,
@@ -30,7 +30,7 @@ impl IntoElement for Card {
         let mut frame = body()
             .w_full()
             .min_w(px(0.))
-            .p(px(16.))
+            .p(px(spacing::LG))
             .border(px(1.))
             .border_color(paint(BORDER))
             .rounded(px(radius::LG))
@@ -38,7 +38,7 @@ impl IntoElement for Card {
         if let Some(header) = self.header {
             frame = frame.child(
                 view()
-                    .mb(px(12.))
+                    .mb(px(spacing::MD))
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(header),
             );
@@ -47,8 +47,8 @@ impl IntoElement for Card {
         if let Some(footer) = self.footer {
             frame = frame.child(
                 view()
-                    .mt(px(16.))
-                    .pt(px(12.))
+                    .mt(px(spacing::LG))
+                    .pt(px(spacing::MD))
                     .border_t(px(1.))
                     .border_color(paint(BORDER))
                     .text_color(paint(FOREGROUND_SECONDARY))

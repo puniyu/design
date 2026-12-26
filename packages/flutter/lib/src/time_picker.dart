@@ -69,8 +69,8 @@ class PTimePicker extends StatelessWidget {
             label,
             style: Sakura.textStyle(
               context,
-              size: 14,
-              height: 1.5,
+              size: SakuraTypography.body.size,
+              height: SakuraTypography.body.height,
             ).copyWith(color: Sakura.of(context).foreground),
           ),
         ),
@@ -157,11 +157,11 @@ class _TimeDialogState extends State<_TimeDialog> {
       title: Text(widget.label),
       content: SizedBox(
         width: 260,
-        height: (extent * count + 8).clamp(0, 320),
+        height: (extent * count + 2 * SakuraSpacing.xs).clamp(0, 320),
         child: ListView.builder(
           controller: scroll,
           itemExtent: extent,
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(SakuraSpacing.xs),
           itemCount: count,
           itemBuilder: (context, i) {
             final seconds = (widget.first + i * widget.step) % 86400;

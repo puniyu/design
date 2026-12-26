@@ -1,27 +1,28 @@
 <script lang="ts">
 import { type PlaygroundMeta, sizes, type Size, formAttrs } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '复选框组', group: '表单', order: 78, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'checkboxGroup.title', group: 'group.form', order: 78, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
+import { escapeMarkup } from '@/components/Playground/definePlayground'
 import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PCheckboxGroup } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
 const items = [
-  { value: 0, get label() { return demo('邮件') } },
-  { value: 1, get label() { return demo('短信') }, disabled: true },
-  { value: 2, get label() { return demo('站内信') } },
+  { value: 0, get label() { return demo('checkboxGroup.email') } },
+  { value: 1, get label() { return demo('checkboxGroup.sms') }, disabled: true },
+  { value: 2, get label() { return demo('checkboxGroup.inbox') } },
 ]
-const presets = ['邮件', '邮件和站内信', '全不选', '禁用'] as const
+const presets = ['checkboxGroup.email', 'checkboxGroup.emailAndInbox', 'checkboxGroup.deselectAll', 'checkboxGroup.disabled'] as const
 const value = ref<number[]>([0])
 const values = ref({ size: 'md' as Size, disabled: false })
 
 function reset(preset: typeof presets[number] = presets[0]) {
-  value.value = preset === '邮件和站内信' ? [0, 2] : preset === '全不选' ? [] : [0]
-  values.value = { size: 'md', disabled: preset === '禁用' }
+  value.value = preset === 'checkboxGroup.emailAndInbox' ? [0, 2] : preset === 'checkboxGroup.deselectAll' ? [] : [0]
+  values.value = { size: 'md', disabled: preset === 'checkboxGroup.disabled' }
 }
 
 const tokens = computed(() => ({
@@ -35,14 +36,14 @@ const setupCode = computed(() => `import { ref } from 'vue'
 const items = ${tokens.value.items}
 const value = ref<number[]>(${tokens.value.value})`)
 
-const example = computed(() => `<PCheckboxGroup v-model="value" :items="items" name="notify" aria-label="${demo('通知方式')}"${tokens.value.attrs} />`)
+const example = computed(() => `<PCheckboxGroup v-model="value" :items="items" name="notify" aria-label="${escapeMarkup(demo('checkboxGroup.notificationMethods'))}"${tokens.value.attrs} />`)
 </script>
 
 <template>
   <Playground v-model:values="values" :controls="{ size: sizes, disabled: false }"
     :tokens="tokens" :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
-      <PCheckboxGroup v-model="value" :items="items" name="notify" :aria-label="demo('通知方式')" v-bind="values" />
+      <PCheckboxGroup v-model="value" :items="items" name="notify" :aria-label="demo('checkboxGroup.notificationMethods')" v-bind="values" />
     </template>
     <template #presets>
       <PButton v-for="preset in presets" :key="preset" variant="secondary" @click="reset(preset)">{{ demo(preset) }}</PButton>
@@ -54,12 +55,12 @@ const example = computed(() => `<PCheckboxGroup v-model="value" :items="items" n
 List<int> value = %%dart:value%%;
 // ---
 PCheckboxGroup<int>(
-  label: '通知方式', value: value,
+  label: '%%dart:checkboxGroup.notificationMethods%%', value: value,
   size: PSize.%%enum:size%%, disabled: %%dart:disabled%%,
   items: const [
-    POption(value: 0, label: '邮件'),
-    POption(value: 1, label: '短信', disabled: true),
-    POption(value: 2, label: '站内信'),
+    POption(value: 0, label: '%%dart:checkboxGroup.email%%'),
+    POption(value: 1, label: '%%dart:checkboxGroup.sms%%', disabled: true),
+    POption(value: 2, label: '%%dart:checkboxGroup.inbox%%'),
   ],
   onChanged: (next) => setState(() => value = next),
 )
@@ -73,7 +74,7 @@ const items = %%items%%
 
 export default function Example() {
   const [value, setValue] = useState<number[]>(%%value%%)
-  return <PCheckboxGroup value={value} onValueChange={setValue} items={items} name="notify" aria-label="通知方式"%%attrs%% />
+  return <PCheckboxGroup value={value} onValueChange={setValue} items={items} name="notify" aria-label="%%markup:checkboxGroup.notificationMethods%%"%%attrs%% />
 }
 </example>
 
@@ -83,11 +84,11 @@ use puniyu_design::{checkbox_group, ChoiceOption, Size};
 {
     let value = signal(%%value%%.to_vec());
     let items = [
-        ChoiceOption::new(0, "邮件"),
-        ChoiceOption::new(1, "短信").disabled(true),
-        ChoiceOption::new(2, "站内信"),
+        ChoiceOption::new(0, "%%rust:checkboxGroup.email%%"),
+        ChoiceOption::new(1, "%%rust:checkboxGroup.sms%%").disabled(true),
+        ChoiceOption::new(2, "%%rust:checkboxGroup.inbox%%"),
     ];
-    checkbox_group("通知方式", items, value)
+    checkbox_group("%%rust:checkboxGroup.notificationMethods%%", items, value)
         .size(Size::%%nshSize%%)
         .disabled(%%nsh:disabled%%)
         .on_value_change(move |next| value.set(next))

@@ -5,6 +5,7 @@ use crate::{
     styles::color::*,
 };
 use nsh_core::{LiveRegion, prelude::*};
+use puniyu_styles::spacing;
 
 pub struct DateRangePicker {
     start: Signal<String>,
@@ -91,7 +92,7 @@ impl IntoElement for DateRangePicker {
             .flex_row()
             .flex_wrap()
             .items_end()
-            .gap(px(8.))
+            .gap(px(spacing::SM))
             .child(field(self.start_label, "date.start", start))
             .child(field(self.end_label, "date.end", end))
             .child(
@@ -136,7 +137,7 @@ impl IntoElement for DateRangePicker {
         };
         view()
             .w_full()
-            .gap(px(8.))
+            .gap(px(spacing::SM))
             .child(fields)
             .child(
                 text(message)

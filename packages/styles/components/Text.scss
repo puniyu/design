@@ -1,3 +1,5 @@
+@use '../mixins' as styles;
+
 .p-text {
   color: var(--p-foreground);
   font: var(--p-font-body);
@@ -26,14 +28,14 @@
     text-decoration: underline;
     cursor: pointer;
     font: var(--p-font-label);
-    min-height: 28px;
-    min-width: 44px;
+    min-height: var(--p-size-sm);
+    min-width: var(--p-size-touch);
     &[aria-disabled='true'] { cursor: progress; }
     &:not([aria-disabled='true']) {
       &:hover { background: var(--p-surface-hover); }
       &:active { background: var(--p-surface-active); }
     }
     &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; }
-    @media (pointer: coarse), (max-width: 767px) { min-height: 44px; }
+    @media (pointer: coarse), (max-width: (styles.$tablet - 1px)) { min-height: var(--p-size-touch); }
   }
 }

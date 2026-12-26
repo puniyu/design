@@ -58,14 +58,16 @@ class PCascader<T> extends StatelessWidget {
           final width = constraints.hasBoundedWidth
               ? constraints.maxWidth
               : 320.0;
-          final count = ((width + 8) / 136).floor().clamp(1, levels.length);
+          final count = ((width + SakuraSpacing.sm) / (128 + SakuraSpacing.sm))
+              .floor()
+              .clamp(1, levels.length);
           return Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: SakuraSpacing.sm,
+            runSpacing: SakuraSpacing.sm,
             children: [
               for (final field in levels)
                 SizedBox(
-                  width: (width - 8 * (count - 1)) / count,
+                  width: (width - SakuraSpacing.sm * (count - 1)) / count,
                   child: field,
                 ),
             ],

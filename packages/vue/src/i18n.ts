@@ -1,9 +1,9 @@
 import { computed, inject, unref, type InjectionKey, type Plugin, type Ref } from 'vue'
-import { normalizeLocale, translate } from '../../i18n/src'
+import { normalizeLocale, translate, type Translate } from '../../i18n/src'
 
 function createContext(source?: string | Ref<string>) {
   const locale = computed(() => normalizeLocale(unref(source)))
-  const t = (key: string, params?: Record<string, string | number>) =>
+  const t: Translate = (key: string, params?: Record<string, string | number>) =>
     translate(locale.value, key, params)
   return { t, locale }
 }

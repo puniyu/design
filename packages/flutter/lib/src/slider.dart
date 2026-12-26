@@ -135,7 +135,7 @@ class _SliderState extends State<PSlider> implements PFieldControl {
         child: Container(
           decoration: _focused && !disabled
               ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(SakuraRadius.md),
                   boxShadow: [
                     BoxShadow(color: c.focus, spreadRadius: 4),
                     BoxShadow(color: c.surface, spreadRadius: 2),

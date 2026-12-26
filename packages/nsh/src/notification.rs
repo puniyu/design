@@ -2,7 +2,7 @@ use crate::{
     Size,
     overlay::{close_button, elevation, panel, timed},
     paint,
-    styles::{color::*, shadow},
+    styles::{color::*, shadow, spacing},
 };
 use nsh_core::prelude::*;
 
@@ -48,11 +48,11 @@ impl IntoElement for Notification {
         };
         dynamic(move || {
             (!closed.get()).then(|| {
-                let mut body = view().flex_1().gap(px(12.0)).child(
+                let mut body = view().flex_1().gap(px(spacing::MD)).child(
                     view()
                         .role(AccessibilityRole::Status)
                         .label(format!("{} {}", self.title, self.message))
-                        .gap(px(4.0))
+                        .gap(px(spacing::XS))
                         .child(text(self.title.clone()).font_weight(FontWeight::SEMIBOLD))
                         .child(text(self.message.clone()).text_color(paint(FOREGROUND_SECONDARY))),
                 );
@@ -63,8 +63,8 @@ impl IntoElement for Notification {
                     .shadow(elevation(shadow::LG))
                     .w(px(360.0))
                     .max_w_full()
-                    .p(px(16.0))
-                    .gap(px(12.0))
+                    .p(px(spacing::LG))
+                    .gap(px(spacing::MD))
                     .flex_row()
                     .items_start()
                     .child(body)

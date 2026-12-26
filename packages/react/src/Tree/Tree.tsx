@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n'
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useMemo, useId, useState, type KeyboardEvent } from 'react'
 import { type Value } from '../types'
 
 export interface TreeItem<T extends Value = Value> {
@@ -10,6 +10,7 @@ export interface TreeItem<T extends Value = Value> {
 }
 
 interface Row<T extends Value> {
+  id: string
   item: TreeItem<T>
   parent: T | undefined
   level: number
@@ -33,19 +34,24 @@ export function PTree<T extends Value>({ items, label, value, onValueChange, exp
   const [branches, setBranches] = useState<T[]>([])
   const selected = value ?? selection
   const opened = expanded ?? branches
-  const expandedValues = new Set(opened)
-  const visible: Row<T>[] = []
-  function visit(nodes: readonly TreeItem<T>[], level: number, parent?: T) {
-    nodes.forEach((item, index) => {
-      const open = item.children?.length ? expandedValues.has(item.value) : undefined
-      visible.push({ item, parent, level, position: index + 1, size: nodes.length, open })
-      if (open && item.children) visit(item.children, level + 1, item.value)
-    })
-  }
-  visit(items, 1)
-  const enabled = visible.filter(row => !row.item.disabled)
-  const active = enabled.find(row => row.item.value === focus)
-    ?? enabled.find(row => row.item.value === selected) ?? enabled[0]
+  const { visible, enabled, indices } = useMemo(() => {
+    const expandedValues = new Set(opened)
+    const visible: Row<T>[] = []
+    function visit(nodes: readonly TreeItem<T>[], level: number, parent?: T) {
+      nodes.forEach((item, index) => {
+        const open = item.children?.length ? expandedValues.has(item.value) : undefined
+        visible.push({ id: nodeId(item.value), item, parent, level, position: index + 1, size: nodes.length, open })
+        if (open && item.children) visit(item.children, level + 1, item.value)
+      })
+    }
+    visit(items, 1)
+    const enabled = visible.filter(row => !row.item.disabled)
+    const indices = new Map(enabled.map((row, index) => [row.item.value, index]))
+    return { visible, enabled, indices }
+  }, [items, opened, id])
+  const index = (focus !== undefined ? indices.get(focus) : undefined)
+    ?? (selected !== undefined ? indices.get(selected) : undefined) ?? 0
+  const active = enabled[index]
 
   function nodeId(key: T) {
     return id + '-' + typeof key + '-' + encodeURIComponent(key)
@@ -66,7 +72,6 @@ export function PTree<T extends Value>({ items, label, value, onValueChange, exp
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey) return
     if (!active) return
-    const index = enabled.indexOf(active)
     let next: Row<T> | undefined
     switch (event.key) {
       case 'Home': next = enabled[0]; break
@@ -79,7 +84,7 @@ export function PTree<T extends Value>({ items, label, value, onValueChange, exp
         break
       case 'ArrowLeft':
         if (active.open) toggle(active)
-        else next = enabled.find(row => row.item.value === active.parent)
+        else if (active.parent !== undefined) next = enabled[indices.get(active.parent) ?? -1]
         break
       case 'Enter':
       case ' ': select(active.item.value); break
@@ -88,18 +93,18 @@ export function PTree<T extends Value>({ items, label, value, onValueChange, exp
     event.preventDefault()
     if (next) {
       setFocus(next.item.value)
-      document.getElementById(nodeId(next.item.value))?.scrollIntoView?.({ block: 'nearest' })
+      document.getElementById(next.id)?.scrollIntoView?.({ block: 'nearest' })
     }
   }
 
   return (
     <div className="p-tree" role="tree" tabIndex={0} aria-label={label ?? t('tree.label')}
-      aria-activedescendant={active && nodeId(active.item.value)} onKeyDown={navigate}>
+      aria-activedescendant={active?.id} onKeyDown={navigate}>
       {visible.map(row => (
-        <div key={nodeId(row.item.value)} id={nodeId(row.item.value)} role="treeitem" data-size="md"
+        <div key={row.id} id={row.id} role="treeitem" data-size="md"
           data-active={row === active} aria-level={row.level} aria-posinset={row.position} aria-setsize={row.size}
           aria-disabled={row.item.disabled} aria-expanded={row.open} aria-selected={selected === row.item.value}
-          style={{ paddingInlineStart: (row.level - 1) * 16 }} onClick={() => !row.item.disabled && select(row.item.value)}>
+          style={{ paddingInlineStart: row.level === 1 ? 0 : `calc(${row.level - 1} * var(--p-spacing-lg))` }} onClick={() => !row.item.disabled && select(row.item.value)}>
           {row.open === undefined ? <span aria-hidden="true" /> : (
             <span aria-hidden="true" onClick={event => {
               event.stopPropagation()

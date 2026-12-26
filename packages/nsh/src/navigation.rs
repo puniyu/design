@@ -1,6 +1,6 @@
 use crate::{
     paint,
-    styles::{color::*, font, radius},
+    styles::{color::*, font, radius, spacing},
 };
 use nsh_core::prelude::*;
 
@@ -28,7 +28,7 @@ pub(crate) fn control(
         .justify_center()
         .min_h(move || px(crate::Size::Md.height()))
         .min_w(move || px(crate::Size::Md.height()))
-        .px(px(8.))
+        .px(px(spacing::SM))
         .rounded(px(radius::MD))
         .role(AccessibilityRole::Button)
         .label(label)

@@ -1,17 +1,18 @@
 <script lang="ts">
 import { type PlaygroundMeta, sizes, type Size, formAttrs } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '自动补全', group: '表单', order: 82, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'autocomplete.title', group: 'group.form', order: 82, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
+import { escapeMarkup } from '@/components/Playground/definePlayground'
 import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PAutocomplete } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
-const options = computed(() => ['杭州', '广州', '苏州', '上海'].map(demo))
-const presets = ['空白', '匹配州', '上海', '禁用'] as const
+const options = computed(() => ['autocomplete.hangzhou', 'autocomplete.guangzhou', 'autocomplete.suzhou', 'autocomplete.shanghai'].map(demo))
+const presets = ['autocomplete.blank', 'autocomplete.matchZhou', 'autocomplete.shanghai', 'autocomplete.disabled'] as const
 const sample = ref('')
 const edited = ref<string>()
 const value = computed({
@@ -21,9 +22,9 @@ const value = computed({
 const values = ref({ size: 'md' as Size, disabled: false })
 
 function reset(preset: typeof presets[number] = presets[0]) {
-  sample.value = preset === '匹配州' ? '州' : preset === '上海' ? '上海' : ''
+  sample.value = preset === 'autocomplete.matchZhou' ? 'autocomplete.zhou' : preset === 'autocomplete.shanghai' ? 'autocomplete.shanghai' : ''
   edited.value = undefined
-  values.value = { size: 'md', disabled: preset === '禁用' }
+  values.value = { size: 'md', disabled: preset === 'autocomplete.disabled' }
 }
 
 const tokens = computed(() => ({
@@ -37,7 +38,7 @@ const setupCode = computed(() => `import { ref } from 'vue'
 const options = ${tokens.value.options}
 const value = ref<string>(${tokens.value.value})`)
 
-const example = computed(() => `<label for="autocomplete">${demo('城市')}</label>
+const example = computed(() => `<label for="autocomplete">${escapeMarkup(demo('autocomplete.city'))}</label>
 <PAutocomplete id="autocomplete" v-model="value" :options="options"${tokens.value.attrs} />`)
 </script>
 
@@ -45,7 +46,7 @@ const example = computed(() => `<label for="autocomplete">${demo('城市')}</lab
   <Playground v-model:values="values" :controls="{ size: sizes, disabled: false }"
     :tokens="tokens" :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
-      <label for="autocomplete">{{ demo('城市') }}</label>
+      <label for="autocomplete">{{ demo('autocomplete.city') }}</label>
       <PAutocomplete id="autocomplete" v-model="value" :options="options" v-bind="values" />
     </template>
     <template #presets>
@@ -63,7 +64,7 @@ const options = %%options%%
 export default function Example() {
   const [value, setValue] = useState<string>(%%value%%)
   return <>
-    <label htmlFor="autocomplete">城市</label>
+    <label htmlFor="autocomplete">%%markup:autocomplete.city%%</label>
     <PAutocomplete id="autocomplete" value={value} onValueChange={setValue} options={options}%%attrs%% />
   </>
 }
@@ -73,10 +74,10 @@ export default function Example() {
 String value = %%dart:value%%;
 // ---
 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-  const Text('城市'),
+  const Text('%%dart:autocomplete.city%%'),
   const SizedBox(height: 8),
   PAutocomplete(
-    label: '城市',
+    label: '%%dart:autocomplete.city%%',
     options: %%dart:options%%,
     value: value,
     size: PSize.%%enum:size%%,
@@ -91,7 +92,7 @@ use puniyu_design::{autocomplete, Size};
 
 {
     let value = signal(%%value%%.to_owned());
-    autocomplete("城市", %%options%%, value)
+    autocomplete("%%rust:autocomplete.city%%", %%options%%, value)
         .size(Size::%%nshSize%%)
         .disabled(%%nsh:disabled%%)
         .on_value_change(move |next| value.set(next))

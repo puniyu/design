@@ -279,15 +279,15 @@ class _PCronState extends State<PCron> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
+      spacing: SakuraSpacing.sm,
       children: [
         ExcludeSemantics(
           child: Text(
             label,
             style: Sakura.textStyle(
               context,
-              size: 14,
-              height: 1.5,
+              size: SakuraTypography.body.size,
+              height: SakuraTypography.body.height,
             ).copyWith(color: c.foreground),
           ),
         ),
@@ -320,8 +320,8 @@ class _PCronState extends State<PCron> {
               error,
               style: Sakura.textStyle(
                 context,
-                size: 12,
-                height: 1.5,
+                size: SakuraTypography.caption.size,
+                height: SakuraTypography.caption.height,
               ).copyWith(color: c.dangerForeground),
             ),
           ),
@@ -370,7 +370,11 @@ class _CronDialogState extends State<_CronDialog> {
     );
     final matched = fields.length == widget.parts.length;
     final withSecond = fields.length == 6;
-    final caption = Sakura.textStyle(context, size: 12, height: 1.5);
+    final caption = Sakura.textStyle(
+      context,
+      size: SakuraTypography.caption.size,
+      height: SakuraTypography.caption.height,
+    );
     final hint = fields.map((f) => '${t(f.$1)} ${f.$2}–${f.$3}').join(' · ');
     return Actions(
       actions: {
@@ -384,23 +388,23 @@ class _CronDialogState extends State<_CronDialog> {
       child: Dialog(
         backgroundColor: c.surfaceRaised,
         surfaceTintColor: Colors.transparent,
-        insetPadding: const EdgeInsets.all(16),
+        insetPadding: const EdgeInsets.all(SakuraSpacing.lg),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(SakuraRadius.lg),
           side: BorderSide(color: c.border),
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(SakuraSpacing.lg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
+              spacing: SakuraSpacing.md,
               children: [
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: SakuraSpacing.sm,
+                  runSpacing: SakuraSpacing.sm,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Semantics(
@@ -408,8 +412,12 @@ class _CronDialogState extends State<_CronDialog> {
                       namesRoute: true,
                       child: Text(
                         label,
-                        style: Sakura.textStyle(context, size: 16, height: 1.5)
-                            .copyWith(
+                        style:
+                            Sakura.textStyle(
+                              context,
+                              size: SakuraTypography.component.size,
+                              height: SakuraTypography.component.height,
+                            ).copyWith(
                               color: c.foreground,
                               fontWeight: FontWeight.w600,
                             ),
@@ -417,12 +425,12 @@ class _CronDialogState extends State<_CronDialog> {
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
+                        horizontal: SakuraSpacing.sm,
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
                         color: c.brandSubtle,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: Sakura.radius,
                       ),
                       child: Text(
                         withSecond
@@ -448,8 +456,8 @@ class _CronDialogState extends State<_CronDialog> {
                   style: caption.copyWith(color: c.foregroundSecondary),
                 ),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: SakuraSpacing.sm,
+                  runSpacing: SakuraSpacing.sm,
                   children: [
                     for (final (i, field) in fields.indexed)
                       _choice(
@@ -478,8 +486,8 @@ class _CronDialogState extends State<_CronDialog> {
                     onCancel: _finish,
                   ),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: SakuraSpacing.sm,
+                  runSpacing: SakuraSpacing.sm,
                   children: [
                     for (final preset in _PCronState._presets.entries)
                       PButton(

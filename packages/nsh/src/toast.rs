@@ -2,7 +2,7 @@ use crate::{
     Size,
     overlay::{close_button, panel, timed},
     paint,
-    styles::{color::*, radius},
+    styles::{color::*, icon, radius, spacing},
 };
 use nsh_core::prelude::*;
 use std::rc::Rc;
@@ -120,14 +120,14 @@ impl IntoElement for Toast {
                     .rounded(px(radius::MD))
                     .bg(paint(bg))
                     .border_color(paint(bg))
-                    .max_w(|| px((window().width.0 - 32.0).clamp(0.0, 420.0)))
+                    .max_w(|| px((window().width.0 - 2.0 * spacing::LG).clamp(0.0, 420.0)))
                     .flex_row()
                     .items_center()
                     .gap(px(10.0))
-                    .pl(px(16.0))
+                    .pl(px(spacing::LG))
                     .pr(px(6.0))
                     .py(px(6.0))
-                    .child(text(icon).text_color(paint(fg)).text_size(px(20.0)))
+                    .child(text(icon).text_color(paint(fg)).text_size(px(icon::MD)))
                     .child(
                         text(notice.message.clone())
                             .role(role)
@@ -136,9 +136,9 @@ impl IntoElement for Toast {
                     )
                     .child(close_button(Size::Sm, "overlay.closeToast").on_press(close));
                 overlay()
-                    .top(px(16.0))
-                    .left(px(16.0))
-                    .right(px(16.0))
+                    .top(px(spacing::LG))
+                    .left(px(spacing::LG))
+                    .right(px(spacing::LG))
                     .items_center()
                     .child(timed(card, notice.duration, close))
             })

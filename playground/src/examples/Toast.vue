@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '轻提示', group: '反馈', order: 152 } satisfies PlaygroundMeta
+export const meta = { title: 'toast.title', group: 'group.feedback', order: 152 } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -11,19 +11,19 @@ import { PToast, PButton, PDialog, toast } from '@puniyu/design/vue'
 
 const open = ref(false)
 function save() {
-  toast(demo('草稿已保存'), { type: 'success', duration: 3000 })
+  toast(demo('toast.draftSaved'), { type: 'success', duration: 3000 })
 }
 </script>
 
 <template>
   <PToast />
-  <PButton @click="save">{{ demo('保存草稿') }}</PButton>
-  <PButton variant="secondary" @click="open = true">{{ demo('编辑文章') }}</PButton>
-  <PDialog v-model="open" :title="demo('编辑文章')">
-    {{ demo('保存后可以继续编辑。') }}
+  <PButton @click="save">{{ demo('toast.saveDraft') }}</PButton>
+  <PButton variant="secondary" @click="open = true">{{ demo('toast.editArticle') }}</PButton>
+  <PDialog v-model="open" :title="demo('toast.editArticle')">
+    {{ demo('toast.editingHint') }}
     <template #footer>
-      <PButton variant="secondary" @click="open = false">{{ demo('关闭') }}</PButton>
-      <PButton autofocus @click="save">{{ demo('保存草稿') }}</PButton>
+      <PButton variant="secondary" @click="open = false">{{ demo('toast.off') }}</PButton>
+      <PButton autofocus @click="save">{{ demo('toast.saveDraft') }}</PButton>
     </template>
   </PDialog>
 </template>
@@ -35,17 +35,17 @@ import { PButton, PDialog, PToast, toast } from '@puniyu/design/react'
 export default function Example() {
   const [open, setOpen] = useState(false)
   function save() {
-    toast('草稿已保存', { type: 'success', duration: 3000 })
+    toast('%%js:toast.draftSaved%%', { type: 'success', duration: 3000 })
   }
   return <>
     <PToast />
-    <PButton onClick={save}>保存草稿</PButton>
-    <PButton variant="secondary" onClick={() => setOpen(true)}>编辑文章</PButton>
-    <PDialog open={open} onOpenChange={setOpen} title="编辑文章" footer={close => <>
-      <PButton variant="secondary" onClick={close}>关闭</PButton>
-      <PButton autoFocus onClick={save}>保存草稿</PButton>
+    <PButton onClick={save}>%%markup:toast.saveDraft%%</PButton>
+    <PButton variant="secondary" onClick={() => setOpen(true)}>%%markup:toast.editArticle%%</PButton>
+    <PDialog open={open} onOpenChange={setOpen} title="%%markup:toast.editArticle%%" footer={close => <>
+      <PButton variant="secondary" onClick={close}>%%markup:toast.off%%</PButton>
+      <PButton autoFocus onClick={save}>%%markup:toast.saveDraft%%</PButton>
     </>}>
-      保存后可以继续编辑。
+      %%markup:toast.editingHint%%
     </PDialog>
   </>
 }
@@ -54,18 +54,18 @@ export default function Example() {
 <example framework="flutter">
 bool open = false;
 void change(bool value) => setState(() => open = value);
-void save() => toast('草稿已保存', type: PToastType.success, duration: const Duration(seconds: 3));
+void save() => toast('%%dart:toast.draftSaved%%', type: PToastType.success, duration: const Duration(seconds: 3));
 // ---
 Wrap(spacing: 8, runSpacing: 8, children: [
   const PToast(),
-  PButton(onPressed: save, child: const Text('保存草稿')),
-  PButton(variant: PButtonVariant.secondary, onPressed: () => change(true), child: const Text('编辑文章')),
-  PDialog(open: open, onOpenChange: change, title: '编辑文章',
+  PButton(onPressed: save, child: const Text('%%dart:toast.saveDraft%%')),
+  PButton(variant: PButtonVariant.secondary, onPressed: () => change(true), child: const Text('%%dart:toast.editArticle%%')),
+  PDialog(open: open, onOpenChange: change, title: '%%dart:toast.editArticle%%',
     footer: (close) => Wrap(spacing: 8, runSpacing: 8, children: [
-      PButton(variant: PButtonVariant.secondary, onPressed: close, child: const Text('关闭')),
-      PButton(onPressed: save, child: const Text('保存草稿')),
+      PButton(variant: PButtonVariant.secondary, onPressed: close, child: const Text('%%dart:toast.off%%')),
+      PButton(onPressed: save, child: const Text('%%dart:toast.saveDraft%%')),
     ]),
-    child: const Text('保存后可以继续编辑。')),
+    child: const Text('%%dart:toast.editingHint%%')),
 ])
 </example>
 
@@ -74,15 +74,15 @@ use puniyu_design::{ToastOptions, ToastType, Variant, button, dialog, toast, toa
 
 {
     let open = signal(false);
-    let save = || toast("草稿已保存", ToastOptions { kind: ToastType::Success, duration: 3000 });
+    let save = || toast("%%rust:toast.draftSaved%%", ToastOptions { kind: ToastType::Success, duration: 3000 });
     view().flex_row().flex_wrap().gap(px(8.0))
         .child(toast_host())
-        .child(button("保存草稿").on_press(save))
-        .child(button("编辑文章").variant(Variant::Secondary).on_press(move || open.set(true)))
-        .child(dialog(open, "编辑文章")
-            .body(|_| text("保存后可以继续编辑。"))
+        .child(button("%%rust:toast.saveDraft%%").on_press(save))
+        .child(button("%%rust:toast.editArticle%%").variant(Variant::Secondary).on_press(move || open.set(true)))
+        .child(dialog(open, "%%rust:toast.editArticle%%")
+            .body(|_| text("%%rust:toast.editingHint%%"))
             .footer(move |close| view().flex_row().gap(px(8.0))
-                .child(button("关闭").variant(Variant::Secondary).on_press(move || close.close()))
-                .child(button("保存草稿").on_press(save))))
+                .child(button("%%rust:toast.off%%").variant(Variant::Secondary).on_press(move || close.close()))
+                .child(button("%%rust:toast.saveDraft%%").on_press(save))))
 }
 </example>

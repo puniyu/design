@@ -12,10 +12,10 @@ pub(super) struct State {
     pub query: Signal<String>,
     pub active: Signal<Option<usize>>,
     pub expanded: Signal<Vec<usize>>,
-    pub visible: Memo<Vec<usize>>,
+    pub visible: Memo<Rc<Vec<usize>>>,
     pub initial: Memo<Option<usize>>,
     selected_index: Memo<Option<usize>>,
-    enabled: Memo<Vec<usize>>,
+    enabled: Memo<Rc<Vec<usize>>>,
     disabled: Memo<bool>,
 }
 impl State {
@@ -38,15 +38,18 @@ impl State {
                 query.get().trim().to_lowercase()
             };
 
-            visible_rows(&options, &filter, &expanded.get())
+            expanded.with(|indices| Rc::new(visible_rows(&options, &filter, indices)))
         });
         let options = rows.clone();
         let enabled = computed(move || {
-            visible
-                .get()
-                .into_iter()
-                .filter(|&i| !options[i].disabled)
-                .collect::<Vec<_>>()
+            Rc::new(
+                visible
+                    .get()
+                    .iter()
+                    .copied()
+                    .filter(|&i| !options[i].disabled)
+                    .collect::<Vec<_>>(),
+            )
         });
         let options = rows.clone();
         let selected_index = computed(move || {
@@ -121,7 +124,7 @@ impl State {
             "Enter" | " " if key != " " || !searchable => {
                 if !open.get() {
                     self.show()
-                } else if let Some(i) = active.get().filter(|i| list.contains(i)) {
+                } else if let Some(i) = active.get().filter(|i| list.binary_search(i).is_ok()) {
                     choose(i)
                 }
             }
@@ -137,7 +140,7 @@ impl State {
                     }
                     return;
                 }
-                let index = active.get().and_then(|a| list.iter().position(|i| *i == a));
+                let index = active.get().and_then(|a| list.binary_search(&a).ok());
                 let n = list.len();
                 let next = match key {
                     "Home" => 0,

@@ -1,10 +1,12 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '图片', group: '展示', order: 116, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'image.title', group: 'group.display', order: 116, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
+import { vueLiteral } from '@/i18n/example'
+import { escapeMarkup } from '@/components/Playground/definePlayground'
 import { demo } from '@/locale'
 import { computed } from 'vue'
 import { PButton, PImage } from '@puniyu/design/vue'
@@ -13,9 +15,9 @@ import { definePlayground } from '@/components/Playground/definePlayground'
 
 const { controls, values } = definePlayground({ width: { options: [160, 220, 280], default: 280 }, preview: true, broken: false })
 const presets: { label: string, values: Partial<typeof values.value> }[] = [
-  { get label() { return demo('预览大图') }, values: {} },
-  { get label() { return demo('静态缩略图') }, values: { width: 160, preview: false } },
-  { get label() { return demo('加载失败') }, values: { broken: true } },
+  { get label() { return demo('image.previewFullImage') }, values: {} },
+  { get label() { return demo('image.staticThumbnail') }, values: { width: 160, preview: false } },
+  { get label() { return demo('image.loadFailed') }, values: { broken: true } },
 ]
 
 const landscape = 'data:image/svg+xml,' + encodeURIComponent(
@@ -35,14 +37,14 @@ const setupCode = computed(() => `import { ref } from 'vue'
 
 const landscape = ${tokens.value.landscape}
 const broken = ref(${tokens.value.broken})`)
-const example = computed(() => `<PImage :src="broken ? 'data:,' : landscape" alt="${demo('暮色中的山谷')}"${tokens.value.preview} style="width: ${tokens.value.width}px"><template #fallback>${demo('山谷图片暂不可用')}</template></PImage>
-<PButton variant="secondary" @click="broken = !broken">{{ broken ? '${demo('恢复图片')}' : '${demo('模拟加载失败')}' }}</PButton>`)
+const example = computed(() => `<PImage :src="broken ? 'data:,' : landscape" alt="${escapeMarkup(demo('image.valleyAtDusk'))}"${tokens.value.preview} style="width: ${tokens.value.width}px"><template #fallback>${escapeMarkup(demo('image.valleyImageUnavailable'))}</template></PImage>
+<PButton variant="secondary" @click="broken = !broken">{{ broken ? ${vueLiteral(demo('image.restoreImage'))} : ${vueLiteral(demo('image.simulateLoadFailure'))} }}</PButton>`)
 </script>
 
 <template>
   <Playground v-model:values="values" :controls :presets :tokens :example :setup-code="setupCode" :imports="['PButton', 'PImage']">
-    <PImage :src="values.broken ? 'data:,' : landscape" :alt="demo('暮色中的山谷')" :preview="values.preview" :style="{ width: values.width + 'px' }"><template #fallback>{{ demo('山谷图片暂不可用') }}</template></PImage>
-    <PButton variant="secondary" @click="values.broken = !values.broken">{{ values.broken ? demo('恢复图片') : demo('模拟加载失败') }}</PButton>
+    <PImage :src="values.broken ? 'data:,' : landscape" :alt="demo('image.valleyAtDusk')" :preview="values.preview" :style="{ width: values.width + 'px' }"><template #fallback>{{ demo('image.valleyImageUnavailable') }}</template></PImage>
+    <PButton variant="secondary" @click="values.broken = !values.broken">{{ values.broken ? demo('image.restoreImage') : demo('image.simulateLoadFailure') }}</PButton>
   </Playground>
 </template>
 
@@ -55,8 +57,8 @@ const landscape = %%landscape%%
 export default function Example() {
   const [broken, setBroken] = useState(%%broken%%)
   return <>
-    <PImage src={broken ? 'data:,' : landscape} alt="暮色中的山谷" fallback="山谷图片暂不可用"%%preview%% style={{ width: %%width%% }} />
-    <PButton variant="secondary" onClick={() => setBroken(!broken)}>{broken ? '恢复图片' : '模拟加载失败'}</PButton>
+    <PImage src={broken ? 'data:,' : landscape} alt="%%markup:image.valleyAtDusk%%" fallback="%%markup:image.valleyImageUnavailable%%"%%preview%% style={{ width: %%width%% }} />
+    <PButton variant="secondary" onClick={() => setBroken(!broken)}>{broken ? '%%js:image.restoreImage%%' : '%%js:image.simulateLoadFailure%%'}</PButton>
   </>
 }
 </example>
@@ -88,8 +90,8 @@ use puniyu_design::{Variant, button};
     dynamic(move || {
         let src = if broken.get() { "".into() } else { landscape.clone() };
         view().gap(px(12.0))
-            .child(puniyu_design::image(src, "暮色中的山谷").fallback("山谷图片暂不可用").width(%%nsh:width%% as f32).preview(%%nsh:preview%%))
-            .child(button(if broken.get() { "恢复图片" } else { "模拟加载失败" })
+            .child(puniyu_design::image(src, "%%rust:image.valleyAtDusk%%").fallback("%%rust:image.valleyImageUnavailable%%").width(%%nsh:width%% as f32).preview(%%nsh:preview%%))
+            .child(button(if broken.get() { "%%rust:image.restoreImage%%" } else { "%%rust:image.simulateLoadFailure%%" })
                 .variant(Variant::Secondary).on_press(move || broken.set(!broken.get())))
     })
 }
@@ -105,12 +107,12 @@ Column(
   children: [
     SizedBox(
       width: %%dart:width%%,
-      child: PImage(src: broken ? 'data:,' : landscape, alt: '暮色中的山谷', fallback: const Text('山谷图片暂不可用'), preview: %%dart:preview%%),
+      child: PImage(src: broken ? 'data:,' : landscape, alt: '%%dart:image.valleyAtDusk%%', fallback: const Text('%%dart:image.valleyImageUnavailable%%'), preview: %%dart:preview%%),
     ),
     PButton(
       variant: PButtonVariant.secondary,
       onPressed: () => setState(() => broken = !broken),
-      child: Text(broken ? '恢复图片' : '模拟加载失败'),
+      child: Text(broken ? '%%dart:image.restoreImage%%' : '%%dart:image.simulateLoadFailure%%'),
     ),
   ],
 )

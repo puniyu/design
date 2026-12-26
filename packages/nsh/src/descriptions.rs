@@ -2,6 +2,7 @@ use crate::paint;
 use crate::theme::body;
 use nsh_core::prelude::*;
 use puniyu_styles::color::FOREGROUND_SECONDARY;
+use puniyu_styles::spacing;
 
 pub struct Descriptions(Vec<(String, AnyElement)>);
 pub fn descriptions() -> Descriptions {
@@ -21,8 +22,8 @@ impl IntoElement for Descriptions {
                 view()
                     .role(AccessibilityRole::Group)
                     .flex_row()
-                    .gap(px(12.))
-                    .py(px(8.))
+                    .gap(px(spacing::MD))
+                    .py(px(spacing::SM))
                     .child(text(label).flex_1().text_color(paint(FOREGROUND_SECONDARY)))
                     .child(view().flex_1().flex_grow(2.).child(value)),
             );

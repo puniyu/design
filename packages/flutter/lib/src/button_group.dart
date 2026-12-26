@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_styles/puniyu_styles.dart';
 
 class PButtonGroup extends StatelessWidget {
   const PButtonGroup({super.key, required this.children, this.label});
@@ -9,6 +10,10 @@ class PButtonGroup extends StatelessWidget {
     container: true,
     explicitChildNodes: true,
     label: label,
-    child: Wrap(spacing: 4, runSpacing: 4, children: children),
+    child: Wrap(
+      spacing: SakuraSpacing.xs,
+      runSpacing: SakuraSpacing.xs,
+      children: children,
+    ),
   );
 }

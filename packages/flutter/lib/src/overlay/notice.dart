@@ -111,8 +111,8 @@ class _TimedNoticeState extends State<TimedNotice> {
           child: DefaultTextStyle(
             style: Sakura.textStyle(
               context,
-              size: 14,
-              height: 1.5,
+              size: SakuraTypography.body.size,
+              height: SakuraTypography.body.height,
             ).copyWith(color: c.foreground),
             child: Row(
               mainAxisSize: widget.toast ? MainAxisSize.min : MainAxisSize.max,
@@ -125,8 +125,8 @@ class _TimedNoticeState extends State<TimedNotice> {
                 ),
                 ConstrainedBox(
                   constraints: BoxConstraints(
-                    minWidth: widget.toast ? 0 : 44,
-                    minHeight: widget.toast ? 0 : 44,
+                    minWidth: widget.toast ? 0 : SakuraSize.touch,
+                    minHeight: widget.toast ? 0 : SakuraSize.touch,
                   ),
                   child: PButton.icon(
                     label: widget.label,

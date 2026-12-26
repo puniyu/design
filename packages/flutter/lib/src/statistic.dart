@@ -98,23 +98,21 @@ class PStatistic extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 4,
+      spacing: SakuraSpacing.xs,
       children: [
         Text(
           label,
-          style: Sakura.textStyle(
-            context,
-            size: 14,
-            height: 1.4,
-          ).copyWith(color: c.foregroundSecondary),
+          style: SakuraTypography.label
+              .of(context)
+              .copyWith(color: c.foregroundSecondary),
         ),
         DefaultTextStyle(
-          style: Sakura.textStyle(context, size: 24, height: 1.35).copyWith(
-            fontFamily: 'Nunito',
-            color: c.foreground,
-            fontWeight: FontWeight.w600,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+          style: SakuraTypography.page
+              .of(context)
+              .copyWith(
+                color: c.foreground,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
           child: renderValue?.call(formatted, value) ?? Text(formatted),
         ),
       ],

@@ -2,7 +2,7 @@ use crate::{
     Size,
     overlay::{anchor::Popup, panel},
     paint,
-    styles::{color::*, radius},
+    styles::{color::*, radius, spacing},
 };
 use nsh_core::prelude::*;
 use std::rc::Rc;
@@ -156,8 +156,8 @@ impl IntoElement for ContextMenu {
                     let mut menu = panel()
                         .role(AccessibilityRole::Menu)
                         .label(self.label.clone())
-                        .w(|| px(window().width.0.clamp(16., 160.) - 16.))
-                        .p(px(4.0))
+                        .w(|| px(window().width.0.clamp(2. * spacing::SM, 160.) - 2. * spacing::SM))
+                        .p(px(spacing::XS))
                         .capture_keys(keys())
                         .on_key_down(keydown)
                         .on_layout(move |_: &Bounds<Points>| {
@@ -182,7 +182,7 @@ impl IntoElement for ContextMenu {
                             })
                             .min_h(|| px(Size::Md.height()))
                             .justify_center()
-                            .px(px(12.0))
+                            .px(px(spacing::MD))
                             .py(px(6.0))
                             .rounded(px(radius::MD))
                             .child(text(item.label.clone()).text_color(paint(if disabled {
@@ -218,7 +218,7 @@ impl IntoElement for ContextMenu {
                     };
                     layer
                         .align(Align::Start)
-                        .margin(px(8.))
+                        .margin(px(spacing::SM))
                         .on_position(move |p: &OverlayPosition| room.set(p.available.height.0))
                         .on_press_outside(move |_: &Point<Points>| open.set(false))
                         .on_cancel(move || popup.close.close())

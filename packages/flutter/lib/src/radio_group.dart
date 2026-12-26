@@ -25,8 +25,8 @@ class PRadioGroup<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final choices = Wrap(
-      spacing: segmented ? 4 : 16,
-      runSpacing: 4,
+      spacing: segmented ? SakuraSpacing.xs : SakuraSpacing.lg,
+      runSpacing: SakuraSpacing.xs,
       children: [
         for (final item in items)
           PRadio<T>(
@@ -50,10 +50,10 @@ class PRadioGroup<T> extends StatelessWidget {
         },
         child: segmented
             ? Container(
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(SakuraSpacing.xs),
                 decoration: BoxDecoration(
                   color: Sakura.of(context).surfaceMuted,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(SakuraRadius.md),
                 ),
                 child: choices,
               )

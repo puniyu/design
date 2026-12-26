@@ -1,7 +1,7 @@
 import { locale } from '@/locale'
 import type { Values } from './definePlayground'
 
-function nshString(value: string) {
+export function nshString(value: string) {
   return '"' + value.replace(/["\\\p{Cc}]/gu, char => {
     if (char === '"' || char === '\\') return '\\' + char
     return '\\u{' + char.charCodeAt(0).toString(16) + '}'

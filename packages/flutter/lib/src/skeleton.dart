@@ -6,7 +6,7 @@ class PSkeleton extends StatelessWidget {
     super.key,
     this.lines = 1,
     this.circle = false,
-    this.radius = 6,
+    this.radius = SakuraRadius.sm,
   });
   final int lines;
   final bool circle;
@@ -24,7 +24,7 @@ class PSkeleton extends StatelessWidget {
         : Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
+            spacing: SakuraSpacing.sm,
             children: [
               for (var i = 0; i < lines; i++)
                 FractionallySizedBox(

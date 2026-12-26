@@ -1,4 +1,5 @@
 use nsh_core::prelude::*;
+use puniyu_styles::spacing;
 
 #[derive(Clone, Copy, Default)]
 pub enum SpaceAlign {
@@ -24,7 +25,7 @@ pub fn space(children: impl IntoIterator<Item = impl IntoElement>) -> Space {
             .collect(),
         vertical: false,
         wrap: false,
-        gap: 8.,
+        gap: spacing::SM,
         align: SpaceAlign::Center,
     }
 }

@@ -1,23 +1,25 @@
 <script lang="ts">
 import { type PlaygroundMeta, sizes, type Size, fieldExample, fieldSetup } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '输入框', group: '表单', order: 20, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'input.title', group: 'group.form', order: 20, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
 import { useDemoDefault } from '@/i18n/demo'
+import { escapeMarkup } from '@/components/Playground/definePlayground'
+import { dartString } from '@/components/Playground/flutter'
 import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PInput } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
 const fields = {
-  text: ['昵称', '小樱', '昵称已被使用，请换一个昵称。'],
-  search: ['搜索组件', '输入组件名称', '关键词过短，请输入至少两个字。'],
-  password: ['密码', '请输入演示密码', '密码过短，请输入至少八个字符。'],
-  email: ['电子邮箱', 'name@example.com', '邮箱格式有误，请输入完整地址，如 name@example.com。'],
-  url: ['网站地址', 'https://example.com', '地址缺少协议，请以 https:// 开头。'],
-  tel: ['手机号码', '请输入手机号码', '号码格式有误，请输入 11 位数字。'],
+  text: ['input.nickname', 'input.sakura', 'input.nicknameTaken'],
+  search: ['input.searchComponents', 'input.enterAComponentName', 'input.searchTooShort'],
+  password: ['input.password', 'input.enterTheDemoPassword', 'input.passwordTooShort'],
+  email: ['input.emailAddress', 'name@example.com', 'input.invalidEmail'],
+  url: ['input.website', 'https://example.com', 'input.invalidUrl'],
+  tel: ['input.phoneNumber', 'input.enterYourPhoneNumber', 'input.invalidPhone'],
 } as const
 type FieldType = keyof typeof fields
 const presets = ['text', 'search', 'password', 'email'] as const
@@ -59,8 +61,8 @@ const tokens = computed<Record<string, string>>(() => ({
   attrs: ` size="${values.value.size}"${values.value.disabled ? ' disabled' : ''}`,
   label: field.value[0],
   type: type.value,
-  flutterCaption: type.value === 'password' ? 'null' : demo("'${value.runes.length} 字符'"),
-  caption: type.value === 'password' ? '' : demo('\n        <span className="caption">{Array.from(value).length} 字符</span>'),
+  flutterCaption: type.value === 'password' ? 'null' : `'\${value.runes.length} ${dartString(demo('input.characters')).slice(1, -1)}'`,
+  caption: type.value === 'password' ? '' : `\n        <span className="caption">{Array.from(value).length} ${escapeMarkup(demo('input.characters'))}</span>`,
   readonly: values.value.readonly ? ' readOnly' : '',
   placeholder: JSON.stringify(values.value.placeholder),
   invalid: values.value['aria-invalid'] ? ' aria-invalid aria-describedby="field-error"' : '',
@@ -84,7 +86,7 @@ const example = computed(() => fieldExample('PInput', field.value[0],
       <div class="field">
         <div class="row">
           <label for="field">{{ field[0] }}</label>
-          <span v-if="type !== 'password'" class="caption">{{ count }} {{ demo('字符') }}</span>
+          <span v-if="type !== 'password'" class="caption">{{ count }} {{ demo('input.characters') }}</span>
         </div>
         <PInput id="field" v-model="value" :type v-bind="values"
           :aria-invalid="values['aria-invalid'] || undefined" :aria-describedby="values['aria-invalid'] ? 'field-error' : undefined" />
@@ -99,9 +101,9 @@ const example = computed(() => fieldExample('PInput', field.value[0],
       </label>
     </template>
     <template #presets>
-      <PButton variant="secondary" :disabled="values.disabled || values.readonly || !value" @click="clear">{{ demo('清空') }}</PButton>
+      <PButton variant="secondary" :disabled="values.disabled || values.readonly || !value" @click="clear">{{ demo('input.clear') }}</PButton>
       <PButton v-for="key in presets" :key="key" variant="secondary" @click="reset(key)">{{ demo(fields[key][0]) }}</PButton>
-      <PButton variant="secondary" @click="reset('email', true)">{{ demo('邮箱格式错误') }}</PButton>
+      <PButton variant="secondary" @click="reset('email', true)">{{ demo('input.invalidEmailFormat') }}</PButton>
     </template>
   </Playground>
 </template>
@@ -123,7 +125,7 @@ SizedBox(width: 320, child: PFormItem(
 <example framework="nsh">
 use puniyu_design::{input, InputType, styles::color, Size};
 {
-    let label = "%%label%%";
+    let label = "%%rust:label%%";
     let invalid = %%nsh:aria-invalid%%;
     let kind = match "%%type%%" {
         "search" => InputType::Search,
@@ -141,12 +143,12 @@ use puniyu_design::{input, InputType, styles::color, Size};
     view().w_full().max_w(px(320.)).gap(px(8.))
         .child(view().flex_row().gap(px(8.))
             .child(text(label).on_press(move || target.focus()))
-            .child(text(move || if kind == InputType::Password { String::new() } else { format!("{} 字符", value.get().chars().count()) })))
+            .child(text(move || if kind == InputType::Password { String::new() } else { format!("{} %%format:input.characters%%", value.get().chars().count()) })))
         .child(input(value).kind(kind).label(label).element_ref(target)
             .placeholder(%%nsh:placeholder%%).size(Size::%%nshSize%%)
             .disabled(%%nsh:disabled%%).readonly(%%nsh:readonly%%).invalid(invalid).described_by(error))
         .child(when(move || invalid, move || {
-            text("%%error%%").element_ref(&error).text_color(AdaptiveColor::rgb(danger.light, danger.dark))
+            text("%%rust:error%%").element_ref(&error).text_color(AdaptiveColor::rgb(danger.light, danger.dark))
         }))
 }
 </example>
@@ -160,12 +162,12 @@ export default function Example() {
   return (
     <div className="field">
       <div className="row">
-        <label htmlFor="field">%%label%%</label>%%caption%%
+        <label htmlFor="field">%%markup:label%%</label>%%caption%%
       </div>
       <PInput id="field" type="%%type%%"%%attrs%%%%readonly%%
         placeholder={%%placeholder%%}%%invalid%%
         value={value} onChange={event => setValue(event.currentTarget.value)} />
-      {%%showError%% && <p id="field-error" role="alert">%%error%%</p>}
+      {%%showError%% && <p id="field-error" role="alert">%%markup:error%%</p>}
     </div>
   )
 }

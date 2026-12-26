@@ -7,8 +7,8 @@ import {
 } from './definePlayground'
 import { nshSnippets, nshTokens } from './nsh'
 import { flutterSnippets, flutterTokens } from './flutter'
-import { demo, locale, t } from '@/locale'
-import { translateDemoCode } from '@/i18n/demo'
+import { locale, t } from '@/locale'
+import { renderExample, renderVue } from '@/i18n/example'
 import Api from './Api.vue'
 import Code from './Code.vue'
 import Controls from './Controls.vue'
@@ -68,15 +68,14 @@ const framework = inject(frameworkKey)!
 const examples = inject(examplesKey)!
 const selected = computed(() => {
   const blocks = examples.value[framework.value]
-  const code = translateDemoCode(blocks?.[variant] ?? blocks?.default ?? '', locale.value)
+  const code = blocks?.[variant] ?? blocks?.default ?? ''
   const attrs = Object.entries(bindings.value).map(([key, value]) => ` ${key}={${JSON.stringify(value)}}`).join('')
   const replacements: Record<string, string> = framework.value === 'nsh'
     ? { ...tokens, ...nshTokens({ ...bindings.value, ...values.value }, label.value ?? String(values.value.text ?? '')) }
     : framework.value === 'flutter'
       ? { attrs, ...flutterTokens(bindings.value, values.value, label.value ?? '', tokens) }
       : { attrs, text: JSON.stringify(label.value ?? ''), ...tokens }
-  return code.replace(/%%((?:nsh:|case:|dart:|enum:)?[\w-]+)%%/g, (match, key) => Object.hasOwn(replacements, key) ? replacements[key]!
-    : framework.value === 'flutter' && key.startsWith('dart:') ? 'null' : match)
+  return renderExample(code, replacements, framework.value)
 })
 
 function update(next: Values) {
@@ -123,8 +122,8 @@ function snippets() {
     return { short: short || full, full: withLocaleSetup(full) }
   }
   if (raw) return {
-    short: translateDemoCode(example ?? '', locale.value),
-    full: withLocaleSetup(translateDemoCode(source ?? '', locale.value)),
+    short: renderVue(example ?? ''),
+    full: withLocaleSetup(renderVue(source ?? '')),
   }
   const short = example ?? (component ? markup() : '')
   return { short, full: withLocaleSetup(source ?? composeSource(short, imports ?? [componentName.value], setupCode)) }
@@ -159,8 +158,8 @@ function snippets() {
       <slot name="presets" />
       <button v-for="(preset, index) in presets" :key="index" class="tool" type="button" @click="update({ ...defaults(), ...preset.values })">
         <slot name="preset" :preset>
-          <component v-if="previewPresets && component" :is="component" v-bind="presetBindings(preset.values)">{{ demo(preset.label) }}</component>
-          <template v-else>{{ demo(preset.label) }}</template>
+          <component v-if="previewPresets && component" :is="component" v-bind="presetBindings(preset.values)">{{ preset.label }}</component>
+          <template v-else>{{ preset.label }}</template>
         </slot>
       </button>
     </div>

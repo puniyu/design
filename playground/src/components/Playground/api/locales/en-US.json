@@ -94,6 +94,6 @@
   "updateValue": "Synchronize the bound value",
   "toastOptions": "Toast style and duration",
   "eventCallback": "Event callback",
-  "customContent": "Custom {words} content",
-  "setProperty": "Set {words}"
+  "customContent": "Custom {name} content",
+  "setProperty": "Set {name}"
 }

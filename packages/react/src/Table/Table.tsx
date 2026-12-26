@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n'
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { type Value } from '../types'
 
 export interface TableColumn<T> {
@@ -21,14 +21,16 @@ export function PTable<K extends string, T extends Record<K, Value>>({
 }) {
   const { t, locale } = useI18n()
   const [sort, setSort] = useState<{ key: keyof T & string; direction: 'ascending' | 'descending' }>()
-  const sorted = sort && columns.some(column => column.sortable && column.key === sort.key)
-    ? [...rows].sort((a, b) => {
-        const x = a[sort.key]
-        const y = b[sort.key]
-        const sign = sort.direction === 'ascending' ? 1 : -1
-        return sign * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), locale))
-      })
-    : rows
+  const sorted = useMemo(() => {
+    if (!sort || !columns.some(column => column.sortable && column.key === sort.key)) return rows
+    const sign = sort.direction === 'ascending' ? 1 : -1
+    const { compare } = new Intl.Collator(locale)
+    return [...rows].sort((a, b) => {
+      const x = a[sort.key]
+      const y = b[sort.key]
+      return sign * (typeof x === 'number' && typeof y === 'number' ? x - y : compare(String(x), String(y)))
+    })
+  }, [rows, columns, sort, locale])
 
   return (
     <div className="p-table" tabIndex={0} role="region" aria-label={label ?? t('table.label')}>

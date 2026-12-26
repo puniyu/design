@@ -1,6 +1,6 @@
 use crate::paint;
 use nsh_core::prelude::*;
-use puniyu_styles::{color::*, font};
+use puniyu_styles::{color::*, font, spacing};
 
 pub struct Statistic {
     label: String,
@@ -133,7 +133,7 @@ impl IntoElement for Statistic {
         };
         view()
             .role(AccessibilityRole::Group)
-            .gap(px(4.))
+            .gap(px(spacing::XS))
             .child(
                 text(label)
                     .text_size(px(font::LABEL_SIZE))
@@ -144,8 +144,8 @@ impl IntoElement for Statistic {
             .child(
                 view()
                     .text_color(paint(FOREGROUND))
-                    .text_size(px(24.))
-                    .line_height(px(32.4))
+                    .text_size(px(font::PAGE.size))
+                    .line_height(px(font::PAGE.size * font::PAGE.line_height))
                     .font_weight(FontWeight::SEMIBOLD)
                     .tabular_nums()
                     .child(value),

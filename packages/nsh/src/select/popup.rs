@@ -4,7 +4,7 @@ use crate::{
     choice::{Change, capture, toggle},
     i18n::{t, tr},
     paint,
-    styles::{color::*, font, radius},
+    styles::{color::*, font, radius, spacing},
 };
 use nsh_core::{AccessibilityState, KeyEvent, element::input, prelude::*};
 use std::rc::Rc;
@@ -95,8 +95,8 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
             .min_h(move || px(size.height()))
             .w(px(240.))
             .max_w_full()
-            .px(px(12.))
-            .gap(px(8.))
+            .px(px(spacing::MD))
+            .gap(px(spacing::SM))
             .rounded(px(radius::MD))
             .ring_inset()
             .ring(px(1.))
@@ -285,7 +285,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
             effect(move || {
                 if let Some(index) = active
                     .get()
-                    .and_then(|i| visible.get().iter().position(|n| *n == i))
+                    .and_then(|i| visible.get().binary_search(&i).ok())
                 {
                     let h = size.height();
                     panel.scroll_to_offset(px(((index + 1) as f32 * h + 8. - 280.).max(0.)), false);
@@ -296,7 +296,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
 
             overlay()
                 .anchor(&anchor)
-                .offset(px(4.))
+                .offset(px(spacing::XS))
                 .on_cancel(close)
                 .on_press_outside(move |_: &nsh_core::Point<nsh_core::Points>| close())
                 .child(
@@ -315,7 +315,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                         })
                         .label(move || label.get())
                         .child(dynamic(move || {
-                            let mut list = view().p(px(4.));
+                            let mut list = view().p(px(spacing::XS));
                             let shown = visible.get();
                             if shown.is_empty() {
                                 let key = if rows.is_empty() {
@@ -329,13 +329,15 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                                         .text_color(paint(FOREGROUND_SECONDARY)),
                                 )
                             }
-                            for i in shown {
+                            for &i in shown.iter() {
                                 let item = &rows[i];
                                 let name = item.label.clone();
                                 let name = computed(move || entry_label(i, &name));
                                 let pick = pick.clone();
                                 let value = item.value.clone();
-                                let checked = computed(move || selected.get().contains(&value));
+                                let checked = computed(move || {
+                                    selected.with(|values| values.contains(&value))
+                                });
                                 let blocked = item.disabled;
                                 let branch = item.branch;
                                 let fill = move |hovered: bool, pressed: bool| {
@@ -352,7 +354,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                                 let mut row = view()
                                     .flex_row()
                                     .items_center()
-                                    .pl(px(8. + item.depth as f32 * 16.))
+                                    .pl(px(spacing::SM + item.depth as f32 * spacing::LG))
                                     .min_h(move || px(size.height()))
                                     .rounded(px(radius::SM))
                                     .bg(move || fill(false, false))
@@ -369,7 +371,8 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                                     .accessibility_state(move || AccessibilityState {
                                         disabled: blocked,
                                         selected: checked.get(),
-                                        expanded: branch.then(|| expanded.get().contains(&i)),
+                                        expanded: branch
+                                            .then(|| expanded.with(|indices| indices.contains(&i))),
                                         ..Default::default()
                                     });
                                 if branch {
@@ -378,7 +381,8 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                                             size,
                                             move || {
                                                 tr(
-                                                    if expanded.get().contains(&i) {
+                                                    if expanded.with(|indices| indices.contains(&i))
+                                                    {
                                                         "select.collapse"
                                                     } else {
                                                         "select.expand"
@@ -388,7 +392,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                                             },
                                             move || blocked,
                                             text(move || {
-                                                if expanded.get().contains(&i) {
+                                                if expanded.with(|indices| indices.contains(&i)) {
                                                     "▾"
                                                 } else {
                                                     "▸"
@@ -441,7 +445,7 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
                 )
         });
         view()
-            .gap(px(4.))
+            .gap(px(spacing::XS))
             .child(
                 text(move || label.get())
                     .text_size(px(font::LABEL_SIZE))

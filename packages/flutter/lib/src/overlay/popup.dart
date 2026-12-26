@@ -294,8 +294,10 @@ class _PopupState extends State<Popup> {
                       child: DefaultTextStyle(
                         style: Sakura.textStyle(
                           context,
-                          size: tip ? 12 : 14,
-                          height: 1.5,
+                          size: tip
+                              ? SakuraTypography.smallLabel.size
+                              : SakuraTypography.body.size,
+                          height: SakuraTypography.body.height,
                         ).copyWith(color: c.foreground),
                         child: Focus(
                           focusNode: panel,

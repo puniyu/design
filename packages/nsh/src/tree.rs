@@ -1,6 +1,7 @@
 use crate::NavigationItem;
 use crate::i18n::{t, tr};
 use crate::navigation::{caption, control, key, toggle};
+use crate::styles::spacing;
 use nsh_core::AccessibilityCurrent as Current;
 use nsh_core::prelude::*;
 use std::rc::Rc;
@@ -111,21 +112,27 @@ impl<T: Clone + PartialEq + 'static> IntoElement for Tree<T> {
             });
         }
         let data = rows.clone();
-        let opened = computed(move || Rc::new(expanded.get()));
+        #[derive(PartialEq)]
+        struct Visibility {
+            visible: bool,
+            open: bool,
+        }
         let visible = computed(move || {
-            let list = opened.get();
-            let mut shown = Vec::with_capacity(data.len());
-            for row in data.iter() {
-                shown.push(row.parent.is_none_or(|p| {
-                    shown[p]
-                        && (!menu || !data[p].item.disabled)
-                        && list.contains(&data[p].item.value)
-                }))
-            }
-            Rc::new(shown)
+            expanded.with(|list| {
+                let mut shown = Vec::<Visibility>::with_capacity(data.len());
+                for row in data.iter() {
+                    let visible = row.parent.is_none_or(|p| shown[p].open);
+                    let open = visible
+                        && row.branch
+                        && (!menu || !row.item.disabled)
+                        && list.contains(&row.item.value);
+                    shown.push(Visibility { visible, open });
+                }
+                Rc::new(shown)
+            })
         });
         let mut root = view()
-            .p(px(4.))
+            .p(px(spacing::XS))
             .role(if menu {
                 AccessibilityRole::Navigation
             } else {
@@ -135,7 +142,7 @@ impl<T: Clone + PartialEq + 'static> IntoElement for Tree<T> {
         for i in 0..rows.len() {
             let rows = rows.clone();
             root = root.child(when(
-                move || visible.get()[i],
+                move || visible.get()[i].visible,
                 move || {
                     let row = &rows[i];
                     let disabled = row.item.disabled;
@@ -143,17 +150,14 @@ impl<T: Clone + PartialEq + 'static> IntoElement for Tree<T> {
                     let handle = row.handle;
                     let v = row.item.value.clone();
                     let selected = computed(move || (!menu || !branch) && value.get() == v);
-                    let v = row.item.value.clone();
-                    let open = computed(move || {
-                        branch && (!menu || !disabled) && opened.get().contains(&v)
-                    });
+                    let open = computed(move || visible.get()[i].open);
                     let v = row.item.value.clone();
                     let href = row.href.clone();
                     let data = rows.clone();
                     let mut node = control(row.item.label.clone(), disabled, selected)
                         .element_ref(&handle)
                         .justify_start()
-                        .pl(px(8. + row.depth as f32 * 20.))
+                        .pl(px(spacing::SM + row.depth as f32 * 20.))
                         .role(if !menu {
                             AccessibilityRole::TreeItem
                         } else if href.is_some() && !branch {
@@ -189,7 +193,7 @@ impl<T: Clone + PartialEq + 'static> IntoElement for Tree<T> {
                             let enabled: Vec<_> = data
                                 .iter()
                                 .enumerate()
-                                .filter(|(n, r)| shown[*n] && !r.item.disabled)
+                                .filter(|(n, r)| shown[*n].visible && !r.item.disabled)
                                 .map(|(n, _)| n)
                                 .collect();
                             let Some(pos) = enabled.iter().position(|n| *n == i) else {

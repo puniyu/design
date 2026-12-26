@@ -1,10 +1,11 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '滚动区域', group: '布局', order: 200, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'scrollArea.title', group: 'group.layout', order: 200, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
+import { escapeMarkup } from '@/components/Playground/definePlayground'
 import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PScrollArea } from '@puniyu/design/vue'
@@ -16,9 +17,9 @@ const { controls, values } = definePlayground({
   maxHeight: { default: 144, min: 96, max: 320 },
 })
 const presets = [
-  { get label() { return demo('纵向目录') }, values: { axis: 'vertical' } },
-  { get label() { return demo('横向目录') }, values: { axis: 'horizontal' } },
-  { get label() { return demo('双向滚动') }, values: { axis: 'both', maxHeight: 200 } },
+  { get label() { return demo('scrollArea.verticalContents') }, values: { axis: 'vertical' } },
+  { get label() { return demo('scrollArea.horizontalContents') }, values: { axis: 'horizontal' } },
+  { get label() { return demo('scrollArea.scrollBothWays') }, values: { axis: 'both', maxHeight: 200 } },
 ] as const
 const revision = ref(0)
 const layout = computed(() => ({
@@ -33,18 +34,18 @@ const tokens = computed(() => ({
     both: ' style={{ minWidth: 1200 }}',
   }[values.value.axis],
 }))
-const example = computed(() => `<PScrollArea label="${demo('文章目录')}" axis="${values.value.axis}" :max-height="${values.value.maxHeight}">
+const example = computed(() => `<PScrollArea label="${escapeMarkup(demo('scrollArea.tableOfContents'))}" axis="${values.value.axis}" :max-height="${values.value.maxHeight}">
   <div${layout.value ? ` style="${layout.value}"` : ''}>
-    <p v-for="chapter in 20" :key="chapter">${demo('第章前缀')} {{ chapter }} ${demo('章')}</p>
+    <p v-for="chapter in 20" :key="chapter">${demo('scrollArea.chapter').split('{number}').map(escapeMarkup).join('{{ chapter }}')}</p>
   </div>
 </PScrollArea>`)
 </script>
 
 <template>
   <Playground v-model:values="values" :controls :presets :example :tokens @reset="revision++">
-    <PScrollArea :key="`${revision}-${values.axis}`" :label="demo('文章目录')" v-bind="values">
+    <PScrollArea :key="`${revision}-${values.axis}`" :label="demo('scrollArea.tableOfContents')" v-bind="values">
       <div :style="layout">
-        <p v-for="chapter in 20" :key="chapter">{{ demo('第章前缀') }} {{ chapter }} {{ demo('章') }}</p>
+        <p v-for="chapter in 20" :key="chapter">{{ demo('scrollArea.chapter').replace('{number}', String(chapter)) }}</p>
       </div>
     </PScrollArea>
   </Playground>
@@ -54,9 +55,9 @@ const example = computed(() => `<PScrollArea label="${demo('文章目录')}" axi
 import { PScrollArea } from '@puniyu/design/react'
 
 export default function Example() {
-  return <PScrollArea label="文章目录"%%attrs%%>
+  return <PScrollArea label="%%markup:scrollArea.tableOfContents%%"%%attrs%%>
     <div%%layout%%>
-      {Array.from({ length: 20 }, (_, i) => <p key={i}>第 {i + 1} 章</p>)}
+      {Array.from({ length: 20 }, (_, i) => <p key={i}>%%markup:scrollArea.chapter|{i + 1}%%</p>)}
     </div>
   </PScrollArea>
 }
@@ -66,12 +67,12 @@ export default function Example() {
 final axis = PScrollAxis.%%enum:axis%%;
 final chapters = [
   for (var i = 1; i <= 20; i++)
-    Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text('第 $i 章')),
+    Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text('%%dart:scrollArea.chapter|$i%%')),
 ];
 // ---
 PScrollArea(
   axis: axis,
-  label: '文章目录',
+  label: '%%dart:scrollArea.tableOfContents%%',
   maxHeight: %%dart:maxHeight%%,
   child: axis == PScrollAxis.horizontal
       ? Row(spacing: 24, children: chapters)
@@ -91,7 +92,7 @@ use puniyu_design::{ScrollAxis, scroll_area};
         ScrollAxis::Horizontal => view().flex_row().gap(px(24.0)),
         ScrollAxis::Both => view().min_w(px(1200.0)),
         ScrollAxis::Vertical => view(),
-    }.children((1..=20).map(|i| text(format!("第 {i} 章")).py(px(8.0))));
-    scroll_area(chapters).label("文章目录").axis(axis).max_height(%%nsh:maxHeight%% as f32)
+    }.children((1..=20).map(|i| text(format!("%%format:scrollArea.chapter|{i}%%")).py(px(8.0))));
+    scroll_area(chapters).label("%%rust:scrollArea.tableOfContents%%").axis(axis).max_height(%%nsh:maxHeight%% as f32)
 }
 </example>

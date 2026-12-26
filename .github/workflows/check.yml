@@ -1,0 +1,84 @@
+name: Check
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Check web packages and playground
+        run: |
+          node packages/styles/check.mjs
+          node packages/i18n/check.mjs
+          node playground/check.mjs
+          pnpm exec vue-tsc --noEmit -p packages/vue
+          pnpm exec tsc --noEmit -p packages/react
+          pnpm exec vue-tsc --noEmit -p playground
+          pnpm exec vp build playground
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Check Rust workspace
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+      - name: Check Flutter workspace
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          dart format --output=none --set-exit-if-changed packages/{flutter,i18n,styles}/lib
+      - name: Install from the checked-out Git revision
+        run: |
+          repo="file://$GITHUB_WORKSPACE"
+          ref=$(git rev-parse HEAD)
+          cd "$(mktemp -d)"
+          echo '{"name":"consumer","private":true}' > package.json
+          pnpm add "git+$repo#$ref"
+          node -e 'for (const name of ["vue", "react", "i18n", "style.scss"]) require.resolve("@puniyu/design/" + name)'
+          cat > consumer.ts <<'EOF'
+          import { translate } from '@puniyu/design/i18n'
+          translate('zh-CN', 'form.required', { label: 'Name' })
+          declare const key: string
+          declare const params: Record<string, string | number> | undefined
+          translate('zh-CN', key)
+          translate('zh-CN', key, params)
+          EOF
+          "$GITHUB_WORKSPACE/node_modules/.bin/tsc" --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --resolveJsonModule consumer.ts
+          cargo new --lib consumer --vcs none
+          cargo add --manifest-path consumer/Cargo.toml --git "$repo" --rev "$ref" puniyu-design
+          cat > consumer/src/lib.rs <<'EOF'
+          pub fn save() -> puniyu_design::Button {
+              puniyu_design::button("Save").on_press(|| {})
+          }
+          EOF
+          cargo check --manifest-path consumer/Cargo.toml
+          cat > pubspec.yaml <<EOF
+          name: consumer
+          environment:
+            sdk: ^3.13.0
+          dependencies:
+            puniyu_design:
+              git:
+                url: $repo
+                ref: $ref
+                path: packages/flutter
+          EOF
+          flutter pub get
+          echo "export 'package:puniyu_design/puniyu_design.dart';" > consumer.dart
+          dart analyze consumer.dart

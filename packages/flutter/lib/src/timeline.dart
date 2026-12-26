@@ -22,11 +22,7 @@ class PTimeline<T extends PTimelineItem> extends StatelessWidget {
       explicitChildNodes: true,
       role: SemanticsRole.list,
       child: DefaultTextStyle(
-        style: Sakura.textStyle(
-          context,
-          size: 14,
-          height: 1.5,
-        ).copyWith(color: c.foreground, fontWeight: FontWeight.w400),
+        style: SakuraTypography.body.of(context).copyWith(color: c.foreground),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,8 +56,8 @@ class PTimeline<T extends PTimelineItem> extends StatelessWidget {
                     ),
                     Padding(
                       padding: EdgeInsetsDirectional.only(
-                        start: 24,
-                        bottom: index < items.length - 1 ? 16 : 0,
+                        start: SakuraSpacing.xl,
+                        bottom: index < items.length - 1 ? SakuraSpacing.lg : 0,
                       ),
                       child:
                           renderItem?.call(item, index) ??

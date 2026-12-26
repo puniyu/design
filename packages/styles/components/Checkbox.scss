@@ -3,7 +3,7 @@
 .p-checkbox {
   @include styles.choice(':is(:checked, :indeterminate)') {
     place-items: center;
-    border-radius: 4px;
+    border-radius: var(--p-radius-xs);
     color: var(--p-primary-foreground);
 
     &:is(:checked, :indeterminate)::before {

@@ -27,8 +27,8 @@ class PCheckboxGroup<T> extends StatelessWidget {
     explicitChildNodes: true,
     label: label,
     child: Wrap(
-      spacing: 16,
-      runSpacing: 4,
+      spacing: SakuraSpacing.lg,
+      runSpacing: SakuraSpacing.xs,
       children: [
         for (final item in items)
           PCheckbox(

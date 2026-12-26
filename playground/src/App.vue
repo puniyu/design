@@ -8,7 +8,7 @@ import { pages as examplesPages, type CatalogPage } from '@/examples'
 import { componentNameKey, examplesKey, frameworkKey } from '@/components/Playground/definePlayground'
 
 const pages: CatalogPage[] = [...examplesPages, {
-  name: 'Tokens', hash: '#tokens', group: '设计', order: 0, custom: true,
+  name: 'Tokens', hash: '#tokens', group: 'group.design', order: 0, custom: true,
   get title() { return t('designTokens') },
   load: () => import('@/components/Tokens.vue'),
 }]

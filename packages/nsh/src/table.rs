@@ -1,6 +1,9 @@
 use crate::i18n::{t, tr};
 use crate::navigation::control;
-use crate::{paint, styles::color::*};
+use crate::{
+    paint,
+    styles::{color::*, font, spacing},
+};
 use nsh_core::prelude::*;
 
 mod column;
@@ -63,15 +66,15 @@ impl<T: 'static> IntoElement for Table<T> {
                         + if column.compare.is_some() { 40. } else { 0. },
                     f32::max,
                 )
-                + 24.;
+                + 2. * spacing::MD;
             let width = width.max(64.);
             widths.push(width);
             let mut cell = view()
                 .role(AccessibilityRole::ColumnHeader)
                 .w(px(width))
                 .flex_grow(1.)
-                .py(px(8.))
-                .px(px(12.));
+                .py(px(spacing::SM))
+                .px(px(spacing::MD));
             cell = if column.numeric {
                 cell.items_end()
             } else {
@@ -128,7 +131,7 @@ impl<T: 'static> IntoElement for Table<T> {
                     row().child(
                         view()
                             .role(AccessibilityRole::Cell)
-                            .p(px(24.))
+                            .p(px(spacing::XL))
                             .flex_1()
                             .child(
                                 text(empty.clone())
@@ -144,19 +147,18 @@ impl<T: 'static> IntoElement for Table<T> {
                     let value = (column.display)(item);
                     let content = text(value.clone())
                         .text_color(paint(FOREGROUND))
-                        .text_size(px(14.));
+                        .text_size(px(font::BODY.size));
                     line = line.child(
                         view()
                             .role(AccessibilityRole::Cell)
                             .label({
                                 let label = column.label.clone();
-                                let value = value.to_string();
                                 move || tr("table.cell", &[("label", &label), ("value", &value)])
                             })
                             .w(px(*width))
                             .flex_grow(1.)
-                            .py(px(8.))
-                            .px(px(12.))
+                            .py(px(spacing::SM))
+                            .px(px(spacing::MD))
                             .child(if column.numeric {
                                 content.text_right()
                             } else {

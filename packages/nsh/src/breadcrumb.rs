@@ -3,6 +3,7 @@ use crate::navigation::{caption, control};
 use crate::{paint, styles::color::*};
 use nsh_core::AccessibilityCurrent as Current;
 use nsh_core::prelude::*;
+use puniyu_styles::spacing;
 
 pub struct Breadcrumb {
     items: Vec<String>,
@@ -40,7 +41,7 @@ impl IntoElement for Breadcrumb {
             .flex_row()
             .flex_wrap()
             .items_center()
-            .p(px(4.));
+            .p(px(spacing::XS));
         let len = self.items.len();
         let depth = self.depth;
         for (i, label) in self.items.into_iter().enumerate() {
@@ -63,7 +64,7 @@ impl IntoElement for Breadcrumb {
                                 .child(caption(label.clone(), false, || false))
                         } else {
                             view()
-                                .px(px(8.))
+                                .px(px(spacing::SM))
                                 .accessibility_state(AccessibilityState {
                                     current: current().then_some(Current::Page),
                                     ..Default::default()

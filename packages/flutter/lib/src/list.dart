@@ -29,11 +29,7 @@ class PList<T extends PListItem> extends StatelessWidget {
       explicitChildNodes: true,
       role: items.isEmpty ? null : SemanticsRole.list,
       child: DefaultTextStyle(
-        style: Sakura.textStyle(
-          context,
-          size: 14,
-          height: 1.5,
-        ).copyWith(color: c.foreground, fontWeight: FontWeight.w400),
+        style: SakuraTypography.body.of(context).copyWith(color: c.foreground),
         child: items.isEmpty
             ? DefaultTextStyle.merge(
                 textAlign: TextAlign.center,
@@ -50,7 +46,9 @@ class PList<T extends PListItem> extends StatelessWidget {
                       container: true,
                       role: SemanticsRole.listItem,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: SakuraSpacing.md,
+                        ),
                         child:
                             renderItem?.call(item, index) ?? Text(item.label),
                       ),

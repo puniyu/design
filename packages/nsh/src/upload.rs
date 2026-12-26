@@ -1,5 +1,8 @@
 use crate::i18n::{localized_button, t, tr};
-use crate::{Size, Variant, paint, styles::color::*};
+use crate::{
+    Size, Variant, paint,
+    styles::{color::*, spacing},
+};
 use nsh_core::picker::{FilePickRequest, PickedFile, PickedStatus};
 use nsh_core::{LiveRegion, prelude::*};
 use std::rc::Rc;
@@ -183,7 +186,7 @@ impl IntoElement for Upload {
                     .flex_row()
                     .flex_wrap()
                     .items_center()
-                    .gap(px(8.))
+                    .gap(px(spacing::SM))
                     .child(text(name).text_color(paint(FOREGROUND)))
                     .child(
                         text(move || match status.get() {
@@ -247,7 +250,7 @@ impl IntoElement for Upload {
             },
         );
         view()
-            .gap(px(8.))
+            .gap(px(spacing::SM))
             .child(choose)
             .child(
                 text(move || {
@@ -265,7 +268,7 @@ impl IntoElement for Upload {
                 view()
                     .role(AccessibilityRole::Group)
                     .label(|| t("upload.selected"))
-                    .gap(px(8.))
+                    .gap(px(spacing::SM))
                     .accessibility_live_region(|| LiveRegion::Polite)
                     .child(rows),
             )

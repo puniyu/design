@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_styles/puniyu_styles.dart';
 
 class PSpace extends StatelessWidget {
   const PSpace({
@@ -6,7 +7,7 @@ class PSpace extends StatelessWidget {
     required this.children,
     this.direction = Axis.horizontal,
     this.align = WrapCrossAlignment.center,
-    this.gap = 8,
+    this.gap = SakuraSpacing.sm,
     this.wrap = false,
   }) : assert(gap >= 0);
 

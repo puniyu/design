@@ -6,7 +6,7 @@ use nsh_core::{
     element::{ImageSrc, modal},
     prelude::*,
 };
-use puniyu_styles::{color::*, radius};
+use puniyu_styles::{color::*, radius, size, spacing};
 
 pub struct DisplayImage {
     src: ImageSrc,
@@ -92,8 +92,8 @@ impl IntoElement for DisplayImage {
                 let alt = self.alt.clone();
                 let src = self.src.clone();
                 view()
-                    .min_w(px(44.))
-                    .min_h(px(44.))
+                    .min_w(px(size::TOUCH))
+                    .min_h(px(size::TOUCH))
                     .justify_center()
                     .rounded(px(radius::MD))
                     .focusable(true)
@@ -123,7 +123,7 @@ impl IntoElement for DisplayImage {
                         let heading = view()
                             .flex_row()
                             .items_center()
-                            .gap(px(12.))
+                            .gap(px(spacing::MD))
                             .child(text(title.clone()).flex_1().role(AccessibilityRole::Header))
                             .child(
                                 localized_button("common.close").on_press(move || open.set(false)),
@@ -142,8 +142,8 @@ impl IntoElement for DisplayImage {
                             .max_w(px(960.))
                             .rounded(px(radius::LG))
                             .bg(paint(SURFACE_RAISED))
-                            .p(px(16.))
-                            .gap(px(12.))
+                            .p(px(spacing::LG))
+                            .gap(px(spacing::MD))
                             .child(heading)
                             .child(full_size);
                         modal()
@@ -155,7 +155,7 @@ impl IntoElement for DisplayImage {
                                     .flex_1()
                                     .items_center()
                                     .justify_center()
-                                    .p(px(16.))
+                                    .p(px(spacing::LG))
                                     .child(panel),
                             )
                     }))

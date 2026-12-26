@@ -52,15 +52,15 @@ class _PickerButtonState extends State<PickerButton> {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         minimumSize: WidgetStatePropertyAll(Size.square(height)),
         padding: WidgetStatePropertyAll(
-          EdgeInsetsDirectional.only(start: size == PSize.sm ? 12 : 16),
+          EdgeInsetsDirectional.only(
+            start: size == PSize.sm ? SakuraSpacing.md : SakuraSpacing.lg,
+          ),
         ),
         backgroundColor: WidgetStatePropertyAll(
           enabled ? c.surface : c.disabledBackground,
         ),
         foregroundColor: WidgetStatePropertyAll(fg),
-        textStyle: WidgetStatePropertyAll(
-          Sakura.textStyle(context, size: 14, height: 1.4),
-        ),
+        textStyle: WidgetStatePropertyAll(SakuraTypography.label.of(context)),
         shape: const WidgetStatePropertyAll(
           RoundedRectangleBorder(borderRadius: Sakura.radius),
         ),
@@ -79,12 +79,12 @@ class _PickerButtonState extends State<PickerButton> {
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         splashFactory: NoSplash.splashFactory,
         animationDuration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
+            ? SakuraMotion.instant
             : Sakura.fast,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 4,
+        spacing: SakuraSpacing.xs,
         children: [
           Flexible(child: widget.child),
           MouseRegion(

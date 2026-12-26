@@ -1,6 +1,6 @@
 use crate::{
     OverlayClose, Size, paint,
-    styles::{color::*, radius},
+    styles::{color::*, font, radius, spacing},
 };
 use nsh_core::prelude::*;
 use std::rc::Rc;
@@ -16,7 +16,7 @@ pub(crate) fn trigger(label: impl IntoReactive<SharedString>, open: Option<Signa
             ..Default::default()
         })
         .min_h(|| px(Size::Md.height()))
-        .px(px(16.0))
+        .px(px(spacing::LG))
         .justify_center()
         .items_center()
         .rounded(px(radius::MD))
@@ -31,7 +31,7 @@ pub(crate) fn trigger(label: impl IntoReactive<SharedString>, open: Option<Signa
         })
         .child(
             text(label)
-                .text_size(px(14.0))
+                .text_size(px(font::LABEL.size))
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(paint(PRIMARY_FOREGROUND)),
         )
@@ -87,7 +87,7 @@ impl Popup {
                         })
                         .align(Align::Start)
                         .offset(px(6.0))
-                        .margin(px(8.0))
+                        .margin(px(spacing::SM))
                         .on_press_outside(move |_: &Point<Points>| outside())
                         .on_cancel(move || self.close.close())
                         .child(

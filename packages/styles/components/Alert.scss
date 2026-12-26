@@ -10,8 +10,8 @@
   > svg {
     stroke-width: var(--p-icon-stroke);
     flex: none;
-    width: 20px;
-    height: 20px;
+    width: var(--p-icon-md);
+    height: var(--p-icon-md);
   }
 
   @each $type in info, success, warning, danger {

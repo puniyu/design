@@ -37,7 +37,7 @@ class _FeedbackPainter extends CustomPainter {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
+      ..strokeWidth = SakuraIcon.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     if (status != PFeedbackStatus.warning)
@@ -99,23 +99,22 @@ class PAlert extends StatelessWidget {
           ? SemanticsRole.alert
           : SemanticsRole.status,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: SakuraSpacing.lg,
+          vertical: SakuraSpacing.md,
+        ),
         decoration: BoxDecoration(
           color: type.background(c),
           borderRadius: Sakura.radius,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          spacing: SakuraSpacing.sm,
           children: [
             type.icon(color, 20),
             Flexible(
               child: DefaultTextStyle(
-                style: Sakura.textStyle(
-                  context,
-                  size: 14,
-                  height: 1.5,
-                ).copyWith(color: color, fontWeight: FontWeight.w400),
+                style: SakuraTypography.body.of(context).copyWith(color: color),
                 child: child,
               ),
             ),

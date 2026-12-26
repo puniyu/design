@@ -12,7 +12,9 @@ const { request, multiple, accept, maxSize, disabled } = defineProps<{
   disabled?: boolean
 }>()
 
-type Problem = { key: string; params: Record<string, string | number> }
+type Problem =
+  | ['upload.format', { name: string; accept: string }]
+  | ['upload.size', { name: string; size: number }]
 
 type Entry = {
   file: File
@@ -40,9 +42,9 @@ function selectFiles() {
       if (rule.endsWith('/*')) return type.startsWith(rule.slice(0, -1))
       return type === rule
     })) {
-      errors.value.push({ key: 'upload.format', params: { name: file.name, accept: accept ?? '' } })
+      errors.value.push(['upload.format', { name: file.name, accept: accept ?? '' }])
     } else if (maxSize !== undefined && file.size > maxSize) {
-      errors.value.push({ key: 'upload.size', params: { name: file.name, size: maxSize } })
+      errors.value.push(['upload.size', { name: file.name, size: maxSize }])
     } else {
       if (!multiple) {
         for (const entry of entries.value) entry.controller?.abort()
@@ -84,10 +86,13 @@ function remove(index: number) {
 
 function cancel(entry: Entry) {
   if (disabled || !entry.controller) return
+  const previous = document.activeElement
   entry.controller.abort()
   delete entry.controller
   entry.status = 'upload.cancelled'
-  nextTick(() => choose.value?.$el.focus())
+  nextTick(() => {
+    if (document.activeElement === previous || document.activeElement === document.body) choose.value?.$el.focus()
+  })
 }
 
 onBeforeUnmount(() => {
@@ -107,7 +112,7 @@ onBeforeUnmount(() => {
       @click="picker?.click()"
     >{{ t('upload.choose') }}</PButton>
     <div :id="errorId" role="alert">
-      <div v-for="(error, index) in errors" :key="index" class="p-upload__error">{{ t(error.key, error.params) }}</div>
+      <div v-for="(error, index) in errors" :key="index" class="p-upload__error">{{ t(...error) }}</div>
     </div>
     <ul :aria-label="t('upload.selected')" aria-live="polite" aria-relevant="all">
       <li v-for="(entry, index) in entries" :key="entry.id">

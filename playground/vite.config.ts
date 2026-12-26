@@ -3,19 +3,10 @@ import { transformWithOxc } from 'vite'
 import { parse } from 'vue/compiler-sfc'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite-plus'
+import { extractSource } from './src/i18n/snippets'
 import { apiPlugin } from './src/components/Playground/api/plugin'
 
 const exampleFile = /\/src\/examples\/[^/]+\.vue$/
-
-function extractSource(raw: string): { example: string, source: string } {
-  let source = raw.replaceAll('\r\n', '\n').trim()
-  const metadata = /^<script(?![^>]*\bsetup\b)[^>]*>[\s\S]*?^<\/script>\s*/m
-  source = source.replace(metadata, '').replace(/^<example\b[^>]*>[\s\S]*?^<\/example>\s*/gm, '').trim()
-  const start = source.indexOf('<template>') + '<template>'.length
-  const end = source.lastIndexOf('</template>')
-  const example = source.slice(start, end).replace(/^  /gm, '').trim()
-  return { example, source }
-}
 
 export default defineConfig({
   base: './',
@@ -40,7 +31,7 @@ export default defineConfig({
         const raw = await readFile(id, 'utf8')
         const { descriptor } = parse(raw, { filename: id })
         if (/\bcustom\s*:\s*true\b/.test(descriptor.script?.content ?? '')) return
-        return code + '\nexport const snippets = ' + JSON.stringify(extractSource(raw))
+        return code + '\nexport const snippets = ' + JSON.stringify(extractSource(descriptor))
       },
       handleHotUpdate({ file, server, modules }) {
         if (!exampleFile.test(file)) return

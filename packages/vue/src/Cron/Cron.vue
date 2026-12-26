@@ -29,6 +29,7 @@ const description = computed(() => describeCron(model.value, format.value, preci
 const composing = ref(false)
 const locked = computed(() => disabled || readonly || composing.value)
 const draft = ref<Draft>()
+const selected = computed(() => new Set(draft.value?.selected))
 const result = computed(() => draft.value && preview(model.value, draft.value, t))
 const panel = useTemplateRef('panel')
 const visible = ref(false)
@@ -128,8 +129,8 @@ function apply() {
           </label>
         </div>
         <div v-if="draft.mode === 'cron.multiple'" class="p-cron-row" role="group" :aria-label="t('cron.multiLabel', { name: t(draft.field.name) })">
-          <PButton v-for="n in draft.values" :key="n" :size :variant="draft.selected.includes(n) ? 'primary' : 'secondary'"
-            :aria-pressed="draft.selected.includes(n)" @click="draft.selected = toggleValue(draft.selected, n)">
+          <PButton v-for="n in draft.values" :key="n" :size :variant="selected.has(n) ? 'primary' : 'secondary'"
+            :aria-pressed="selected.has(n)" @click="draft.selected = toggleValue(draft.selected, n)">
             {{ optionLabel(draft.field, n, t) }}
           </PButton>
         </div>

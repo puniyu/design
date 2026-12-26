@@ -1,28 +1,28 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '导航菜单', group: '导航', order: 193 } satisfies PlaygroundMeta
+export const meta = { title: 'menu.title', group: 'group.navigation', order: 193 } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
-import { demo } from '@/locale'
+import { demo, demoId } from '@/locale'
 import { ref } from 'vue'
 import { PMenu } from '@puniyu/design/vue'
 
-const page = ref('草稿')
+const page = ref(demoId('menu.drafts'))
 const items = [
-  { get label() { return demo('概览') }, value: '概览' },
-  { get label() { return demo('文章') }, value: '文章', children: [
-    { get label() { return demo('草稿') }, value: '草稿' },
-    { get label() { return demo('已发布') }, value: '已发布' },
+  { get label() { return demo('menu.overview') }, value: demoId('menu.overview') },
+  { get label() { return demo('menu.articles') }, value: demoId('menu.articles'), children: [
+    { get label() { return demo('menu.drafts') }, value: demoId('menu.drafts') },
+    { get label() { return demo('menu.published') }, value: demoId('menu.published') },
   ] },
-  { get label() { return demo('团队设置') }, value: '团队设置', disabled: true },
+  { get label() { return demo('menu.teamSettings') }, value: demoId('menu.teamSettings'), disabled: true },
 ]
 </script>
 
 <template>
-  <PMenu v-model="page" :items :label="demo('工作区')" />
-  <span aria-live="polite">{{ demo('当前页面为') }} {{ demo(page) }}</span>
+  <PMenu v-model="page" :items :label="demo('menu.workspace')" />
+  <span aria-live="polite">{{ demo('menu.currentPage') }} {{ demo(page) }}</span>
 </template>
 
 <example framework="react">
@@ -30,18 +30,18 @@ import { useState } from 'react'
 import { PMenu } from '@puniyu/design/react'
 
 export default function Example() {
-  const [page, setPage] = useState('草稿')
+  const [page, setPage] = useState('%%js:menu.drafts%%')
   return (
     <>
-      <PMenu value={page} onValueChange={setPage} label="工作区" items={[
-        { label: '概览', value: '概览' },
-        { label: '文章', value: '文章', children: [
-          { label: '草稿', value: '草稿' },
-          { label: '已发布', value: '已发布' },
+      <PMenu value={page} onValueChange={setPage} label="%%markup:menu.workspace%%" items={[
+        { label: '%%js:menu.overview%%', value: '%%js:menu.overview%%' },
+        { label: '%%js:menu.articles%%', value: '%%js:menu.articles%%', children: [
+          { label: '%%js:menu.drafts%%', value: '%%js:menu.drafts%%' },
+          { label: '%%js:menu.published%%', value: '%%js:menu.published%%' },
         ] },
-        { label: '团队设置', value: '团队设置', disabled: true },
+        { label: '%%js:menu.teamSettings%%', value: '%%js:menu.teamSettings%%', disabled: true },
       ]} />
-      <span aria-live="polite">当前页面为{page}</span>
+      <span aria-live="polite">%%markup:menu.currentPage%%{page}</span>
     </>
   )
 }
@@ -51,36 +51,36 @@ export default function Example() {
 use puniyu_design::{TreeNode, menu};
 
 {
-    let page = signal("草稿");
+    let page = signal("%%rust:menu.drafts%%");
     view().gap(px(12.0))
         .child(menu(page, [
-            TreeNode::new("概览", "概览"),
-            TreeNode::new("文章", "文章").children([
-                TreeNode::new("草稿", "草稿"), TreeNode::new("已发布", "已发布"),
+            TreeNode::new("%%rust:menu.overview%%", "%%rust:menu.overview%%"),
+            TreeNode::new("%%rust:menu.articles%%", "%%rust:menu.articles%%").children([
+                TreeNode::new("%%rust:menu.drafts%%", "%%rust:menu.drafts%%"), TreeNode::new("%%rust:menu.published%%", "%%rust:menu.published%%"),
             ]),
-            TreeNode::new("团队设置", "团队设置").disabled(true),
-        ]).label("工作区"))
-        .child(view().role(AccessibilityRole::Status).child(text(move || format!("当前页面为{}", page.get()))))
+            TreeNode::new("%%rust:menu.teamSettings%%", "%%rust:menu.teamSettings%%").disabled(true),
+        ]).label("%%rust:menu.workspace%%"))
+        .child(view().role(AccessibilityRole::Status).child(text(move || format!("%%format:menu.currentPage%%{}", page.get()))))
 }
 </example>
 
 <example framework="flutter">
-String page = '草稿';
+String page = '%%dart:menu.drafts%%';
 // ---
 Column(mainAxisSize: MainAxisSize.min, children: [
   PMenu<String>(
-    label: '工作区',
+    label: '%%dart:menu.workspace%%',
     value: page,
     onChanged: (value) => setState(() => page = value),
     items: const [
-      PMenuItem(label: '概览', value: '概览'),
-      PMenuItem(label: '文章', value: '文章', children: [
-        PMenuItem(label: '草稿', value: '草稿'),
-        PMenuItem(label: '已发布', value: '已发布'),
+      PMenuItem(label: '%%dart:menu.overview%%', value: '%%dart:menu.overview%%'),
+      PMenuItem(label: '%%dart:menu.articles%%', value: '%%dart:menu.articles%%', children: [
+        PMenuItem(label: '%%dart:menu.drafts%%', value: '%%dart:menu.drafts%%'),
+        PMenuItem(label: '%%dart:menu.published%%', value: '%%dart:menu.published%%'),
       ]),
-      PMenuItem(label: '团队设置', value: '团队设置', disabled: true),
+      PMenuItem(label: '%%dart:menu.teamSettings%%', value: '%%dart:menu.teamSettings%%', disabled: true),
     ],
   ),
-  Semantics(liveRegion: true, child: Text('当前页面为$page')),
+  Semantics(liveRegion: true, child: Text('%%dart:menu.currentPage%%$page')),
 ])
 </example>

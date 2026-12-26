@@ -15,10 +15,11 @@ const sorted = computed(() => {
   const order = sort.value
   if (!order || !columns.some(column => column.key === order.key && column.sortable)) return rows
   const sign = order.direction === 'ascending' ? 1 : -1
+  const { compare } = new Intl.Collator(locale.value)
   return [...rows].sort((a, b) => {
     const x = a[order.key]
     const y = b[order.key]
-    return sign * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), locale.value))
+    return sign * (typeof x === 'number' && typeof y === 'number' ? x - y : compare(String(x), String(y)))
   })
 })
 

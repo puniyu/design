@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
-import { normalizeLocale, translate, type Locale } from '../../i18n/src'
+import { normalizeLocale, translate, type Translate, type Locale } from '../../i18n/src'
 
 const LocaleContext = createContext<Locale>('zh-CN')
 
@@ -10,7 +10,7 @@ export function I18nProvider({ locale, children }: { locale: string; children?: 
 export function useI18n() {
   const locale = useContext(LocaleContext)
   return useMemo(() => {
-    const t = (key: string, params?: Record<string, string | number>) =>
+    const t: Translate = (key: string, params?: Record<string, string | number>) =>
       translate(locale, key, params)
     return { t, locale }
   }, [locale])

@@ -92,7 +92,7 @@ class NavigationButton extends StatelessWidget {
     this.expanded,
     this.finished = false,
     this.secondary = false,
-    this.padding = const EdgeInsets.symmetric(horizontal: 8),
+    this.padding = const EdgeInsets.symmetric(horizontal: SakuraSpacing.sm),
     this.height,
     this.link = false,
     this.tab = false,
@@ -144,15 +144,22 @@ class NavigationButton extends StatelessWidget {
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           textStyle: WidgetStatePropertyAll(
             TextStyle(
-              fontSize: 14,
-              height: 1.5,
-              fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+              fontSize: SakuraTypography.body.size,
+              height: SakuraTypography.body.height,
+              fontWeight: active
+                  ? FontWeight.w600
+                  : SakuraTypography.body.weight,
             ),
           ),
           shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(SakuraRadius.sm),
+            ),
           ),
-          backgroundBuilder: buttonFocusBuilder(c.focus, radius: 6),
+          backgroundBuilder: buttonFocusBuilder(
+            c.focus,
+            radius: SakuraRadius.sm,
+          ),
           backgroundColor: WidgetStateProperty.resolveWith((s) {
             if (onPressed == null) return c.disabledBackground;
             if (active || finished) {
@@ -168,8 +175,8 @@ class NavigationButton extends StatelessWidget {
             return Colors.transparent;
           }),
           animationDuration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 120),
+              ? SakuraMotion.instant
+              : SakuraMotion.fast,
         ),
         child: tab && active
             ? DecoratedBox(

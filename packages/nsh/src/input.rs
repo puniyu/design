@@ -4,7 +4,7 @@ use crate::{
     button::icon_control,
     i18n::{t, tr},
     paint,
-    styles::{color::*, font, radius},
+    styles::{color::*, font, radius, spacing},
 };
 use nsh_core::{AccessibilityState, prelude::*};
 pub use number::{InputNumber, input_number};
@@ -174,7 +174,7 @@ impl Input {
             .accessibility_described_by(self.description)
             .w_full()
             .h(move || px(self.size.height() + self.rows.map_or(0., |n| (n - 1) as f32 * 20.)))
-            .px(px(12.))
+            .px(px(spacing::MD))
             .rounded(px(radius::MD))
             .text_size(px(font::LABEL_SIZE))
             .text_color(move || {
@@ -235,7 +235,7 @@ impl Input {
             })
         };
         node = if trailing_button {
-            node.pr(move || px(self.size.height() + 4.))
+            node.pr(move || px(self.size.height() + spacing::XS))
                 .group_hover(hover)
         } else {
             node.hover(hover)

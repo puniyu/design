@@ -22,7 +22,7 @@ export function PFormItem({ name, label, required = false, help, error, validato
   const { t } = useI18n()
   const registry = useContext(FormContext)
   const id = useId()
-  const [message, setMessage] = useState<string | { key: string }>('')
+  const [message, setMessage] = useState<string | { key: 'form.required' | 'form.failed' }>('')
   const revision = useRef(0)
   const pending = useRef<{ value: string, promise: Promise<boolean> } | null>(null)
   const latest = useRef(validator)
@@ -50,7 +50,7 @@ export function PFormItem({ name, label, required = false, help, error, validato
         return true
       }
       if (error) return false
-      let result
+      let result: typeof message | void
       try {
         result = required && !value.trim() ? { key: 'form.required' } : await latest.current?.(value)
       } catch {
@@ -83,7 +83,7 @@ export function PFormItem({ name, label, required = false, help, error, validato
       if (registry) registry.version++
     }
   }, [registry, label])
-  const invalid = error || (typeof message === 'string' ? message : t(message.key, { label }))
+  const invalid = error || (typeof message === 'string' ? message : message.key === 'form.required' ? t(message.key, { label }) : t(message.key))
   const description = invalid || help ? `${id}-description` : undefined
   return <div className="p-form-item" onBlur={validate} onChange={() => { clear(); void validate() }}>
     <label htmlFor={id}>{label}{required && <span aria-hidden="true"> *</span>}</label>

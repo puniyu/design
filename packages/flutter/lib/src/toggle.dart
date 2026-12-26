@@ -140,21 +140,25 @@ class ToggleVisual extends StatelessWidget {
         : c.borderControl;
     final radius = BorderRadius.circular(
       segmented
-          ? 8
+          ? SakuraRadius.md
           : radio || isSwitch
           ? d
-          : 4,
+          : SakuraRadius.xs,
     );
     final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 120);
+        ? SakuraMotion.instant
+        : SakuraMotion.fast;
     final height = size.heightOf(context);
     final text = Text(
       label,
-      style: Sakura.textStyle(context, size: 14, height: 1.4).copyWith(
-        color: disabled || segmented && selected ? fg : c.foreground,
-        fontWeight: segmented && selected ? FontWeight.w700 : FontWeight.w500,
-      ),
+      style: SakuraTypography.label
+          .of(context)
+          .copyWith(
+            color: disabled || segmented && selected ? fg : c.foreground,
+            fontWeight: segmented && selected
+                ? FontWeight.w700
+                : SakuraTypography.labelWeight,
+          ),
     );
     Widget frame(Widget child) => AnimatedContainer(
       duration: duration,
@@ -183,7 +187,7 @@ class ToggleVisual extends StatelessWidget {
     );
     final constraints = BoxConstraints(
       minHeight: height,
-      minWidth: height >= 44 ? 44 : 0,
+      minWidth: height >= SakuraSize.touch ? SakuraSize.touch : 0,
     );
     if (segmented)
       return frame(
@@ -244,7 +248,7 @@ class ToggleVisual extends StatelessWidget {
         children: [
           indicator,
           if (label.isNotEmpty) ...[
-            const SizedBox(width: 8),
+            const SizedBox(width: SakuraSpacing.sm),
             Flexible(child: text),
           ],
         ],

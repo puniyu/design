@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n'
-import { useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { useMemo, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { type Field, classes } from '../controlProps'
 import { useFloating } from '../overlay/useFloating'
 
@@ -15,7 +15,10 @@ export function PAutocomplete({ options, value, onValueChange, size = 'md', disa
   const id = useId()
   const [active, setActive] = useState(-1)
   const [open, setOpen] = useState(false)
-  const filtered = options.filter(item => item.toLowerCase().includes(value.toLowerCase()))
+  const filtered = useMemo(() => {
+    const text = value.toLowerCase()
+    return text ? options.filter(item => item.toLowerCase().includes(text)) : options
+  }, [options, value])
   const visible = open && !!filtered.length
   useImperativeHandle(ref, () => trigger.current!, [])
   useFloating(trigger, panel, visible, setOpen)

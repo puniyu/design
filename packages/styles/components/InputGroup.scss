@@ -24,7 +24,7 @@
   > .p-input-addon {
     display: inline-flex;
     align-items: center;
-    padding-inline: 12px;
+    padding-inline: var(--p-spacing-md);
     color: var(--p-foreground-secondary);
     background: var(--p-surface-hover);
     &:has(> .p-button) { padding: 0; align-items: stretch; }

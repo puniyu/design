@@ -130,13 +130,11 @@ class PButton extends StatelessWidget {
           horizontal: icon
               ? 0
               : size == PSize.sm
-              ? 12
-              : 16,
+              ? SakuraSpacing.md
+              : SakuraSpacing.lg,
         ),
       ),
-      textStyle: WidgetStatePropertyAll(
-        Sakura.textStyle(context, size: 14, height: 1.4),
-      ),
+      textStyle: WidgetStatePropertyAll(SakuraTypography.label.of(context)),
       iconSize: WidgetStatePropertyAll(size.iconSize),
       iconColor: WidgetStatePropertyAll(fg),
       foregroundColor: WidgetStatePropertyAll(fg),
@@ -149,7 +147,7 @@ class PButton extends StatelessWidget {
       ),
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       splashFactory: NoSplash.splashFactory,
-      animationDuration: reduced ? Duration.zero : Sakura.fast,
+      animationDuration: reduced ? SakuraMotion.instant : Sakura.fast,
       backgroundBuilder: (context, states, content) => Stack(
         clipBehavior: Clip.none,
         children: [
@@ -169,7 +167,10 @@ class PButton extends StatelessWidget {
             ),
           content!,
           if (!off && states.contains(WidgetState.focused))
-            _buttonFocusRing(c.focus, radius: inset ? size.iconRadius : 8),
+            _buttonFocusRing(
+              c.focus,
+              radius: inset ? size.iconRadius : SakuraRadius.md,
+            ),
           if (busy)
             Positioned(
               left: 0,
@@ -183,7 +184,10 @@ class PButton extends StatelessWidget {
   }
 }
 
-ButtonLayerBuilder buttonFocusBuilder(Color color, {double radius = 8}) =>
+ButtonLayerBuilder buttonFocusBuilder(
+  Color color, {
+  double radius = SakuraRadius.md,
+}) =>
     (context, states, content) => focusFrame(
       color: color,
       radius: radius,

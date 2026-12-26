@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '表单项', group: '表单', order: 72 } satisfies PlaygroundMeta
+export const meta = { title: 'formItem.title', group: 'group.form', order: 72 } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -14,23 +14,23 @@ const available = ref('')
 const model = reactive({ username: '' })
 
 async function checkUsername(value: unknown) {
-  if (!/^[a-z]{3,16}$/.test(String(value))) return demo('请输入 3 到 16 个小写英文字母')
+  if (!/^[a-z]{3,16}$/.test(String(value))) return demo('formItem.enter3To16Lowercase')
   await new Promise(resolve => setTimeout(resolve, 400))
-  if (value === 'sakura') return demo('这个用户名已被使用，请换一个')
+  if (value === 'sakura') return demo('formItem.usernameTaken')
 }
 </script>
 
 <template>
   <PForm style="width: min(100%, 320px); min-width: 0" ref="form" :model @submit="available = model.username" @input="available = ''">
-    <PFormItem v-slot="{ field }" name="username" :label="demo('用户名')" required :validator="checkUsername"
-      :help="demo('输入 sakura 可查看用户名被占用时的提示。')">
+    <PFormItem v-slot="{ field }" name="username" :label="demo('formItem.username')" required :validator="checkUsername"
+      :help="demo('formItem.usernameHelp')">
       <PInput v-model="model.username" v-bind="field" autocomplete="username" />
     </PFormItem>
     <div style="display: flex; flex-wrap: wrap; gap: 8px">
-      <PButton type="submit">{{ demo('检查用户名') }}</PButton>
-      <PButton variant="secondary" @click="form?.clearValidate()">{{ demo('清除提示') }}</PButton>
+      <PButton type="submit">{{ demo('formItem.checkUsername') }}</PButton>
+      <PButton variant="secondary" @click="form?.clearValidate()">{{ demo('formItem.clearMessage') }}</PButton>
     </div>
-    <output v-if="available">{{ demo('用户名') }} {{ available }} {{ demo('可以使用') }}</output>
+    <output v-if="available">{{ demo('formItem.username') }} {{ available }} {{ demo('formItem.isAvailable') }}</output>
   </PForm>
 </template>
 
@@ -38,25 +38,25 @@ async function checkUsername(value: unknown) {
 final form = GlobalKey<PFormState>();
 String available = '';
 Future<String?> checkUsername(String value) async {
-  if (!RegExp(r'^[a-z]{3,16}$').hasMatch(value)) return '请输入 3 到 16 个小写英文字母';
+  if (!RegExp(r'^[a-z]{3,16}$').hasMatch(value)) return '%%dart:formItem.enter3To16Lowercase%%';
   await Future<void>.delayed(const Duration(milliseconds: 400));
-  return value == 'sakura' ? '这个用户名已被使用，请换一个' : null;
+  return value == 'sakura' ? '%%dart:formItem.usernameTaken%%' : null;
 }
 // ---
 SizedBox(width: 320, child: PForm(
   key: form,
   onSubmit: (data) => setState(() => available = data['username']!),
   children: [
-    PFormItem(name: 'username', label: '用户名', required: true,
-      help: '输入 sakura 可查看用户名被占用时的提示。', validator: checkUsername,
+    PFormItem(name: 'username', label: '%%dart:formItem.username%%', required: true,
+      help: '%%dart:formItem.enter%% sakura %%dart:formItem.usernameHelpSuffix%%', validator: checkUsername,
       child: PInput(autofillHints: const ['username'],
         onChanged: (_) => setState(() => available = ''))),
     Wrap(spacing: 8, runSpacing: 8, children: [
-      PButton(onPressed: () => form.currentState!.submit(), child: const Text('检查用户名')),
+      PButton(onPressed: () => form.currentState!.submit(), child: const Text('%%dart:formItem.checkUsername%%')),
       PButton(variant: PButtonVariant.secondary,
-        onPressed: () => form.currentState!.clearValidate(), child: const Text('清除提示')),
+        onPressed: () => form.currentState!.clearValidate(), child: const Text('%%dart:formItem.clearMessage%%')),
     ]),
-    if (available.isNotEmpty) Text('用户名 $available 可以使用'),
+    if (available.isNotEmpty) Text('%%dart:formItem.username%% $available %%dart:formItem.isAvailable%%'),
   ],
 ))
 </example>
@@ -72,19 +72,19 @@ use puniyu_design::{form, form_item, input};
     });
     view().w_full().max_w(px(320.)).gap(px(8.))
         .child(form()
-            .item(form_item("用户名", field).required(true)
-                .help("输入 sakura 可查看用户名被占用时的提示。")
+            .item(form_item("%%rust:formItem.username%%", field).required(true)
+                .help("%%rust:formItem.enter%% sakura %%rust:formItem.usernameHelpSuffix%%")
                 .validator(|value| async move {
                     if !(3..=16).contains(&value.len()) || !value.bytes().all(|c| c.is_ascii_lowercase()) {
-                        return Some("请输入 3 到 16 个小写英文字母".to_string());
+                        return Some("%%rust:formItem.enter3To16Lowercase%%".to_string());
                     }
                     timer(std::time::Duration::from_millis(400)).await;
-                    (value == "sakura").then(|| "这个用户名已被使用，请换一个".to_string())
+                    (value == "sakura").then(|| "%%rust:formItem.usernameTaken%%".to_string())
                 }))
             .clear_validate_button()
             .on_submit(move || available.set(username.get())))
         .child(when(move || !available.get().is_empty(), move || {
-            text(move || format!("用户名 {} 可以使用", available.get()))
+            text(move || format!("%%format:formItem.username%% {} %%format:formItem.isAvailable%%", available.get()))
         }))
 }
 </example>
@@ -94,9 +94,9 @@ import { useState } from 'react'
 import { PButton, PForm, PFormItem, PInput } from '@puniyu/design/react'
 
 async function checkUsername(value: string) {
-  if (!/^[a-z]{3,16}$/.test(value)) return '请输入 3 到 16 个小写英文字母'
+  if (!/^[a-z]{3,16}$/.test(value)) return '%%js:formItem.enter3To16Lowercase%%'
   await new Promise(resolve => setTimeout(resolve, 400))
-  if (value === 'sakura') return '这个用户名已被使用，请换一个'
+  if (value === 'sakura') return '%%js:formItem.usernameTaken%%'
 }
 
 export default function Example() {
@@ -104,16 +104,16 @@ export default function Example() {
   const [available, setAvailable] = useState('')
   return <PForm style={{ width: 'min(100%, 320px)', minWidth: 0 }}
     onSubmit={() => setAvailable(username)} onInput={() => setAvailable('')}>
-    <PFormItem name="username" label="用户名" required validator={checkUsername}
-      help="输入 sakura 可查看用户名被占用时的提示。">
+    <PFormItem name="username" label="%%markup:formItem.username%%" required validator={checkUsername}
+      help="%%markup:formItem.enter%% sakura %%markup:formItem.usernameHelpSuffix%%">
       {field => <PInput {...field} autoComplete="username" value={username}
         onChange={event => setUsername(event.currentTarget.value)} />}
     </PFormItem>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-      <PButton type="submit">检查用户名</PButton>
-      <PButton type="reset" variant="secondary">清除提示</PButton>
+      <PButton type="submit">%%markup:formItem.checkUsername%%</PButton>
+      <PButton type="reset" variant="secondary">%%markup:formItem.clearMessage%%</PButton>
     </div>
-    {available && <output>用户名 {available} 可以使用</output>}
+    {available && <output>%%markup:formItem.username%% {available} %%markup:formItem.isAvailable%%</output>}
   </PForm>
 }
 </example>

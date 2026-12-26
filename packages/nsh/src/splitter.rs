@@ -71,23 +71,18 @@ impl IntoElement for Splitter {
         };
         let length = signal(0.);
         let drag = signal(None::<(u32, f32, i32)>);
-        let thickness = || {
-            if crate::Size::Md.height() == size::LG {
-                44.
-            } else {
-                28.
-            }
-        };
-        let mut root = view()
-            .w_full()
-            .min_h(px(44.))
-            .on_layout(move |b: &Bounds<Points>| {
-                length.set(if vertical {
-                    b.size.height.0
-                } else {
-                    b.size.width.0
-                })
-            });
+        let thickness = || crate::Size::Sm.height();
+        let mut root =
+            view()
+                .w_full()
+                .min_h(px(size::TOUCH))
+                .on_layout(move |b: &Bounds<Points>| {
+                    length.set(if vertical {
+                        b.size.height.0
+                    } else {
+                        b.size.width.0
+                    })
+                });
         let mut handle = view()
             .role(AccessibilityRole::Adjustable)
             .label(label)
@@ -156,7 +151,7 @@ impl IntoElement for Splitter {
         }
         let bar = view()
             .bg(paint(FOREGROUND_SECONDARY))
-            .rounded(px(4.))
+            .rounded(px(radius::XS))
             .w(px(if vertical { 32. } else { 4. }))
             .h(px(if vertical { 4. } else { 32. }));
         let pane = |child: AnyElement, first: bool| {

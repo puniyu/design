@@ -16,7 +16,10 @@ const panel = useTemplateRef<HTMLElement>('panel')
 const id = useId()
 const active = ref(-1)
 const open = ref(false)
-const filtered = computed(() => options.filter(item => item.toLowerCase().includes(model.value.toLowerCase())))
+const filtered = computed(() => {
+  const text = model.value.toLowerCase()
+  return text ? options.filter(item => item.toLowerCase().includes(text)) : options.slice()
+})
 useFloating(trigger, panel, open)
 watch(() => disabled, () => { open.value = false })
 watch([filtered, open], () => { active.value = -1 }, { flush: 'sync' })
@@ -59,6 +62,7 @@ defineExpose({ focus: () => trigger.value?.focus() })
       @click="open = true" @input="onInput" @blur="open = false" @keydown="keydown" />
     <span v-if="open && filtered.length" :id="id" ref="panel" class="p-select-panel" role="listbox" v-bind="{ popover: 'manual' }" @mousedown.prevent @click.prevent>
       <span v-for="(item, index) in filtered" :id="id + '-' + index" :key="index" role="option"
+        v-memo="[item, item === model, index === active]"
         :aria-selected="item === model" :data-active="index === active" @click="choose(item)">{{ item }}</span>
     </span>
   </span>

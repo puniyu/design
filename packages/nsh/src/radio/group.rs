@@ -5,6 +5,7 @@ use crate::{
     toggle::Kind,
 };
 use nsh_core::prelude::*;
+use puniyu_styles::spacing;
 use std::rc::Rc;
 pub fn radio_group<T: Clone + PartialEq + 'static>(
     label: impl Into<String>,
@@ -31,11 +32,11 @@ pub(crate) fn group<T: Clone + PartialEq + 'static>(
             .label(label)
             .flex_row()
             .flex_wrap()
-            .gap(px(16.));
+            .gap(px(spacing::LG));
         if kind == Kind::Segment {
             group = group
-                .p(px(4.))
-                .gap(px(4.))
+                .p(px(spacing::XS))
+                .gap(px(spacing::XS))
                 .rounded(px(radius::MD))
                 .bg(paint(SURFACE_MUTED))
         }

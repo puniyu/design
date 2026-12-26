@@ -1,3 +1,4 @@
+use puniyu_styles::spacing;
 mod item;
 mod validation;
 
@@ -60,7 +61,7 @@ impl IntoElement for Form {
             .role(AccessibilityRole::Group)
             .w_full()
             .max_w(px(320.))
-            .gap(px(12.));
+            .gap(px(spacing::MD));
         for mut item in items {
             let send = submit.clone();
             if item.field.rows.is_none() {
@@ -74,7 +75,7 @@ impl IntoElement for Form {
             }
             node = node.child(item)
         }
-        let mut actions = view().flex_row().flex_wrap().gap(px(8.)).child(
+        let mut actions = view().flex_row().flex_wrap().gap(px(spacing::SM)).child(
             localized_button("common.submit")
                 .loading(busy)
                 .on_press(move || submit()),

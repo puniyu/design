@@ -26,6 +26,7 @@ impl<T> ChoiceOption<T> {
 pub(super) struct Entry<T> {
     pub(super) value: T,
     pub(super) label: String,
+    lowercase: std::cell::OnceCell<String>,
     pub(super) disabled: bool,
     pub(super) parent: Option<usize>,
     pub(super) branch: bool,
@@ -42,6 +43,7 @@ pub(super) fn flatten<T>(
         rows.push(Entry {
             value: item.value,
             label: item.label,
+            lowercase: Default::default(),
             disabled: item.disabled,
             parent,
             branch: !item.children.is_empty(),
@@ -59,7 +61,11 @@ pub(super) fn visible_rows<T>(rows: &[Entry<T>], filter: &str, expanded: &[usize
     let mut result = vec![];
     for (i, row) in rows.iter().enumerate() {
         let visible = row.parent.is_none_or(|parent| branches[parent])
-            && row.label.to_lowercase().contains(filter);
+            && (filter.is_empty()
+                || row
+                    .lowercase
+                    .get_or_init(|| row.label.to_lowercase())
+                    .contains(filter));
         branches[i] &= visible;
         if visible {
             result.push(i)

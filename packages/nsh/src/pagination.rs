@@ -3,6 +3,7 @@ use crate::navigation::control;
 use crate::{paint, styles::color::*};
 use nsh_core::AccessibilityCurrent as Current;
 use nsh_core::prelude::*;
+use puniyu_styles::spacing;
 
 pub struct Pagination {
     value: Signal<usize>,
@@ -49,8 +50,8 @@ impl IntoElement for Pagination {
         let mut row = view()
             .flex_row()
             .flex_wrap()
-            .gap(px(4.))
-            .p(px(4.))
+            .gap(px(spacing::XS))
+            .p(px(spacing::XS))
             .role(AccessibilityRole::Navigation)
             .label(self.label);
         for index in 0usize..7 {

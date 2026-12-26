@@ -5,6 +5,8 @@ use crate::{
 };
 use nsh_core::prelude::*;
 use puniyu_styles::color::FOREGROUND;
+use puniyu_styles::font;
+use puniyu_styles::spacing;
 pub struct ResultPanel {
     status: FeedbackStatus,
     title: String,
@@ -42,17 +44,17 @@ impl IntoElement for ResultPanel {
             .child(
                 text(self.title)
                     .role(AccessibilityRole::Header)
-                    .mt(px(12.))
-                    .mb(px(4.))
+                    .mt(px(spacing::MD))
+                    .mb(px(spacing::XS))
                     .text_color(paint(FOREGROUND))
-                    .text_size(px(20.))
-                    .line_height(px(28.))
+                    .text_size(px(font::SECTION.size))
+                    .line_height(px(font::SECTION.size * font::SECTION.line_height))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_center(),
             );
         if let Some(message) = self.message {
             status = status.child(text(message).text_center());
         }
-        with_actions(centered().child(status), self.actions, 16.).into_element()
+        with_actions(centered().child(status), self.actions, spacing::LG).into_element()
     }
 }

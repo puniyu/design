@@ -12,22 +12,11 @@ const dictionaries: Record<string, typeof zhCN> = {
   'ja-JP': jaJP,
 }
 
-const phrases = new RegExp('(?<![一-龥])(?:' + Object.keys(zhCN).sort((a, b) => b.length - a.length)
-  .map(key => key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![一-龥])', 'g')
+export type DemoKey = keyof typeof zhCN
 
-export function translateDemo(text: string, locale: string): string {
+export function translateDemo(key: string, locale: string): string {
   const dictionary = dictionaries[locale]
-  if (!dictionary) return text
-  return text.replace(phrases, key => dictionary[key as keyof typeof zhCN] ?? key)
-}
-
-export function translateDemoCode(source: string, locale: string): string {
-  const code = source.replace(/^import \{ demo \} from '@\/locale'\n/gm, '')
-    .replace(/\{\{ demo\('([^']*)'\) \}\}/g, '$1')
-    .replace(/:([\w-]+)="demo\('([^']*)'\)"/g, '$1="$2"')
-    .replace(/\bdemo\(String\((\w+)\)\)/g, 'String($1)')
-    .replace(/\bdemo\(([^()]+)\)/g, '$1')
-  return translateDemo(code.replace(/第 ([^<>\n]{1,24}) (页|章)/g, '第$2前缀 $1 $2'), locale)
+  return dictionary && Object.hasOwn(dictionary, key) ? dictionary[key as DemoKey] : key
 }
 
 export function useDemoDefault<T extends object, K extends keyof T>(state: Ref<T>, key: K, sample: () => T[K]) {

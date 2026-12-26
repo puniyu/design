@@ -12,7 +12,7 @@ export function PText({ variant = 'body', lines = 0, copyable = false, children,
   const content = useRef<HTMLElement>(null)
   const [expandedLines, expand] = useState(0)
   const expanded = lines > 0 && expandedLines === lines
-  const [feedback, setFeedback] = useState('')
+  const [feedback, setFeedback] = useState<'' | 'display.copying' | 'common.copied' | 'common.copyFailed'>('')
   const Tag = variant === 'code' ? 'code' : 'span'
   async function copy() {
     if (feedback === 'display.copying') return

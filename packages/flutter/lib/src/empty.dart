@@ -11,17 +11,19 @@ class PEmpty extends StatelessWidget {
   final Widget? child, action;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+    padding: const EdgeInsets.symmetric(
+      horizontal: SakuraSpacing.lg,
+      vertical: SakuraSpacing.xl,
+    ),
     child: Column(
       mainAxisSize: MainAxisSize.min,
-      spacing: 12,
+      spacing: SakuraSpacing.md,
       children: [
         DefaultTextStyle(
           textAlign: TextAlign.center,
-          style: Sakura.textStyle(context, size: 14, height: 1.5).copyWith(
-            color: Sakura.of(context).foregroundSecondary,
-            fontWeight: FontWeight.w400,
-          ),
+          style: SakuraTypography.body
+              .of(context)
+              .copyWith(color: Sakura.of(context).foregroundSecondary),
           child:
               child ??
               Text(

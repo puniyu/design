@@ -1,6 +1,7 @@
 use crate::feedback::{centered, with_actions};
 use crate::i18n::t;
 use nsh_core::prelude::*;
+use puniyu_styles::spacing;
 pub struct Empty {
     message: Option<String>,
     actions: Vec<AnyElement>,
@@ -29,7 +30,7 @@ impl IntoElement for Empty {
                     .text_center(),
             ),
             self.actions,
-            12.,
+            spacing::MD,
         )
         .into_element()
     }

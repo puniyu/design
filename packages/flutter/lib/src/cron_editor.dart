@@ -115,17 +115,17 @@ class _CronEditorState extends State<_CronEditor> {
         keyboardType: TextInputType.number,
         style: Sakura.textStyle(
           context,
-          size: 14,
-          height: 1.5,
+          size: SakuraTypography.body.size,
+          height: SakuraTypography.body.height,
         ).copyWith(color: c.foreground),
         decoration: InputDecoration(
           labelText: label,
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: Sakura.radius,
             borderSide: BorderSide(color: c.borderControl),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: Sakura.radius,
             borderSide: BorderSide(color: c.focus, width: 2),
           ),
         ),
@@ -140,8 +140,8 @@ class _CronEditorState extends State<_CronEditor> {
     final (name, min, max) = widget.field;
     final caption = Sakura.textStyle(
       context,
-      size: 12,
-      height: 1.5,
+      size: SakuraTypography.caption.size,
+      height: SakuraTypography.caption.height,
     ).copyWith(color: c.foregroundSecondary);
     return Focus(
       autofocus: true,
@@ -155,24 +155,24 @@ class _CronEditorState extends State<_CronEditor> {
       },
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(SakuraSpacing.md),
         decoration: BoxDecoration(
           color: c.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(SakuraRadius.lg),
           border: Border.all(color: c.border),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
+          spacing: SakuraSpacing.md,
           children: [
             Text(
               "${t('cron.edit', {'name': t(name)})} · $min–$max${name == 'cron.weekday' ? t('cron.sundayHint') : ''}",
               style: caption,
             ),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: SakuraSpacing.sm,
+              runSpacing: SakuraSpacing.sm,
               children: [
                 for (final mode in _Mode.values)
                   _choice(
@@ -192,8 +192,8 @@ class _CronEditorState extends State<_CronEditor> {
               ),
             if (_active.isNotEmpty)
               Wrap(
-                spacing: 8,
-                runSpacing: 12,
+                spacing: SakuraSpacing.sm,
+                runSpacing: SakuraSpacing.md,
                 children: [
                   if (_range || _mode == _Mode.single)
                     _number(_range ? t('cron.start') : t('cron.value'), _start),
@@ -203,8 +203,8 @@ class _CronEditorState extends State<_CronEditor> {
               ),
             if (_mode == _Mode.multiple)
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: SakuraSpacing.sm,
+                runSpacing: SakuraSpacing.sm,
                 children: [
                   for (var n = min; n <= max; n++)
                     _choice(
@@ -232,7 +232,7 @@ class _CronEditorState extends State<_CronEditor> {
                     : _PCronState._tokenError(context, widget.field, token);
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
+                  spacing: SakuraSpacing.sm,
                   children: [
                     Semantics(
                       liveRegion: true,
@@ -250,8 +250,8 @@ class _CronEditorState extends State<_CronEditor> {
                         ),
                       ),
                     Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                      spacing: SakuraSpacing.sm,
+                      runSpacing: SakuraSpacing.sm,
                       children: [
                         PButton(
                           onPressed: _mode == null || composing || error != null

@@ -1,26 +1,26 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '抽屉', group: '反馈', order: 151 } satisfies PlaygroundMeta
+export const meta = { title: 'drawer.title', group: 'group.feedback', order: 151 } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
-import { demo } from '@/locale'
+import { demo, demoId } from '@/locale'
 import { ref } from 'vue'
 import { PDrawer, PButton } from '@puniyu/design/vue'
 
 const open = ref(false)
-const sides = { left: '左侧', right: '右侧', top: '顶部', bottom: '底部' }
+const sides = { left: demoId('drawer.left'), right: demoId('drawer.right'), top: demoId('drawer.top'), bottom: demoId('drawer.bottom') }
 const side = ref<keyof typeof sides>('right')
 </script>
 
 <template>
   <PButton v-for="(label, direction) in sides" :key="direction" variant="secondary"
     @click="side = direction; open = true">{{ demo(label) }}</PButton>
-  <PDrawer v-model="open" :title="demo('文章详情')" :side>
-    <template #body>{{ demo('这篇文章已保存为草稿，仅自己可见。') }}</template>
+  <PDrawer v-model="open" :title="demo('drawer.articleDetails')" :side>
+    <template #body>{{ demo('drawer.privateDraft') }}</template>
     <template #footer="{ close }">
-      <PButton autofocus @click="close">{{ demo('知道了') }}</PButton>
+      <PButton autofocus @click="close">{{ demo('drawer.gotIt') }}</PButton>
     </template>
   </PDrawer>
 </template>
@@ -31,7 +31,7 @@ import { PButton, PDrawer } from '@puniyu/design/react'
 
 export default function Example() {
   const [open, setOpen] = useState(false)
-  const sides = { left: '左侧', right: '右侧', top: '顶部', bottom: '底部' }
+  const sides = { left: '%%js:drawer.left%%', right: '%%js:drawer.right%%', top: '%%js:drawer.top%%', bottom: '%%js:drawer.bottom%%' }
   const [side, setSide] = useState<keyof typeof sides>('right')
   return <>
     {(Object.keys(sides) as (keyof typeof sides)[]).map(direction => (
@@ -40,9 +40,9 @@ export default function Example() {
         setOpen(true)
       }}>{sides[direction]}</PButton>
     ))}
-    <PDrawer open={open} onOpenChange={setOpen} title="文章详情" side={side}
-      footer={close => <PButton ref={button => { if (button) button.autofocus = true }} onClick={close}>知道了</PButton>}>
-      这篇文章已保存为草稿，仅自己可见。
+    <PDrawer open={open} onOpenChange={setOpen} title="%%markup:drawer.articleDetails%%" side={side}
+      footer={close => <PButton ref={button => { if (button) button.autofocus = true }} onClick={close}>%%markup:drawer.gotIt%%</PButton>}>
+      %%markup:drawer.privateDraft%%
     </PDrawer>
   </>
 }
@@ -52,7 +52,7 @@ export default function Example() {
 bool open = false;
 void change(bool value) => setState(() => open = value);
 PDrawerSide side = PDrawerSide.right;
-static const sides = {PDrawerSide.left: '左侧', PDrawerSide.right: '右侧', PDrawerSide.top: '顶部', PDrawerSide.bottom: '底部'};
+static const sides = {PDrawerSide.left: '%%dart:drawer.left%%', PDrawerSide.right: '%%dart:drawer.right%%', PDrawerSide.top: '%%dart:drawer.top%%', PDrawerSide.bottom: '%%dart:drawer.bottom%%'};
 // ---
 Wrap(spacing: 8, runSpacing: 8, children: [
   for (final item in sides.entries)
@@ -60,9 +60,9 @@ Wrap(spacing: 8, runSpacing: 8, children: [
       side = item.key;
       change(true);
     }, child: Text(item.value)),
-  PDrawer(open: open, onOpenChange: change, title: '文章详情', side: side,
-    footer: (close) => PButton(onPressed: close, child: const Text('知道了')),
-    child: const Text('这篇文章已保存为草稿，仅自己可见。')),
+  PDrawer(open: open, onOpenChange: change, title: '%%dart:drawer.articleDetails%%', side: side,
+    footer: (close) => PButton(onPressed: close, child: const Text('%%dart:drawer.gotIt%%')),
+    child: const Text('%%dart:drawer.privateDraft%%')),
 ])
 </example>
 
@@ -72,15 +72,15 @@ use puniyu_design::{DrawerSide, Variant, button, drawer};
 {
     let mut row = view().flex_row().flex_wrap().gap(px(8.0));
     for (side, label) in [
-        (DrawerSide::Left, "左侧"), (DrawerSide::Right, "右侧"),
-        (DrawerSide::Top, "顶部"), (DrawerSide::Bottom, "底部"),
+        (DrawerSide::Left, "%%rust:drawer.left%%"), (DrawerSide::Right, "%%rust:drawer.right%%"),
+        (DrawerSide::Top, "%%rust:drawer.top%%"), (DrawerSide::Bottom, "%%rust:drawer.bottom%%"),
     ] {
         let open = signal(false);
         row = row
             .child(button(label).variant(Variant::Secondary).on_press(move || open.set(true)))
-            .child(drawer(open, "文章详情").side(side)
-                .body(|_| text("这篇文章已保存为草稿，仅自己可见。"))
-                .footer(|close| button("知道了").on_press(move || close.close())));
+            .child(drawer(open, "%%rust:drawer.articleDetails%%").side(side)
+                .body(|_| text("%%rust:drawer.privateDraft%%"))
+                .footer(|close| button("%%rust:drawer.gotIt%%").on_press(move || close.close())));
     }
     row
 }

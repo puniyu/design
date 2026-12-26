@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '头像', group: '展示', order: 115 } satisfies PlaygroundMeta
+export const meta = { title: 'avatar.title', group: 'group.display', order: 115 } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -14,9 +14,9 @@ const image = 'data:image/svg+xml,' + encodeURIComponent(
 </script>
 
 <template>
-  <PAvatar size="sm" :text="demo('林')" :alt="demo('林遥')" />
-  <PAvatar :src="image" :alt="demo('个人头像')" />
-  <PAvatar size="lg" :alt="demo('夏宁')">XN</PAvatar>
+  <PAvatar size="sm" :text="demo('avatar.lin')" :alt="demo('avatar.linYao')" />
+  <PAvatar :src="image" :alt="demo('avatar.profilePicture')" />
+  <PAvatar size="lg" :alt="demo('avatar.xiaNing')">XN</PAvatar>
 </template>
 
 <example framework="react">
@@ -28,9 +28,9 @@ const image = 'data:image/svg+xml,' + encodeURIComponent(
 
 export default function Example() {
   return <>
-    <PAvatar size="sm" text="林" alt="林遥" />
-    <PAvatar src={image} alt="个人头像" />
-    <PAvatar size="lg" alt="夏宁">XN</PAvatar>
+    <PAvatar size="sm" text="%%markup:avatar.lin%%" alt="%%markup:avatar.linYao%%" />
+    <PAvatar src={image} alt="%%markup:avatar.profilePicture%%" />
+    <PAvatar size="lg" alt="%%markup:avatar.xiaNing%%">XN</PAvatar>
   </>
 }
 </example>
@@ -49,9 +49,9 @@ use puniyu_design::{Size, avatar};
     }
     let src = nsh_core::element::ImageSrc::rgba(40, 40, pixels);
     view().flex_row().items_center().gap(px(12.0))
-        .child(avatar("林遥").size(Size::Sm).text("林"))
-        .child(avatar("个人头像").src(src))
-        .child(avatar("夏宁").size(Size::Lg).text("XN"))
+        .child(avatar("%%rust:avatar.linYao%%").size(Size::Sm).text("%%rust:avatar.lin%%"))
+        .child(avatar("%%rust:avatar.profilePicture%%").src(src))
+        .child(avatar("%%rust:avatar.xiaNing%%").size(Size::Lg).text("XN"))
 }
 </example>
 
@@ -60,9 +60,9 @@ Wrap(
   spacing: 12,
   crossAxisAlignment: WrapCrossAlignment.center,
   children: const [
-    PAvatar(size: PSize.sm, text: '林', alt: '林遥'),
-    PAvatar(src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAADFBMVEXyqMP52OT99Pj///8K/9feAAAAdklEQVQ4y+2SQRKAIAwDSfL/PzsOBwWlrHdz3tlQ2tb+fIsca485Pd5wuUK5kvQAGgoLpSZwObsncNmdwG5sxG/EU/N/xJvhu+bX0/A98ugs3yqFvhtvJs9Q7pVMGJkwUktQUDgpVYCCwlFJQZXgrdslaNjcuw/IxAaR2jiLCAAAAABJRU5ErkJggg==', alt: '个人头像'),
-    PAvatar(size: PSize.lg, alt: '夏宁', child: Text('XN')),
+    PAvatar(size: PSize.sm, text: '%%dart:avatar.lin%%', alt: '%%dart:avatar.linYao%%'),
+    PAvatar(src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAADFBMVEXyqMP52OT99Pj///8K/9feAAAAdklEQVQ4y+2SQRKAIAwDSfL/PzsOBwWlrHdz3tlQ2tb+fIsca485Pd5wuUK5kvQAGgoLpSZwObsncNmdwG5sxG/EU/N/xJvhu+bX0/A98ugs3yqFvhtvJs9Q7pVMGJkwUktQUDgpVYCCwlFJQZXgrdslaNjcuw/IxAaR2jiLCAAAAABJRU5ErkJggg==', alt: '%%dart:avatar.profilePicture%%'),
+    PAvatar(size: PSize.lg, alt: '%%dart:avatar.xiaNing%%', child: Text('XN')),
   ],
 )
 </example>

@@ -9,7 +9,9 @@ type UploadProps = {
   maxSize?: number
   disabled?: boolean
 }
-type Problem = { key: string; params: Record<string, string | number> }
+type Problem =
+  | ['upload.format', { name: string; accept: string }]
+  | ['upload.size', { name: string; size: number }]
 
 type Entry = {
   id: number
@@ -44,9 +46,9 @@ export function PUpload({ request, multiple, accept, maxSize, disabled }: Upload
         if (rule.endsWith('/*')) return type.startsWith(rule.slice(0, -1))
         return type === rule
       })) {
-        problems.push({ key: 'upload.format', params: { name: file.name, accept: accept ?? '' } })
+        problems.push(['upload.format', { name: file.name, accept: accept ?? '' }])
       } else if (maxSize !== undefined && file.size > maxSize) {
-        problems.push({ key: 'upload.size', params: { name: file.name, size: maxSize } })
+        problems.push(['upload.size', { name: file.name, size: maxSize }])
       } else {
         added.push({ id: nextId.current++, file, status: 'upload.pending' })
         if (!multiple) break
@@ -81,6 +83,7 @@ export function PUpload({ request, multiple, accept, maxSize, disabled }: Upload
     }
   }
   function dismiss(id: number) {
+    const previous = document.activeElement
     const controller = active.get(id)
     if (controller) {
       controller.abort()
@@ -89,13 +92,15 @@ export function PUpload({ request, multiple, accept, maxSize, disabled }: Upload
     } else {
       setEntries(previous => previous.filter(entry => entry.id !== id))
     }
-    requestAnimationFrame(() => choose.current?.focus())
+    queueMicrotask(() => {
+      if (document.activeElement === previous || document.activeElement === document.body) choose.current?.focus()
+    })
   }
   return <div className="p-upload">
     <input ref={picker} hidden type="file" multiple={multiple} accept={accept} disabled={disabled} onChange={selectFiles} />
     <PButton ref={choose} variant="secondary" disabled={disabled || (!multiple && entries.some(entry => entry.status === 'upload.uploading'))}
       aria-invalid={!!errors.length} aria-describedby={errors.length ? errorId : undefined} onClick={() => picker.current?.click()}>{t('upload.choose')}</PButton>
-    <div id={errorId} role="alert">{errors.map((text, i) => <div key={i} className="p-upload__error">{t(text.key, text.params)}</div>)}</div>
+    <div id={errorId} role="alert">{errors.map((text, i) => <div key={i} className="p-upload__error">{t(...text)}</div>)}</div>
     <ul aria-label={t('upload.selected')} aria-live="polite" aria-relevant="all">
       {entries.map(entry => {
         const busy = entry.status === 'upload.uploading'

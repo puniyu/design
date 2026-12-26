@@ -71,19 +71,28 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
     sync();
   }
 
-  String get display =>
-      widget.input ??
-      walk(widget.options, all: true)
-          .where((row) => widget.selected.contains(row.item.value))
-          .map((row) => row.item.label)
-          .join(separator);
-  List<_Row<T>> get rows => filteredRows(widget);
+  Iterable<T> get selection =>
+      widget.selected.length > 1 ? widget.selected.toSet() : widget.selected;
 
-  List<_Row<T>> filteredRows(SelectField<T> field) {
+  String get display {
+    if (widget.input case final input?) return input;
+    if (widget.selected.isEmpty) return '';
+    final selected = selection;
+    return walk(widget.options, all: true)
+        .where((row) => selected.contains(row.item.value))
+        .map((row) => row.item.label)
+        .join(separator);
+  }
+
+  List<_Row<T>> get rows => filteredRows(widget).toList();
+
+  Iterable<_Row<T>> filteredRows(SelectField<T> field) {
     final filter = (field.input ?? query.trim()).toLowerCase();
-    return walk(field.options)
-        .where((row) => row.item.label.toLowerCase().contains(filter))
-        .toList();
+    final options = walk(field.options);
+    if (filter.isEmpty) return options;
+    return options.where(
+      (row) => row.item.label.toLowerCase().contains(filter),
+    );
   }
 
   void sync() {
@@ -178,8 +187,9 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
 
   int initialIndex(List<_Row<T>> choices, {bool last = false}) {
     if (autocomplete) return -1;
+    final values = selection;
     final selected = choices.indexWhere(
-      (row) => !row.item.disabled && widget.selected.contains(row.item.value),
+      (row) => !row.item.disabled && values.contains(row.item.value),
     );
     if (selected >= 0) return selected;
     return last
@@ -237,8 +247,8 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
       close();
       return ignored;
     }
-    final choices = rows;
-    final current = active < 0 ? null : choices.elementAtOrNull(active);
+    late final choices = rows;
+    late final current = active < 0 ? null : choices.elementAtOrNull(active);
     if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter ||
         (!widget.searchable && key == LogicalKeyboardKey.space)) {
@@ -296,10 +306,9 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
     return ignored;
   }
 
-  Widget option(_Row<T> row, int index) {
+  Widget option(_Row<T> row, int index, bool selected) {
     final c = Sakura.of(context);
     final item = row.item;
-    final selected = widget.selected.contains(item.value);
     final branch = widget.tree && item.children.isNotEmpty;
     final opened = expanded.contains(item.value);
     final height = widget.size.heightOf(context);
@@ -323,8 +332,8 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
             child: Container(
               constraints: BoxConstraints(minHeight: height),
               padding: EdgeInsetsDirectional.only(
-                start: 8 + row.depth * 16,
-                end: 8,
+                start: SakuraSpacing.sm + row.depth * SakuraSpacing.lg,
+                end: SakuraSpacing.sm,
               ),
               child: Row(
                 children: [
@@ -349,13 +358,15 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
                     ),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: SakuraSpacing.xs,
+                      ),
                       child: Text(
                         item.label,
                         style: Sakura.textStyle(
                           context,
-                          size: 14,
-                          height: 1.5,
+                          size: SakuraTypography.body.size,
+                          height: SakuraTypography.body.height,
                         ).copyWith(color: color),
                       ),
                     ),
@@ -376,20 +387,22 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
     if (!open || autocomplete && choices.isEmpty)
       return const SizedBox.shrink();
     final c = Sakura.of(context);
+    final selected = selection;
     final origin = MatrixUtils.transformPoint(
       info.childPaintTransform,
       Offset.zero,
     );
     final viewport =
         info.overlaySize.height - MediaQuery.viewInsetsOf(context).bottom;
-    final below = viewport - origin.dy - info.childSize.height - 4;
-    final above = origin.dy - 4;
+    final below =
+        viewport - origin.dy - info.childSize.height - SakuraSpacing.xs;
+    final above = origin.dy - SakuraSpacing.xs;
     final limit = math.min(280.0, viewport / 2);
     final up = below < limit && above > below;
     return Positioned(
       left: origin.dx,
       width: info.childSize.width,
-      top: up ? null : origin.dy + info.childSize.height + 4,
+      top: up ? null : origin.dy + info.childSize.height + SakuraSpacing.xs,
       bottom: up ? info.overlaySize.height - above : null,
       child: TextFieldTapRegion(
         groupId: this,
@@ -397,7 +410,7 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
           elevation: 4,
           color: c.surfaceRaised,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: Sakura.radius,
             side: BorderSide(color: c.borderControl),
           ),
           clipBehavior: Clip.antiAlias,
@@ -407,10 +420,10 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
             ),
             child: SingleChildScrollView(
               primary: false,
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(SakuraSpacing.xs),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                spacing: 4,
+                spacing: SakuraSpacing.xs,
                 children: [
                   if (choices.isEmpty)
                     Semantics(
@@ -425,7 +438,7 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
                       ),
                     ),
                   for (final (index, row) in choices.indexed)
-                    option(row, index),
+                    option(row, index, selected.contains(row.item.value)),
                 ],
               ),
             ),
@@ -442,9 +455,10 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
     final enabled = !widget.disabled;
     final height = widget.size.heightOf(context);
     final color = enabled ? c.foreground : c.disabledForeground;
-    final clear = widget.onClear != null && display.isNotEmpty;
-    final visible = open && (!autocomplete || rows.isNotEmpty);
-    final radius = BorderRadius.circular(8);
+    late final shown = open && widget.searchable ? display : text.text;
+    final clear = widget.onClear != null && shown.isNotEmpty;
+    final visible = open && (!autocomplete || filteredRows(widget).isNotEmpty);
+    final radius = Sakura.radius;
     return OverlayPortal.overlayChildLayoutBuilder(
       controller: portal,
       overlayChildBuilder: panel,
@@ -494,21 +508,23 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
                 onTapOutside: (_) => focus.unfocus(),
                 style: Sakura.textStyle(
                   context,
-                  size: 14,
-                  height: 1.5,
+                  size: SakuraTypography.body.size,
+                  height: SakuraTypography.body.height,
                 ).copyWith(color: color),
                 textAlignVertical: TextAlignVertical.center,
                 decoration: InputDecoration(
                   isDense: true,
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: SakuraSpacing.md,
+                  ),
                   constraints: BoxConstraints(minHeight: height),
                   hintText:
                       open &&
                           widget.searchable &&
                           !autocomplete &&
-                          display.isNotEmpty
-                      ? display
+                          shown.isNotEmpty
+                      ? shown
                       : widget.placeholder ??
                             t(
                               widget.searchable

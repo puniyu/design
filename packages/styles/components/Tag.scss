@@ -3,5 +3,5 @@
 .p-tag {
   @include styles.label;
   padding: 2px var(--p-spacing-sm);
-  border-radius: 6px;
+  border-radius: var(--p-radius-sm);
 }

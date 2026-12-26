@@ -35,8 +35,8 @@ class PColorPicker extends StatelessWidget {
             label,
             style: Sakura.textStyle(
               context,
-              size: 14,
-              height: 1.5,
+              size: SakuraTypography.body.size,
+              height: SakuraTypography.body.height,
             ).copyWith(color: Sakura.of(context).foreground),
           ),
         ),
@@ -71,7 +71,7 @@ class PColorPicker extends StatelessWidget {
                   color: Color(
                     0xff000000 | int.parse(display.substring(1), radix: 16),
                   ),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(SakuraRadius.xs),
                   border: Border.all(color: Sakura.of(context).borderControl),
                 ),
               ),

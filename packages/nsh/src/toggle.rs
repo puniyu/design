@@ -2,7 +2,7 @@ use crate::{
     Size,
     choice::{Change, capture},
     paint,
-    styles::{color::*, font, icon, radius},
+    styles::{color::*, font, icon, radius, spacing},
 };
 use nsh_core::{AccessibilityState, Checked, KeyEvent, prelude::*};
 use std::rc::Rc;
@@ -130,7 +130,7 @@ impl ChoiceToggle {
                 ..Default::default()
             })
             .flex_row()
-            .gap(px(8.))
+            .gap(px(spacing::SM))
             .items_center()
             .min_h(move || px(self.size.height()))
             .rounded(px(radius::SM))
@@ -159,7 +159,7 @@ impl ChoiceToggle {
         }
         if segment {
             row = row
-                .px(px(12.))
+                .px(px(spacing::MD))
                 .justify_center()
                 .bg(move || fill(0))
                 .hover(move |s| s.bg(move || fill(1)))
@@ -171,7 +171,11 @@ impl ChoiceToggle {
             let mark = view()
                 .w(px(if kind == Kind::Switch { 1.8 * dim } else { dim }))
                 .h(px(dim))
-                .rounded(px(if kind == Kind::Checkbox { 4. } else { dim }))
+                .rounded(px(if kind == Kind::Checkbox {
+                    radius::XS
+                } else {
+                    dim
+                }))
                 .items_center()
                 .justify_center()
                 .ring_inset()

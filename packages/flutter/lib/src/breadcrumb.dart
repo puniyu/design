@@ -40,12 +40,12 @@ class PBreadcrumb extends StatelessWidget {
       child: DefaultTextStyle.merge(
         style: TextStyle(
           color: c.foregroundSecondary,
-          fontSize: 14,
-          height: 1.5,
+          fontSize: SakuraTypography.body.size,
+          height: SakuraTypography.body.height,
         ),
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
+          spacing: SakuraSpacing.sm,
           children: [
             for (final (index, item) in items.indexed) ...[
               if (index > 0) ExcludeSemantics(child: separator),

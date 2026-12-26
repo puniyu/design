@@ -83,7 +83,7 @@ impl IntoElement for FormItem {
                 text(message)
                     .element_ref(&description)
                     .accessibility_live_region(|| LiveRegion::Polite)
-                    .text_size(px(12.))
+                    .text_size(px(font::CAPTION.size))
                     .text_color(move || {
                         paint(if error.get().is_none() {
                             FOREGROUND_SECONDARY

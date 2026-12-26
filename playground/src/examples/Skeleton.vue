@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '骨架屏', group: '反馈', order: 153 } satisfies PlaygroundMeta
+export const meta = { title: 'skeleton.title', group: 'group.feedback', order: 153 } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -19,10 +19,10 @@ const loading = ref(true)
         <PSkeleton circle />
         <PSkeleton :lines="3" radius="4px" />
       </div>
-      <div v-else>{{ demo('小林 · 今天分享了《春日散步路线》') }}</div>
+      <div v-else>{{ demo('skeleton.feedItem') }}</div>
     </div>
-    <span role="status">{{ loading ? demo('正在加载动态…') : demo('动态已加载') }}</span>
-    <PButton @click="loading = !loading">{{ loading ? demo('完成加载') : demo('重新加载') }}</PButton>
+    <span role="status">{{ loading ? demo('skeleton.loadingFeed') : demo('skeleton.feedLoaded') }}</span>
+    <PButton @click="loading = !loading">{{ loading ? demo('skeleton.finishLoading') : demo('skeleton.reload') }}</PButton>
   </div>
 </template>
 
@@ -37,10 +37,10 @@ export default function Example() {
       {loading ? <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <PSkeleton circle />
         <PSkeleton lines={3} radius="4px" />
-      </div> : <div>小林 · 今天分享了《春日散步路线》</div>}
+      </div> : <div>%%markup:skeleton.feedItem%%</div>}
     </div>
-    <span role="status">{loading ? '正在加载动态…' : '动态已加载'}</span>
-    <PButton onClick={() => setLoading(!loading)}>{loading ? '完成加载' : '重新加载'}</PButton>
+    <span role="status">{loading ? '%%js:skeleton.loadingFeedLabel%%…' : '%%js:skeleton.feedLoaded%%'}</span>
+    <PButton onClick={() => setLoading(!loading)}>{loading ? '%%js:skeleton.finishLoading%%' : '%%js:skeleton.reload%%'}</PButton>
   </div>
 }
 </example>
@@ -60,12 +60,12 @@ use puniyu_design::{button, skeleton};
                     .child(view().flex_1().child(skeleton().lines(3).radius(4.0)))
                     .into_element()
             } else {
-                text("小林 · 今天分享了《春日散步路线》").into_element()
+                text("%%rust:skeleton.feedItem%%").into_element()
             }
         })))
-        .child(text(move || if loading.get() { "正在加载动态…" } else { "动态已加载" })
+        .child(text(move || if loading.get() { "%%rust:skeleton.loadingFeedLabel%%…" } else { "%%rust:skeleton.feedLoaded%%" })
             .role(AccessibilityRole::Status))
-        .child(dynamic(move || button(if loading.get() { "完成加载" } else { "重新加载" })
+        .child(dynamic(move || button(if loading.get() { "%%rust:skeleton.finishLoading%%" } else { "%%rust:skeleton.reload%%" })
             .on_press(move || loading.set(!loading.get()))))
 }
 </example>
@@ -86,11 +86,11 @@ SizedBox(
           Expanded(child: PSkeleton(lines: 3, radius: 4)),
         ])
       else
-        const Text('小林 · 今天分享了《春日散步路线》'),
-      Semantics(liveRegion: true, child: Text(loading ? '正在加载动态…' : '动态已加载')),
+        const Text('%%dart:skeleton.feedItem%%'),
+      Semantics(liveRegion: true, child: Text(loading ? '%%dart:skeleton.loadingFeedLabel%%…' : '%%dart:skeleton.feedLoaded%%')),
       PButton(
         onPressed: () => setState(() => loading = !loading),
-        child: Text(loading ? '完成加载' : '重新加载'),
+        child: Text(loading ? '%%dart:skeleton.finishLoading%%' : '%%dart:skeleton.reload%%'),
       ),
     ],
   ),

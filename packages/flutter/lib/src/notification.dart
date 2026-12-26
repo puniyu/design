@@ -35,9 +35,9 @@ class PNotification extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  fontSize: 16,
+                  fontSize: SakuraTypography.component.size,
                 ),
               ),
               ?child,

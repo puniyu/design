@@ -23,10 +23,13 @@ class PResult extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Sakura.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      padding: const EdgeInsets.symmetric(
+        horizontal: SakuraSpacing.lg,
+        vertical: SakuraSpacing.xl,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: 16,
+        spacing: SakuraSpacing.lg,
         children: [
           Semantics(
             container: true,
@@ -36,29 +39,31 @@ class PResult extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 status.icon(status.foreground(c), 48),
-                const SizedBox(height: 12),
+                const SizedBox(height: SakuraSpacing.md),
                 Semantics(
                   header: true,
                   headingLevel: 2,
                   child: Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: Sakura.textStyle(context, size: 20, height: 1.4)
-                        .copyWith(
+                    style:
+                        Sakura.textStyle(
+                          context,
+                          size: SakuraTypography.section.size,
+                          height: SakuraTypography.section.height,
+                        ).copyWith(
                           color: c.foreground,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: SakuraTypography.section.weight,
                         ),
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: SakuraSpacing.xs),
                 if (child != null || message != null)
                   DefaultTextStyle(
                     textAlign: TextAlign.center,
-                    style: Sakura.textStyle(context, size: 14, height: 1.5)
-                        .copyWith(
-                          color: c.foregroundSecondary,
-                          fontWeight: FontWeight.w400,
-                        ),
+                    style: SakuraTypography.body
+                        .of(context)
+                        .copyWith(color: c.foregroundSecondary),
                     child: child ?? Text(message!),
                   ),
               ],
@@ -67,8 +72,8 @@ class PResult extends StatelessWidget {
           if (actions.isNotEmpty)
             Wrap(
               alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
+              spacing: SakuraSpacing.sm,
+              runSpacing: SakuraSpacing.sm,
               children: actions,
             ),
         ],

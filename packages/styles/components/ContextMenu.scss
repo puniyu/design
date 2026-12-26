@@ -1,15 +1,17 @@
+@use '../mixins' as styles;
+
 .p-context-menu {
-  z-index: 20;
+  z-index: var(--p-layer-menu);
   box-sizing: border-box;
   width: max-content;
-  min-width: min(144px, 100vw - 16px);
-  padding: 4px;
+  min-width: min(144px, 100vw - var(--p-spacing-lg));
+  padding: var(--p-spacing-xs);
   border: 1px solid var(--p-border);
   border-radius: var(--p-radius-lg);
   background: var(--p-surface-raised);
   color: var(--p-foreground);
   box-shadow: var(--p-shadow-md);
-  font: 400 14px/1.5 var(--p-font-sans);
+  font: var(--p-font-body);
   overflow: auto;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
@@ -18,7 +20,7 @@
     display: block;
     width: 100%;
     min-height: var(--p-size-md);
-    padding: 6px 12px;
+    padding: 6px var(--p-spacing-md);
     border: 0;
     border-radius: var(--p-radius-md);
     background: transparent;
@@ -29,10 +31,10 @@
 
     &:enabled:hover, &:focus-visible { background: var(--p-surface-hover); }
     &:enabled:active { background: var(--p-surface-active); }
-    &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; scroll-margin: 4px; }
+    &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; scroll-margin: var(--p-spacing-xs); }
     &:disabled { color: var(--p-foreground-secondary); cursor: not-allowed; }
 
-    @media (width < 768px), (pointer: coarse) { min-height: var(--p-size-lg); }
+    @media (width < styles.$tablet), (pointer: coarse) { min-height: var(--p-size-touch); }
   }
 }
 
@@ -40,7 +42,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--p-size-md);
-  @media (width < 768px), (pointer: coarse) { min-height: var(--p-size-lg); min-width: 44px; }
+  @media (width < styles.$tablet), (pointer: coarse) { min-height: var(--p-size-touch); min-width: var(--p-size-touch); }
   touch-action: manipulation;
   -webkit-touch-callout: none;
   user-select: none;

@@ -24,7 +24,7 @@
 
 .p-cron-popup.p-popover {
   container-type: inline-size;
-  width: min(480px, calc(100dvw - 16px));
+  width: min(480px, calc(100dvw - var(--p-spacing-lg)));
   padding: var(--p-spacing-md);
 
   > * + * { margin-top: var(--p-spacing-md); }
@@ -68,7 +68,7 @@
   > .p-button {
     flex-direction: column;
     gap: 2px;
-    padding: 6px 4px;
+    padding: 6px var(--p-spacing-xs);
     font: var(--p-font-small-label);
 
     &[aria-invalid='true'] { box-shadow: inset 0 0 0 2px var(--p-danger-foreground); }

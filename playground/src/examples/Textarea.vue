@@ -1,7 +1,7 @@
 <script lang="ts">
 import { type PlaygroundMeta, sizes, type Size, fieldExample, fieldSetup } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '多行输入框', group: '表单', order: 30, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'textarea.title', group: 'group.form', order: 30, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -12,16 +12,16 @@ import { PButton, PTextarea } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
 const presets = {
-  项目简介: 'Sakura 是一套轻巧的界面设计系统。\n为桌面和移动端提供一致的交互体验。',
-  备注: '周五前完成首页设计。\n记得补充深色主题的截图。',
-  意见反馈: '在手机上编辑长文时，工具栏会挡住最后一行。\n希望输入时能自动留出空间。',
-  只读: '本次会议纪要已归档。\n如需更正，请联系记录人。',
-  错误: '打开页面\n出错了',
+  'textarea.projectOverview': 'textarea.overviewSample',
+  'textarea.notes': 'textarea.notesSample',
+  'textarea.feedback': 'textarea.feedbackSample',
+  'textarea.readOnly': 'textarea.archiveSample',
+  'textarea.error': 'textarea.openingThePageFailed',
 }
 const maxlength = 200
-const error = '内容过短，请补充细节，至少输入 10 个字符。'
-const label = ref('项目简介')
-const selected = ref<keyof typeof presets>('项目简介')
+const error = 'textarea.tooShort'
+const label = ref('textarea.projectOverview')
+const selected = ref<keyof typeof presets>('textarea.projectOverview')
 const custom = ref<string>()
 const value = computed({
   get: () => custom.value ?? demo(presets[selected.value]),
@@ -30,7 +30,7 @@ const value = computed({
 const resetCount = ref(0)
 
 const controls = {
-  placeholder: demo('介绍项目的目标与用途'),
+  placeholder: demo('textarea.overviewPlaceholder'),
   rows: { options: [2, 3, 4, 5, 6, 8], default: 4 },
   size: sizes,
   disabled: false,
@@ -39,26 +39,26 @@ const controls = {
 }
 const values = ref({ ...controls, size: 'md' as Size, rows: 4 })
 
-const resetPlaceholder = useDemoDefault(values, 'placeholder', () => selected.value === '项目简介'
-  ? demo('介绍项目的目标与用途') : demo('请输入') + demo(label.value))
+const resetPlaceholder = useDemoDefault(values, 'placeholder', () => selected.value === 'textarea.projectOverview'
+  ? demo('textarea.overviewPlaceholder') : demo('textarea.enter') + demo(label.value))
 
 function clear() {
   value.value = ''
   document.getElementById('field')?.focus()
 }
 
-function reset(key: keyof typeof presets = '项目简介') {
+function reset(key: keyof typeof presets = 'textarea.projectOverview') {
   resetCount.value++
-  label.value = key === '错误' ? '意见反馈' : key === '只读' ? '会议纪要' : key
+  label.value = key === 'textarea.error' ? 'textarea.feedback' : key === 'textarea.readOnly' ? 'textarea.meetingNotes' : key
   selected.value = key
   custom.value = undefined
   values.value = {
     placeholder: '',
-    rows: key === '备注' ? 3 : 4,
+    rows: key === 'textarea.notes' ? 3 : 4,
     size: 'md',
     disabled: false,
-    readonly: key === '只读',
-    'aria-invalid': key === '错误',
+    readonly: key === 'textarea.readOnly',
+    'aria-invalid': key === 'textarea.error',
   }
   resetPlaceholder()
 }
@@ -101,7 +101,7 @@ const example = computed(() => fieldExample('PTextarea', demo(label.value),
       </div>
     </template>
     <template #presets>
-      <PButton variant="secondary" :disabled="values.disabled || values.readonly || !value" @click="clear">{{ demo('清空') }}</PButton>
+      <PButton variant="secondary" :disabled="values.disabled || values.readonly || !value" @click="clear">{{ demo('textarea.clear') }}</PButton>
       <PButton v-for="(_, key) in presets" :key="key" variant="secondary" @click="reset(key)">{{ demo(key) }}</PButton>
     </template>
   </Playground>
@@ -124,14 +124,14 @@ SizedBox(width: 320, child: PFormItem(
 <example framework="nsh">
 use puniyu_design::{textarea, styles::color, Size};
 {
-    let label = "%%label%%";
+    let label = "%%rust:label%%";
     let invalid = %%nsh:aria-invalid%%;
     let initial = match label {
-        "备注" => "周五前完成首页设计。\n记得补充深色主题的截图。",
-        "会议纪要" => "本次会议纪要已归档。\n如需更正，请联系记录人。",
-        "意见反馈" if invalid => "打开页面\n出错了",
-        "意见反馈" => "在手机上编辑长文时，工具栏会挡住最后一行。\n希望输入时能自动留出空间。",
-        _ => "Sakura 是一套轻巧的界面设计系统。\n为桌面和移动端提供一致的交互体验。",
+        "%%rust:textarea.notes%%" => "%%rust:textarea.notesDeadline%%\n%%rust:textarea.notesReminder%%",
+        "%%rust:textarea.meetingNotes%%" => "%%rust:textarea.archiveNotice%%\n%%rust:textarea.archiveContact%%",
+        "%%rust:textarea.feedback%%" if invalid => "%%rust:textarea.openingThePage%%\n%%rust:textarea.failed%%",
+        "%%rust:textarea.feedback%%" => "%%rust:textarea.toolbarIssue%%\n%%rust:textarea.toolbarSuggestion%%",
+        _ => "Sakura %%rust:textarea.overviewIntro%%\n%%rust:textarea.overviewDetails%%",
     };
     let value = signal(initial.to_string());
     let target = element_ref();
@@ -145,7 +145,7 @@ use puniyu_design::{textarea, styles::color, Size};
             .placeholder(%%nsh:placeholder%%).size(Size::%%nshSize%%)
             .disabled(%%nsh:disabled%%).readonly(%%nsh:readonly%%).invalid(invalid).described_by(error))
         .child(when(move || invalid, move || {
-            text("%%error%%").element_ref(&error).text_color(AdaptiveColor::rgb(danger.light, danger.dark))
+            text("%%rust:error%%").element_ref(&error).text_color(AdaptiveColor::rgb(danger.light, danger.dark))
         }))
 }
 </example>
@@ -159,13 +159,13 @@ export default function Example() {
   return (
     <div className="field">
       <div className="row">
-        <label htmlFor="field">%%label%%</label>
+        <label htmlFor="field">%%markup:label%%</label>
         <span className="caption">{value.length} / %%maxlength%%</span>
       </div>
       <PTextarea id="field" rows={%%rows%%} maxLength={%%maxlength%%}%%attrs%%%%readonly%%
         placeholder={%%placeholder%%}%%invalid%%
         value={value} onChange={event => setValue(event.currentTarget.value)} />
-      {%%showError%% && <p id="field-error" role="alert">%%error%%</p>}
+      {%%showError%% && <p id="field-error" role="alert">%%markup:error%%</p>}
     </div>
   )
 }

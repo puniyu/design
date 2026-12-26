@@ -35,7 +35,7 @@ class PLoading extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(SakuraSpacing.sm),
           child: PSpinner(label: _label),
         ),
       ],

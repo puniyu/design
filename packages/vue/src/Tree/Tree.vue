@@ -37,8 +37,10 @@ const visible = computed(() => {
   return rows
 })
 const enabled = computed(() => visible.value.filter(row => !row.item.disabled))
-const active = computed(() => enabled.value.find(row => row.item.value === focus.value)
-  ?? enabled.value.find(row => row.item.value === selected.value) ?? enabled.value[0])
+const indices = computed(() => new Map(enabled.value.map((row, index) => [row.item.value, index])))
+const activeIndex = computed(() => (focus.value !== undefined ? indices.value.get(focus.value) : undefined)
+  ?? (selected.value !== undefined ? indices.value.get(selected.value) : undefined) ?? 0)
+const active = computed(() => enabled.value[activeIndex.value])
 
 function nodeId(value: Value) {
   return `${id}-${typeof value}-${encodeURIComponent(value)}`
@@ -54,7 +56,7 @@ function navigate(event: KeyboardEvent) {
   const row = active.value
   if (!row) return
   const rows = enabled.value
-  const index = rows.indexOf(row)
+  const index = activeIndex.value
   let next: Row | undefined
   switch (event.key) {
     case 'Home': next = rows[0]; break
@@ -67,7 +69,7 @@ function navigate(event: KeyboardEvent) {
       break
     case 'ArrowLeft':
       if (row.open) toggle(row)
-      else next = rows.find(parent => parent.item.value === row.parent)
+      else if (row.parent !== undefined) next = rows[indices.value.get(row.parent) ?? -1]
       break
     case 'Enter':
     case ' ': selected.value = row.item.value; break
@@ -92,6 +94,7 @@ function navigate(event: KeyboardEvent) {
   >
     <div
       v-for="row in visible"
+      v-memo="[row, row.item.value, row.item.label, row.item.disabled, row === active, selected === row.item.value]"
       :id="nodeId(row.item.value)"
       :key="row.item.value"
       role="treeitem"
@@ -103,7 +106,7 @@ function navigate(event: KeyboardEvent) {
       :aria-disabled="row.item.disabled"
       :aria-expanded="row.open"
       :aria-selected="selected === row.item.value"
-      :style="{ paddingInlineStart: `${(row.level - 1) * 16}px` }"
+      :style="{ paddingInlineStart: row.level === 1 ? 0 : `calc(${row.level - 1} * var(--p-spacing-lg))` }"
       @click="!row.item.disabled && (focus = selected = row.item.value)"
     >
       <span v-if="row.open !== undefined" aria-hidden="true" @click.stop="!row.item.disabled && toggle(row)">

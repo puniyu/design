@@ -1,7 +1,7 @@
 <script lang="ts">
 import { definePlayground, type PlaygroundMeta, sizes } from '@/components/Playground/definePlayground'
 
-export const meta = { title: 'Cron 表达式', group: '表单', order: 86, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'cron.title', group: 'group.form', order: 86, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -41,11 +41,11 @@ const example = computed(() => `<PCron v-model="value"${tokens.value.attrs}${val
 <template>
   <Playground v-model:values="values" :controls :tokens :example :setup-code="setupCode" @reset="reset">
     <template #controls>
-      <label>{{ demo('精度') }}
+      <label>{{ demo('cron.precision') }}
         <select v-model="mode">
-          <option value="auto">{{ demo('自动识别') }}</option>
-          <option value="minute">{{ demo('分钟级') }}</option>
-          <option value="second">{{ demo('秒级') }}</option>
+          <option value="auto">{{ demo('cron.autoDetect') }}</option>
+          <option value="minute">{{ demo('cron.minute') }}</option>
+          <option value="second">{{ demo('cron.second') }}</option>
         </select>
       </label>
     </template>

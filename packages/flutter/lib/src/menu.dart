@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_styles/puniyu_styles.dart';
 import 'package:puniyu_i18n/puniyu_i18n.dart';
 
 import 'navigation.dart';
@@ -76,13 +77,16 @@ class _PMenuState<T> extends State<PMenu<T>> with NavigationFocus<T, PMenu<T>> {
       rows.add(
         Padding(
           key: ValueKey(value),
-          padding: EdgeInsetsDirectional.only(start: depth * 16.0),
+          padding: EdgeInsetsDirectional.only(start: depth * SakuraSpacing.lg),
           child: NavigationButton(
             focusNode: item.disabled ? null : node(value),
             selected: group ? null : value == widget.value,
             expanded: group ? open : null,
             link: !group && item.href != null,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(
+              horizontal: SakuraSpacing.md,
+              vertical: 6,
+            ),
             onPressed: item.disabled
                 ? null
                 : () {
@@ -105,7 +109,7 @@ class _PMenuState<T> extends State<PMenu<T>> with NavigationFocus<T, PMenu<T>> {
                 if (group)
                   Icon(
                     open ? Icons.expand_more : Icons.chevron_right,
-                    size: 16,
+                    size: PSize.sm.iconSize,
                   ),
               ],
             ),

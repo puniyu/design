@@ -69,27 +69,30 @@ class _TreeState<T extends Object> extends State<PTree<T>> {
     final opened = widget.expanded ?? branches;
     final expanded = opened.toSet();
     final rows = <_Row<T>>[];
+    final enabled = <_Row<T>>[];
     void visit(List<PTreeItem<T>> items, int depth, T? parent) {
       for (final (i, item) in items.indexed) {
         final open = item.children.isEmpty
             ? null
             : expanded.contains(item.value);
-        rows.add((
+        final row = (
           item: item,
           depth: depth,
           position: i + 1,
           size: items.length,
           parent: parent,
           open: open,
-        ));
+        );
+        rows.add(row);
+        if (!item.disabled) enabled.add(row);
         if (open == true) visit(item.children, depth + 1, item.value);
       }
     }
 
     visit(widget.items, 0, null);
-    final enabled = rows.where((r) => !r.item.disabled).toList();
-    _Row<T>? find(T? key) =>
-        enabled.where((r) => r.item.value == key).firstOrNull;
+    _Row<T>? find(T? key) => key == null
+        ? null
+        : enabled.where((r) => r.item.value == key).firstOrNull;
     final active = find(current) ?? find(selected) ?? enabled.firstOrNull;
     void activate(T key) {
       focus.requestFocus();
@@ -191,7 +194,7 @@ class _TreeState<T extends Object> extends State<PTree<T>> {
         child: focusFrame(
           color: c.focus,
           focused: highlight && !disabled,
-          radius: 8,
+          radius: SakuraRadius.md,
           child: Material(
             color: disabled
                 ? c.disabledBackground
@@ -213,7 +216,9 @@ class _TreeState<T extends Object> extends State<PTree<T>> {
                         )
                       : null,
                 ),
-                padding: EdgeInsetsDirectional.only(start: row.depth * 16.0),
+                padding: EdgeInsetsDirectional.only(
+                  start: row.depth * SakuraSpacing.lg,
+                ),
                 child: Row(
                   children: [
                     SizedBox.square(
@@ -242,8 +247,8 @@ class _TreeState<T extends Object> extends State<PTree<T>> {
                       child: Text(
                         item.label,
                         style: TextStyle(
-                          fontSize: 14,
-                          height: 1.5,
+                          fontSize: SakuraTypography.body.size,
+                          height: SakuraTypography.body.height,
                           color: fg,
                           fontWeight: chosen
                               ? FontWeight.w600
@@ -270,10 +275,10 @@ class _TreeState<T extends Object> extends State<PTree<T>> {
         onKeyEvent: navigate,
         child: SingleChildScrollView(
           primary: false,
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(SakuraSpacing.xs),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            spacing: 4,
+            spacing: SakuraSpacing.xs,
             children: rows.map(buildRow).toList(),
           ),
         ),

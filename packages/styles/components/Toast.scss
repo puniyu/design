@@ -1,9 +1,9 @@
 .p-toast {
   position: fixed;
   z-index: var(--p-layer-tooltip);
-  inset: 16px 16px auto;
+  inset: var(--p-spacing-lg) var(--p-spacing-lg) auto;
   width: fit-content;
-  max-width: min(420px, 100% - 32px);
+  max-width: min(420px, 100% - var(--p-spacing-2xl));
   margin-inline: auto;
   border-radius: var(--p-radius-md);
   background: var(--p-surface-raised);

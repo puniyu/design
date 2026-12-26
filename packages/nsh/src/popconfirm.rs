@@ -1,5 +1,6 @@
 use crate::{Size, Variant, i18n::localized_button, popover};
 use nsh_core::prelude::*;
+use puniyu_styles::spacing;
 use std::rc::Rc;
 
 pub struct Popconfirm {
@@ -36,13 +37,13 @@ impl IntoElement for Popconfirm {
             let yes = self.yes.clone();
             let no = self.no.clone();
             view()
-                .gap(px(16.0))
+                .gap(px(spacing::LG))
                 .child(text(self.title.clone()).font_weight(FontWeight::SEMIBOLD))
                 .child(
                     view()
                         .flex_row()
                         .justify_end()
-                        .gap(px(8.0))
+                        .gap(px(spacing::SM))
                         .child(
                             localized_button("common.cancel")
                                 .size(Size::Sm)

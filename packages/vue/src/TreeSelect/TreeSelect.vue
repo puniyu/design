@@ -33,7 +33,7 @@ function find(nodes: readonly Item[]): Item | undefined {
     if (child) return child
   }
 }
-const selected = computed(() => find(items))
+const selected = computed(() => model.value === undefined ? undefined : find(items))
 watch(() => disabled, () => { open.value = false })
 watchPostEffect(() => {
   trigger.value?.setCustomValidity(required && !selected.value ? t('select.required') : '')

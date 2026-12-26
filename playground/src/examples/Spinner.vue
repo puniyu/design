@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '加载中', group: '反馈', order: 130, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'spinner.title', group: 'group.feedback', order: 130, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -10,7 +10,7 @@ import { demo } from '@/locale'
 import { PSpinner } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
-const labels = ['正在加载文章', '正在保存草稿', '正在上传图片']
+const labels = ['spinner.loadingArticle', 'spinner.savingDraft', 'spinner.uploadingImage']
 const controls = computed(() => ({ label: labels.map(demo) }))
 const selected = ref(0)
 const values = computed({

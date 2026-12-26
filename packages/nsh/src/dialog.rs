@@ -1,7 +1,7 @@
 use crate::{
     DrawerSide, OverlayClose, Size,
     overlay::{Slot, close_button, elevation, panel},
-    styles::{color::*, shadow},
+    styles::{color::*, font, shadow, spacing},
     toast_host,
 };
 use nsh_core::prelude::*;
@@ -79,9 +79,9 @@ impl IntoElement for Dialog {
                 let side = self.side;
                 let padding = || {
                     px(if crate::size::narrow() {
-                        crate::styles::spacing::LG
+                        spacing::LG
                     } else {
-                        crate::styles::spacing::XL
+                        spacing::XL
                     })
                 };
                 let mut root =
@@ -149,17 +149,17 @@ impl IntoElement for Dialog {
                         }
                     }
                 } else {
-                    root = root.p(px(16.0));
+                    root = root.p(px(spacing::LG));
                     card = card.w(px(480.0));
                 }
                 card = card.child(
                     text(self.title.clone())
                         .role(AccessibilityRole::Header)
-                        .text_size(px(16.0))
+                        .text_size(px(font::COMPONENT.size))
                         .font_weight(FontWeight::SEMIBOLD)
-                        .pr(px(48.0))
+                        .pr(px(spacing::XL4))
                         .min_h(|| px(Size::Md.height()))
-                        .mb(px(16.0)),
+                        .mb(px(spacing::LG)),
                 );
                 if let Some(body) = &self.body {
                     let mut content = scroll().flex_shrink_1().child(body(close));
@@ -171,11 +171,11 @@ impl IntoElement for Dialog {
                 if let Some(footer) = &self.footer {
                     card = card.child(
                         view()
-                            .mt(px(24.0))
+                            .mt(px(spacing::XL))
                             .flex_row()
                             .flex_wrap()
                             .justify_end()
-                            .gap(px(8.0))
+                            .gap(px(spacing::SM))
                             .child(footer(close)),
                     );
                 }

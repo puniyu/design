@@ -3,7 +3,7 @@ use crate::{
     button::icon_control,
     i18n::t,
     paint,
-    styles::{color::*, radius, shadow},
+    styles::{color::*, font, radius, shadow},
 };
 use nsh_core::prelude::*;
 use std::{
@@ -45,7 +45,7 @@ pub(crate) fn panel() -> View {
         .border_color(paint(BORDER))
         .shadow(elevation(shadow::MD))
         .text_color(paint(FOREGROUND))
-        .text_size(px(14.0))
+        .text_size(px(font::BODY.size))
 }
 
 #[derive(Clone, Copy)]

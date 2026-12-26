@@ -1,23 +1,24 @@
 <script lang="ts">
 import { type PlaygroundMeta, sizes, type Size, formAttrs } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '单选按钮', group: '表单', order: 50, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'radio.title', group: 'group.form', order: 50, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
+import { escapeMarkup } from '@/components/Playground/definePlayground'
 import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PRadio } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
-const options = ['普通配送', '次日达', '门店自提']
-const presets = ['普通配送', '门店自提', '禁用'] as const
-const delivery = ref('普通配送')
+const options = ['radio.standardDelivery', 'radio.nextDayDelivery', 'radio.storePickup']
+const presets = ['radio.standardDelivery', 'radio.storePickup', 'radio.disabled'] as const
+const delivery = ref('radio.standardDelivery')
 const values = ref({ size: 'md' as Size, disabled: false })
 
 function reset(preset: typeof presets[number] = presets[0]) {
-  delivery.value = preset === '门店自提' ? '门店自提' : '普通配送'
-  values.value = { size: 'md', disabled: preset === '禁用' }
+  delivery.value = preset === 'radio.storePickup' ? 'radio.storePickup' : 'radio.standardDelivery'
+  values.value = { size: 'md', disabled: preset === 'radio.disabled' }
 }
 
 const tokens = computed<Record<string, string>>(() => ({
@@ -34,7 +35,7 @@ const delivery = ref<string>(${JSON.stringify(demo(delivery.value))})`)
 const example = computed(() => {
   const attrs = formAttrs(values.value)
   return `<fieldset>
-  <legend>${demo('配送方式')}</legend>
+  <legend>${escapeMarkup(demo('radio.deliveryMethod'))}</legend>
   <PRadio v-for="option in options" :key="option" v-model="delivery" name="delivery" :value="option"${attrs}>{{ option }}</PRadio>
 </fieldset>`
 })
@@ -46,7 +47,7 @@ const example = computed(() => {
     :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
       <fieldset class="delivery-demo">
-        <legend>{{ demo('配送方式') }}</legend>
+        <legend>{{ demo('radio.deliveryMethod') }}</legend>
         <PRadio v-for="option in options" :key="option" v-model="delivery" name="delivery" :value="option" v-bind="values">{{ demo(option) }}</PRadio>
       </fieldset>
     </template>
@@ -67,7 +68,7 @@ String delivery = %%dart:delivery%%;
 final options = <String>%%dart:options%%;
 // ---
 Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-  const Text('配送方式'),
+  const Text('%%dart:radio.deliveryMethod%%'),
   RadioGroup<String>(
     groupValue: delivery,
     onChanged: (next) { if (next != null) setState(() => delivery = next); },
@@ -88,7 +89,7 @@ export default function Example() {
   const [delivery, setDelivery] = useState(%%delivery%%)
   return (
     <fieldset>
-      <legend>配送方式</legend>
+      <legend>%%markup:radio.deliveryMethod%%</legend>
       {options.map(option => <PRadio key={option} name="delivery" value={option}%%attrs%%
         checked={delivery === option} onChange={() => setDelivery(option)}>{option}</PRadio>)}
     </fieldset>
@@ -105,7 +106,7 @@ use puniyu_design::{radio, Size};
     let disabled = %%nsh:disabled%%;
     let mut group = view()
         .role(AccessibilityRole::Radiogroup)
-        .label("配送方式")
+        .label("%%rust:radio.deliveryMethod%%")
         .flex_row()
         .flex_wrap()
         .gap(px(16.0))

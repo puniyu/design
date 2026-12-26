@@ -1,4 +1,5 @@
 use nsh_core::prelude::*;
+use puniyu_styles::spacing;
 
 pub struct ButtonGroup {
     label: String,
@@ -21,7 +22,7 @@ impl IntoElement for ButtonGroup {
             .max_w_full()
             .flex_row()
             .flex_wrap()
-            .gap(px(4.))
+            .gap(px(spacing::XS))
             .children(self.buttons)
             .into_element()
     }

@@ -85,7 +85,7 @@ class _IconPainter extends CustomPainter {
       path,
       Paint()
         ..color = color
-        ..strokeWidth = 2
+        ..strokeWidth = SakuraIcon.stroke
         ..style = PaintingStyle.stroke
         ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round,

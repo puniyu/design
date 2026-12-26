@@ -1,6 +1,6 @@
 use crate::{Size, paint};
 use nsh_core::{element::ImageSrc, prelude::*};
-use puniyu_styles::{color::*, size};
+use puniyu_styles::{color::*, font, size};
 
 pub struct Avatar {
     alt: String,
@@ -51,8 +51,8 @@ impl IntoElement for Avatar {
             .bg(paint(ACCENT_BACKGROUND))
             .text_color(paint(ACCENT_FOREGROUND))
             .font_weight(FontWeight::SEMIBOLD)
-            .text_size(px(14.))
-            .line_height(px(14.));
+            .text_size(px(font::LABEL.size))
+            .line_height(px(font::LABEL.size));
         let fallback = self
             .fallback
             .unwrap_or_else(|| text(self.alt.chars().take(1).collect::<String>()).into_element());

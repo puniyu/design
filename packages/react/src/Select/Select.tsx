@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n'
-import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent } from 'react'
+import { useMemo, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type KeyboardEvent } from 'react'
 import { useFloating } from '../overlay/useFloating'
 import { type Value } from '../types'
 
@@ -43,13 +43,15 @@ function OptionsSelect<T extends Value>({ options, value, onValueChange, searcha
   useImperativeHandle(ref, () => trigger.current!, [])
   useFloating(trigger, panel, open, setOpen)
 
-  const values = new Set<T>(multiple ? value : [value])
-  const selected = options.filter(option => values.has(option.value))
-  const display = selected.map(option => option.label).join(t('select.separator'))
+  const values = useMemo(() => new Set<T>(multiple ? value : [value]), [multiple, value])
+  const selected = useMemo(() => options.filter(option => values.has(option.value)), [options, values])
+  const display = useMemo(() => selected.map(option => option.label).join(t('select.separator')), [selected, t])
   const text = query.trim().toLowerCase()
-  const filtered = options.filter(option => option.label.toLowerCase().includes(text))
-  const current = filtered.findIndex(option => !option.disabled && values.has(option.value))
-  const first = current >= 0 ? current : filtered.findIndex(option => !option.disabled)
+  const filtered = useMemo(() => text ? options.filter(option => option.label.toLowerCase().includes(text)) : options, [options, text])
+  const first = useMemo(() => {
+    const current = filtered.findIndex(option => !option.disabled && values.has(option.value))
+    return current >= 0 ? current : filtered.findIndex(option => !option.disabled)
+  }, [filtered, values])
 
   function selectText() {
     if (searchable && trigger.current?.matches(':focus')) trigger.current.select()
@@ -79,8 +81,9 @@ function OptionsSelect<T extends Value>({ options, value, onValueChange, searcha
   function choose(option: Option<T>) {
     if (disabled || option.disabled) return
     if (multiple) {
-      if (!values.delete(option.value)) values.add(option.value)
-      onValueChange?.([...values])
+      const next = new Set(values)
+      if (!next.delete(option.value)) next.add(option.value)
+      onValueChange?.([...next])
       setQuery('')
     } else {
       onValueChange?.(option.value)

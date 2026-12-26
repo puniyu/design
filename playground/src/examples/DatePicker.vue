@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '日期选择器', group: '表单', order: 75 } satisfies PlaygroundMeta
+export const meta = { title: 'datePicker.title', group: 'group.form', order: 75 } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -14,11 +14,11 @@ const value = ref('2026-04-12')
 
 <template>
   <div class="field">
-    <label for="date">{{ demo('出发日期') }}</label>
+    <label for="date">{{ demo('datePicker.departureDate') }}</label>
     <PDatePicker id="date" v-model="value" min="2026-01-01" max="2026-12-31" />
     <div class="row">
-      <output for="date">{{ value || demo('未选择') }}</output>
-      <PButton variant="secondary" @click="value = ''">{{ demo('清空') }}</PButton>
+      <output for="date">{{ value || demo('datePicker.noneSelected') }}</output>
+      <PButton variant="secondary" @click="value = ''">{{ demo('datePicker.clear') }}</PButton>
     </div>
   </div>
 </template>
@@ -28,11 +28,11 @@ use puniyu_design::{button, date_picker, Variant};
 {
     let value = signal("2026-04-12".to_string());
     view().w_full().max_w(px(320.)).gap(px(8.))
-        .child(text("出发日期"))
-        .child(date_picker(value).label("出发日期").min("2026-01-01").max("2026-12-31"))
+        .child(text("%%rust:datePicker.departureDate%%"))
+        .child(date_picker(value).label("%%rust:datePicker.departureDate%%").min("2026-01-01").max("2026-12-31"))
         .child(view().flex_row().gap(px(8.)).items_center()
-            .child(text(move || if value.get().is_empty() { "未选择".to_string() } else { value.get() }))
-            .child(button("清空").variant(Variant::Secondary).on_press(move || value.set(String::new()))))
+            .child(text(move || if value.get().is_empty() { "%%rust:datePicker.noneSelected%%".to_string() } else { value.get() }))
+            .child(button("%%rust:datePicker.clear%%").variant(Variant::Secondary).on_press(move || value.set(String::new()))))
 }
 </example>
 
@@ -43,12 +43,12 @@ import { PButton, PDatePicker } from '@puniyu/design/react'
 export default function Example() {
   const [value, setValue] = useState('2026-04-12')
   return <div className="field">
-    <label htmlFor="date">出发日期</label>
+    <label htmlFor="date">%%markup:datePicker.departureDate%%</label>
     <PDatePicker id="date" min="2026-01-01" max="2026-12-31" value={value}
       onChange={event => setValue(event.currentTarget.value)} />
     <div className="row">
-      <output htmlFor="date">{value || '未选择'}</output>
-      <PButton variant="secondary" onClick={() => setValue('')}>清空</PButton>
+      <output htmlFor="date">{value || '%%js:datePicker.noneSelected%%'}</output>
+      <PButton variant="secondary" onClick={() => setValue('')}>%%markup:datePicker.clear%%</PButton>
     </div>
   </div>
 }
@@ -63,7 +63,7 @@ Column(
   spacing: 8,
   children: [
     PDatePicker(
-      label: '出发日期',
+      label: '%%dart:datePicker.departureDate%%',
       value: value,
       min: '2026-01-01',
       max: '2026-12-31',
@@ -73,11 +73,11 @@ Column(
       spacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(value.isEmpty ? '未选择' : value),
+        Text(value.isEmpty ? '%%dart:datePicker.noneSelected%%' : value),
         PButton(
           variant: PButtonVariant.secondary,
           onPressed: () => setState(() => value = ''),
-          child: const Text('清空'),
+          child: const Text('%%dart:datePicker.clear%%'),
         ),
       ],
     ),

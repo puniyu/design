@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'form_item.dart';
 
@@ -84,7 +85,7 @@ class PFormState extends State<PForm> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+      spacing: SakuraSpacing.lg,
       children: widget.children,
     ),
   );

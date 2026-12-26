@@ -10,7 +10,7 @@ pub enum Size {
 }
 
 pub(crate) fn narrow() -> bool {
-    window().width.0 < 768.0
+    window().width.0 < size::TABLET
 }
 
 pub(crate) fn large_targets() -> bool {
@@ -20,7 +20,7 @@ pub(crate) fn large_targets() -> bool {
 impl Size {
     pub(crate) fn height(self) -> f32 {
         if large_targets() {
-            return size::LG;
+            return size::TOUCH;
         }
         self.base()
     }

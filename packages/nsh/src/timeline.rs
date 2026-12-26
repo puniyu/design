@@ -2,6 +2,7 @@ use crate::paint;
 use crate::theme::body;
 use nsh_core::prelude::*;
 use puniyu_styles::color::*;
+use puniyu_styles::spacing;
 
 pub struct Timeline(Vec<(Option<String>, AnyElement)>);
 pub fn timeline() -> Timeline {
@@ -19,9 +20,9 @@ impl IntoElement for Timeline {
         let mut frame = body().role(AccessibilityRole::List);
         let count = self.0.len();
         for (i, (time, content)) in self.0.into_iter().enumerate() {
-            let mut row = view().pl(px(24.));
+            let mut row = view().pl(px(spacing::XL));
             if i + 1 < count {
-                row = row.pb(px(16.)).child(
+                row = row.pb(px(spacing::LG)).child(
                     view()
                         .absolute()
                         .left(px(5.))

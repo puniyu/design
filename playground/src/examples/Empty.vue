@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '空状态', group: '展示', order: 110, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'empty.title', group: 'group.display', order: 110, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -12,9 +12,9 @@ import Playground from '@/components/Playground/index.vue'
 import { escapeMarkup } from '@/components/Playground/definePlayground'
 
 const presets = [
-  { get message() { return demo('没有符合筛选条件的项目') }, get action() { return demo('清除筛选') }, get result() { return demo('全部项目 · 设计系统') } },
-  { get message() { return demo('还没有项目') }, get action() { return demo('创建项目') }, get result() { return demo('未命名项目') } },
-  { get message() { return demo('暂无新通知') }, action: '', result: '' },
+  { get message() { return demo('empty.noProjectsMatchYourFilters') }, get action() { return demo('empty.clearFilters') }, get result() { return demo('empty.allProjectsDesignSystem') } },
+  { get message() { return demo('empty.noProjectsYet') }, get action() { return demo('empty.createProject') }, get result() { return demo('empty.untitledProject') } },
+  { get message() { return demo('empty.noNewNotifications') }, action: '', result: '' },
 ] as const
 const state = ref<typeof presets[number]>(presets[0])
 const custom = ref<string>()
@@ -65,7 +65,7 @@ const tokens = computed(() => ({
       <label>message<input v-model="text" type="text" :placeholder="state.message" @input="done = false"></label>
       <label>action
         <select :value="state.action" @change="reset(presets[($event.target as HTMLSelectElement).selectedIndex])">
-          <option v-for="(item, index) in presets" :key="index" :value="item.action">{{ item.action || demo('无') }}</option>
+          <option v-for="(item, index) in presets" :key="index" :value="item.action">{{ item.action || demo('empty.none') }}</option>
         </select>
       </label>
     </template>

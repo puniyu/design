@@ -1,28 +1,29 @@
 <script lang="ts">
 import { type PlaygroundMeta, sizes, type Size, formAttrs } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '复选框', group: '表单', order: 40, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'checkbox.title', group: 'group.form', order: 40, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
+import { escapeMarkup } from '@/components/Playground/definePlayground'
 import { demo } from '@/locale'
 import { computed, ref } from 'vue'
 import { PButton, PCheckbox } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
-const channels = ['站内消息', '电子邮件', '手机短信']
-const presets = ['单个复选框', '部分选中', '全部选中', '禁用'] as const
+const channels = ['checkbox.inAppMessages', 'checkbox.email', 'checkbox.sms']
+const presets = ['checkbox.singleCheckbox', 'checkbox.partiallySelected', 'checkbox.allSelected', 'checkbox.disabled'] as const
 const single = ref(false)
 const checked = ref(false)
 const selected = ref(channels.slice(0, 2))
 const values = ref({ size: 'md' as Size, disabled: false })
 const count = computed(() => selected.value.length)
 
-function reset(preset: typeof presets[number] = '部分选中') {
-  single.value = preset === '单个复选框'
+function reset(preset: typeof presets[number] = 'checkbox.partiallySelected') {
+  single.value = preset === 'checkbox.singleCheckbox'
   checked.value = false
-  selected.value = channels.slice(0, preset === '全部选中' ? channels.length : 2)
-  values.value = { size: 'md', disabled: preset === '禁用' }
+  selected.value = channels.slice(0, preset === 'checkbox.allSelected' ? channels.length : 2)
+  values.value = { size: 'md', disabled: preset === 'checkbox.disabled' }
 }
 
 const tokens = computed<Record<string, string>>(() => ({
@@ -38,14 +39,14 @@ const setupCode = computed(() => "import { ref } from 'vue'\n\n" + (single.value
 
 const example = computed(() => {
   const attrs = formAttrs(values.value)
-  if (single.value) return `<PCheckbox v-model="checked"${attrs}>${demo('接收更新通知')}</PCheckbox>`
+  if (single.value) return `<PCheckbox v-model="checked"${attrs}>${escapeMarkup(demo('checkbox.receiveUpdates'))}</PCheckbox>`
   return `<fieldset>
-  <legend>${demo('通知方式')}</legend>
+  <legend>${escapeMarkup(demo('checkbox.notificationMethods'))}</legend>
   <PCheckbox${attrs}
     :model-value="selected.length === channels.length"
     :indeterminate="selected.length > 0 && selected.length < channels.length"
     @update:model-value="selected = $event ? [...channels] : []"
-  >${demo('全选')}</PCheckbox>
+  >${escapeMarkup(demo('checkbox.selectAll'))}</PCheckbox>
   <PCheckbox v-for="channel in channels" :key="channel"
     v-model="selected" name="channels" :value="channel"${attrs}
   >{{ channel }}</PCheckbox>
@@ -58,12 +59,12 @@ const example = computed(() => {
     :tokens="tokens" :variant="single ? 'single' : 'group'"
     :example="example" :setup-code="setupCode" @reset="reset()">
     <template #default>
-      <PCheckbox v-if="single" v-model="checked" v-bind="values">{{ demo('接收更新通知') }}</PCheckbox>
+      <PCheckbox v-if="single" v-model="checked" v-bind="values">{{ demo('checkbox.receiveUpdates') }}</PCheckbox>
       <fieldset v-else class="notification-demo">
-        <legend>{{ demo('通知方式') }}</legend>
+        <legend>{{ demo('checkbox.notificationMethods') }}</legend>
         <PCheckbox v-bind="values" :model-value="count === channels.length"
           :indeterminate="count > 0 && count < channels.length"
-          @update:model-value="selected = $event ? [...channels] : []">{{ demo('全选') }}</PCheckbox>
+          @update:model-value="selected = $event ? [...channels] : []">{{ demo('checkbox.selectAll') }}</PCheckbox>
         <div class="channels">
           <PCheckbox v-for="channel in channels" :key="channel" v-model="selected"
             name="channels" :value="channel" v-bind="values">{{ demo(channel) }}</PCheckbox>
@@ -71,10 +72,10 @@ const example = computed(() => {
       </fieldset>
     </template>
     <template #controls>
-      <label>{{ demo('选择模式') }}
+      <label>{{ demo('checkbox.selectionMode') }}
         <select v-model="single">
-          <option :value="false">{{ demo('多选') }}</option>
-          <option :value="true">{{ demo('单个复选框') }}</option>
+          <option :value="false">{{ demo('checkbox.multipleSelection') }}</option>
+          <option :value="true">{{ demo('checkbox.singleCheckbox') }}</option>
         </select>
       </label>
     </template>
@@ -94,7 +95,7 @@ const example = computed(() => {
 bool checked = %%dart:checked%%;
 // ---
 PCheckbox(
-  label: '接收更新通知', value: checked,
+  label: '%%dart:checkbox.receiveUpdates%%', value: checked,
   size: PSize.%%enum:size%%, disabled: %%dart:disabled%%,
   onChanged: (next) => setState(() => checked = next),
 )
@@ -105,9 +106,9 @@ final channels = <String>%%dart:channels%%;
 List<String> selected = %%dart:selected%%;
 // ---
 Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-  const Text('通知方式'),
+  const Text('%%dart:checkbox.notificationMethods%%'),
   PCheckbox(
-    label: '全选', value: selected.length == channels.length,
+    label: '%%dart:checkbox.selectAll%%', value: selected.length == channels.length,
     indeterminate: selected.isNotEmpty && selected.length < channels.length,
     size: PSize.%%enum:size%%, disabled: %%dart:disabled%%,
     onChanged: (next) => setState(() => selected = next ? [...channels] : []),
@@ -130,7 +131,7 @@ import { PCheckbox } from '@puniyu/design/react'
 export default function Example() {
   const [checked, setChecked] = useState(%%checked%%)
   return (
-    <PCheckbox%%attrs%% checked={checked} onChange={event => setChecked(event.currentTarget.checked)}>接收更新通知</PCheckbox>
+    <PCheckbox%%attrs%% checked={checked} onChange={event => setChecked(event.currentTarget.checked)}>%%markup:checkbox.receiveUpdates%%</PCheckbox>
   )
 }
 </example>
@@ -144,10 +145,10 @@ export default function Example() {
   const [selected, setSelected] = useState<string[]>(%%selected%%)
   return (
     <fieldset>
-      <legend>通知方式</legend>
+      <legend>%%markup:checkbox.notificationMethods%%</legend>
       <PCheckbox%%attrs%% checked={selected.length === channels.length}
         indeterminate={selected.length > 0 && selected.length < channels.length}
-        onChange={event => setSelected(event.currentTarget.checked ? [...channels] : [])}>全选</PCheckbox>
+        onChange={event => setSelected(event.currentTarget.checked ? [...channels] : [])}>%%markup:checkbox.selectAll%%</PCheckbox>
       <div className="channels">
         {channels.map(channel => <PCheckbox key={channel} name="channels" value={channel}%%attrs%%
           checked={selected.includes(channel)} onChange={event => setSelected(event.currentTarget.checked
@@ -163,7 +164,7 @@ use puniyu_design::{checkbox, Size};
 
 {
     let value = signal(%%checked%%);
-    checkbox("接收更新通知")
+    checkbox("%%rust:checkbox.receiveUpdates%%")
         .checked(value)
         .size(Size::%%nshSize%%)
         .disabled(%%nsh:disabled%%)
@@ -179,13 +180,13 @@ use puniyu_design::{checkbox, checkbox_group, ChoiceOption, Size};
     let value = signal(%%selected%%.to_vec());
     view()
         .gap(px(8.0))
-        .child(checkbox("全选")
+        .child(checkbox("%%rust:checkbox.selectAll%%")
             .size(Size::%%nshSize%%)
             .disabled(%%nsh:disabled%%)
             .checked(move || value.get().len() == channels.len())
             .indeterminate(move || !value.get().is_empty() && value.get().len() < channels.len())
             .on_value_change(move |all| value.set(if all { channels.to_vec() } else { vec![] })))
-        .child(checkbox_group("通知渠道", channels.map(|name| ChoiceOption::new(name, name)), value)
+        .child(checkbox_group("%%rust:checkbox.notificationChannels%%", channels.map(|name| ChoiceOption::new(name, name)), value)
             .size(Size::%%nshSize%%)
             .disabled(%%nsh:disabled%%)
             .on_value_change(move |next| value.set(next)))

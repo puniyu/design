@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n'
-import { useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { useMemo, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import { PTree, type TreeItem } from '../Tree/Tree'
 import { useFloating } from '../overlay/useFloating'
 import { type Value } from '../types'
@@ -22,14 +22,16 @@ export function PTreeSelect<T extends Value>({ items, value, onValueChange, disa
   useImperativeHandle(ref, () => trigger.current!, [])
   useFloating(trigger, panel, open, setOpen)
 
-  function find(nodes: readonly TreeItem<T>[]): TreeItem<T> | undefined {
-    for (const item of nodes) {
-      if (item.value === value) return item
-      const child = item.children && find(item.children)
-      if (child) return child
+  const selected = useMemo(() => {
+    function find(nodes: readonly TreeItem<T>[]): TreeItem<T> | undefined {
+      for (const item of nodes) {
+        if (item.value === value) return item
+        const child = item.children && find(item.children)
+        if (child) return child
+      }
     }
-  }
-  const selected = find(items)
+    return value === undefined ? undefined : find(items)
+  }, [items, value])
   useLayoutEffect(() => { setOpen(false) }, [disabled])
   useLayoutEffect(() => {
     trigger.current?.setCustomValidity(required && !selected ? t('select.required') : '')

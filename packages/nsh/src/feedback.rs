@@ -67,7 +67,7 @@ pub(super) fn with_actions(frame: View, actions: Vec<AnyElement>, margin: f32) -
         .flex_row()
         .flex_wrap()
         .justify_center()
-        .gap(px(8.))
+        .gap(px(spacing::SM))
         .mt(px(margin));
     for action in actions {
         row = row.child(action);

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_styles/puniyu_styles.dart';
 import 'package:puniyu_i18n/puniyu_i18n.dart';
 
 import 'navigation.dart';
@@ -47,10 +48,10 @@ class _PStepsState<T> extends State<PSteps<T>>
         container: true,
         label: widget._label ?? t('navigation.steps'),
         child: Padding(
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(SakuraSpacing.xs),
           child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: SakuraSpacing.sm,
+            runSpacing: SakuraSpacing.sm,
             children: [
               for (final (index, item) in widget.items.indexed)
                 NavigationButton(
@@ -60,14 +61,14 @@ class _PStepsState<T> extends State<PSteps<T>>
                   selected: index == current,
                   finished: index < current,
                   secondary: true,
-                  height: 44,
+                  height: SakuraSize.touch,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+                    horizontal: SakuraSpacing.md,
+                    vertical: SakuraSpacing.sm,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
-                    spacing: 8,
+                    spacing: SakuraSpacing.sm,
                     children: [
                       Builder(
                         builder: (context) => Container(

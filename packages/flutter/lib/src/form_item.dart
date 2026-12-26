@@ -209,20 +209,22 @@ class PFormItemState extends State<PFormItem> {
                       ),
                   ],
                 ),
-                style: Sakura.textStyle(
-                  context,
-                  size: 14,
-                  height: 1.5,
-                ).copyWith(color: c.foreground, fontWeight: FontWeight.w500),
+                style:
+                    Sakura.textStyle(
+                      context,
+                      size: SakuraTypography.body.size,
+                      height: SakuraTypography.body.height,
+                    ).copyWith(
+                      color: c.foreground,
+                      fontWeight: SakuraTypography.labelWeight,
+                    ),
               ),
               if (widget.caption case final caption?)
                 Text(
                   caption,
-                  style: Sakura.textStyle(
-                    context,
-                    size: 12,
-                    height: 1.5,
-                  ).copyWith(color: c.foregroundSecondary),
+                  style: SakuraTypography.smallLabel
+                      .of(context)
+                      .copyWith(color: c.foregroundSecondary),
                 ),
             ],
           ),
@@ -234,16 +236,20 @@ class PFormItemState extends State<PFormItem> {
             child: Container(
               padding: error == null
                   ? null
-                  : const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  : const EdgeInsets.symmetric(
+                      horizontal: SakuraSpacing.sm,
+                      vertical: SakuraSpacing.xs,
+                    ),
               decoration: error == null
                   ? null
                   : BoxDecoration(
                       color: c.dangerBackground,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(SakuraRadius.sm),
                     ),
               child: Text(
                 text,
-                style: Sakura.textStyle(context, size: 12, height: 1.5)
+                style: SakuraTypography.smallLabel
+                    .of(context)
                     .copyWith(
                       color: error == null
                           ? c.foregroundSecondary

@@ -29,10 +29,8 @@ const query = ref('')
 const active = ref(-1)
 useFloating(trigger, panel, open)
 
-const selected = computed(() => {
-  const values = new Set<string | number>(Array.isArray(model.value) ? model.value : [model.value])
-  return options?.filter(option => values.has(option.value)) ?? []
-})
+const values = computed(() => new Set<string | number>(Array.isArray(model.value) ? model.value : [model.value]))
+const selected = computed(() => options?.filter(option => values.value.has(option.value)) ?? [])
 watchEffect(() => {
   trigger.value?.setCustomValidity(required && !selected.value.length ? t('select.required') : '')
 })
@@ -51,7 +49,7 @@ watch([open, filtered], () => {
     nextTick(selectText)
     return
   }
-  const current = filtered.value.findIndex(option => !option.disabled && selected.value.includes(option))
+  const current = filtered.value.findIndex(option => !option.disabled && values.value.has(option.value))
   active.value = current >= 0 ? current : filtered.value.findIndex(option => !option.disabled)
 }, { flush: 'sync' })
 watch([active, filtered], () => {
@@ -159,7 +157,7 @@ defineExpose({ focus: () => (trigger.value ?? select.value)?.focus() })
     <span v-if="open" :id="id" ref="panel" class="p-select-panel" v-bind="{ popover: 'manual' }" role="listbox"
       :aria-multiselectable="multiple" @mousedown.prevent @click.prevent>
       <span v-for="(option, index) in filtered" :id="id + '-' + index" :key="option.value" role="option"
-        :aria-disabled="option.disabled" :aria-selected="selected.includes(option)" :data-active="active === index"
+        :aria-disabled="option.disabled" :aria-selected="values.has(option.value)" :data-active="active === index"
         @click="choose(option)">{{ option.label }}</span>
       <span v-if="!filtered.length" role="status">{{ t(options?.length ? 'select.noMatch' : 'select.noOptions') }}</span>
     </span>

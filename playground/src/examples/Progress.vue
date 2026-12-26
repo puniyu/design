@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '进度条', group: '反馈', order: 140, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'progress.title', group: 'group.feedback', order: 140, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -11,8 +11,8 @@ import { PProgress } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 import { definePlayground } from '@/components/Playground/definePlayground'
 
-const { controls, values } = definePlayground({ value: { default: 45, min: 0, max: 100 }, label: demo('上传进度') as string })
-const resetLabel = useDemoDefault(values, 'label', () => demo('上传进度'))
+const { controls, values } = definePlayground({ value: { default: 45, min: 0, max: 100 }, label: demo('progress.uploadProgress') as string })
+const resetLabel = useDemoDefault(values, 'label', () => demo('progress.uploadProgress'))
 </script>
 
 <template>

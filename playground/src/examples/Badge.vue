@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '徽标', group: '展示', order: 90, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'badge.title', group: 'group.display', order: 90, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -12,7 +12,7 @@ import { PBadge } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 import { variants } from '@/components/Playground/definePlayground'
 
-const labels = ['3', '12', '99+', '完成', '待办', '8']
+const labels = ['3', '12', '99+', 'badge.done', 'badge.toDo', '8']
 
 const samples = computed(() => variants.map((variant, index) => ({
   label: demo(labels[index]),

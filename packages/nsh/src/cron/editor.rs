@@ -3,7 +3,7 @@ use crate::{
     ChoiceToggle, Size, Variant, checkbox,
     i18n::{localized_button, t, tr},
     input, paint,
-    styles::{color::*, radius},
+    styles::{color::*, radius, spacing},
     toggle::Kind,
 };
 use nsh_core::{LiveRegion, prelude::*};
@@ -19,13 +19,13 @@ enum Mode {
 }
 
 pub(super) fn row() -> View {
-    view().flex_row().flex_wrap().gap(px(8.))
+    view().flex_row().flex_wrap().gap(px(spacing::SM))
 }
 
 fn entry(label: &'static str, value: Signal<String>) -> View {
     view()
         .w(px(92.))
-        .gap(px(4.))
+        .gap(px(spacing::XS))
         .child(text(move || t(label)).text_color(paint(FOREGROUND_SECONDARY)))
         .child(input(value).size(Size::Sm).localized_label(label))
 }
@@ -127,8 +127,8 @@ pub(super) fn panel(
     }
     let original = token.to_owned();
     view()
-        .gap(px(8.))
-        .p(px(12.))
+        .gap(px(spacing::SM))
+        .p(px(spacing::MD))
         .rounded(px(radius::MD))
         .bg(paint(SURFACE_MUTED))
         .child(
@@ -152,7 +152,7 @@ pub(super) fn panel(
             ),
             Some(Mode::Step) => Some(
                 view()
-                    .gap(px(8.))
+                    .gap(px(spacing::SM))
                     .child(dynamic(move || {
                         checkbox(t("cron.bounded"))
                             .size(Size::Sm)
@@ -179,20 +179,24 @@ pub(super) fn panel(
                         n.to_string()
                     };
                     items = items.child(
-                        view().px(px(8.)).rounded_full().bg(paint(SURFACE)).child(
-                            checkbox(label)
-                                .size(Size::Sm)
-                                .checked(move || selected.with(|s| s.contains(&n)))
-                                .on_value_change(move |checked| {
-                                    selected.update(|s| {
-                                        if checked {
-                                            s.insert(n);
-                                        } else {
-                                            s.remove(&n);
-                                        }
-                                    })
-                                }),
-                        ),
+                        view()
+                            .px(px(spacing::SM))
+                            .rounded_full()
+                            .bg(paint(SURFACE))
+                            .child(
+                                checkbox(label)
+                                    .size(Size::Sm)
+                                    .checked(move || selected.with(|s| s.contains(&n)))
+                                    .on_value_change(move |checked| {
+                                        selected.update(|s| {
+                                            if checked {
+                                                s.insert(n);
+                                            } else {
+                                                s.remove(&n);
+                                            }
+                                        })
+                                    }),
+                            ),
                     );
                 }
                 Some(items.into_element())

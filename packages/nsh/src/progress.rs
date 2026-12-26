@@ -2,7 +2,7 @@ use crate::i18n::t;
 use crate::paint;
 use crate::theme::body;
 use nsh_core::{AccessibilityState, AccessibilityValue, prelude::*};
-use puniyu_styles::{color::*, radius};
+use puniyu_styles::{color::*, radius, spacing};
 
 pub struct Progress {
     value: f32,
@@ -81,7 +81,7 @@ impl IntoElement for Progress {
         body()
             .flex_row()
             .items_center()
-            .gap(px(12.))
+            .gap(px(spacing::MD))
             .w_full()
             .role(AccessibilityRole::Progressbar)
             .label(label)

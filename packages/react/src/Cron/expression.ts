@@ -1,4 +1,4 @@
-type Translate = (key: string, params?: Record<string, string | number>) => string
+import type { Translate } from '../../../i18n/src'
 
 export const cronPresets = [
   ['cron.five', '*/5 * * * *'],
@@ -55,9 +55,9 @@ function validate(token: string, name: string, min: number, max: number, t: Tran
 }
 
 type Field = ReturnType<typeof describeCron>['fields'][number]
-const days = ['cron.sun', 'cron.mon', 'cron.tue', 'cron.wed', 'cron.thu', 'cron.fri', 'cron.sat', 'cron.sun']
+const days = ['cron.sun', 'cron.mon', 'cron.tue', 'cron.wed', 'cron.thu', 'cron.fri', 'cron.sat', 'cron.sun'] as const
 
-function summarize(fields: { name: string, token: string }[], t: Translate): string {
+function summarize(fields: { name: typeof definitions[number][0], token: string }[], t: Translate): string {
   const tokens = fields.map(field => field.token)
   const second = tokens.length === 6 ? tokens.shift() : undefined
   const [minute, hour, day, month, week] = tokens as [string, string, string, string, string]

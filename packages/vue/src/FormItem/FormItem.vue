@@ -16,8 +16,8 @@ const { name, label, required, validator, help, error } = defineProps<{
 const form = inject(formKey)!
 const id = useId()
 const control = () => document.getElementById(id)
-const message = ref<string | { key: string }>('')
-const invalid = computed(() => error || (typeof message.value === 'string' ? message.value : t(message.value.key, { label })))
+const message = ref<string | { key: 'form.required' | 'form.failed' }>('')
+const invalid = computed(() => error || (typeof message.value === 'string' ? message.value : message.value.key === 'form.required' ? t(message.value.key, { label }) : t(message.value.key)))
 const value = computed(() => form.model[name])
 let revision = 0
 let pending: Promise<boolean> | undefined
@@ -64,7 +64,7 @@ async function check(current: number): Promise<boolean> {
   const input = value.value
   const empty = input == null || input === false || (typeof input === 'string' && !input.trim())
     || (Array.isArray(input) && !input.length)
-  let result
+  let result: typeof message.value | void
   if (required && empty) {
     result = { key: 'form.required' }
   } else {

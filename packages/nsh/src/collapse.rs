@@ -2,6 +2,7 @@ use crate::NavigationItem;
 use crate::navigation::{caption, control, toggle};
 use crate::{paint, styles::color::*};
 use nsh_core::prelude::*;
+use puniyu_styles::spacing;
 
 pub struct CollapseItem<T> {
     item: NavigationItem<T>,
@@ -46,7 +47,7 @@ impl<T> Collapse<T> {
 }
 impl<T: Clone + PartialEq + 'static> IntoElement for Collapse<T> {
     fn into_element(self) -> AnyElement {
-        let mut root = view().p(px(4.));
+        let mut root = view().p(px(spacing::XS));
         let Self {
             items,
             value,
@@ -70,7 +71,7 @@ impl<T: Clone + PartialEq + 'static> IntoElement for Collapse<T> {
                 .child(
                     control(label.clone(), disabled, false)
                         .justify_between()
-                        .gap(px(12.))
+                        .gap(px(spacing::MD))
                         .accessibility_state(move || AccessibilityState {
                             disabled,
                             expanded: Some(open.get()),
@@ -100,8 +101,8 @@ impl<T: Clone + PartialEq + 'static> IntoElement for Collapse<T> {
                     view()
                         .role(AccessibilityRole::Region)
                         .label(label.clone())
-                        .px(px(8.))
-                        .py(px(12.))
+                        .px(px(spacing::SM))
+                        .py(px(spacing::MD))
                         .child(content())
                 }))
                 .child(view().h(px(1.)).bg(paint(BORDER)));

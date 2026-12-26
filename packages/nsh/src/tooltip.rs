@@ -3,6 +3,8 @@ use crate::{
     styles::radius,
 };
 use nsh_core::prelude::*;
+use puniyu_styles::font;
+use puniyu_styles::spacing;
 use std::time::Duration;
 
 pub struct Tooltip {
@@ -67,18 +69,22 @@ impl IntoElement for Tooltip {
                         .anchor(&anchor)
                         .placement(Placement::Top)
                         .offset(px(6.0))
-                        .margin(px(8.0))
+                        .margin(px(spacing::SM))
                         .escape_only(true)
                         .on_cancel(move || open.set(false))
                         .child(
                             panel()
-                                .max_w(|| px((window().width.0 - 16.0).clamp(0.0, 280.0)))
+                                .max_w(|| {
+                                    px((window().width.0 - 2.0 * spacing::SM).clamp(0.0, 280.0))
+                                })
                                 .rounded(px(radius::MD))
                                 .px(px(10.0))
                                 .py(px(6.0))
                                 .on_mouse_enter(enter)
                                 .on_mouse_leave(leave)
-                                .child(text(self.content.clone()).text_size(px(12.0))),
+                                .child(
+                                    text(self.content.clone()).text_size(px(font::CAPTION.size)),
+                                ),
                         )
                 })
             }))

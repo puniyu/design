@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { PlaygroundMeta } from '@/components/Playground/definePlayground'
 
-export const meta = { title: '图标', group: '基础', order: 11, custom: true } satisfies PlaygroundMeta
+export const meta = { title: 'icon.title', group: 'group.basics', order: 11, custom: true } satisfies PlaygroundMeta
 </script>
 
 <script setup lang="ts">
@@ -14,10 +14,10 @@ import { sizes } from '@/components/Playground/definePlayground'
 
 const controls = { name: ['check', 'plus', 'arrow', 'external'], size: sizes, label: '' }
 const samples = computed(() => [
-  { label: demo('装饰图标'), values: { name: 'check' } },
-  { label: demo('添加'), values: { name: 'plus', label: demo('添加'), size: 'sm' } },
-  { label: demo('下一步'), values: { name: 'arrow', label: demo('下一步'), size: 'lg' } },
-  { label: demo('外部链接'), values: { name: 'external', label: demo('外部链接') } },
+  { label: demo('icon.decorativeIcon'), values: { name: 'check' } },
+  { label: demo('icon.add'), values: { name: 'plus', label: demo('icon.add'), size: 'sm' } },
+  { label: demo('icon.next'), values: { name: 'arrow', label: demo('icon.next'), size: 'lg' } },
+  { label: demo('icon.externalLink'), values: { name: 'external', label: demo('icon.externalLink') } },
 ] as const)
 const { presets, state, reset } = useDemoPresets(samples, () => ({ name: 'check', size: sizes.default, label: '' }), 'label')
 </script>

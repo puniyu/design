@@ -215,7 +215,10 @@ class _UploadState extends State<PUpload> {
     final l = PuniyuLocalizations.of(context);
     final c = Sakura.of(context);
     Widget error(String text) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: SakuraSpacing.sm,
+        vertical: SakuraSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: c.dangerBackground,
         borderRadius: Sakura.radius,
@@ -225,13 +228,13 @@ class _UploadState extends State<PUpload> {
     return DefaultTextStyle(
       style: Sakura.textStyle(
         context,
-        size: 14,
-        height: 1.5,
+        size: SakuraTypography.body.size,
+        height: SakuraTypography.body.height,
       ).copyWith(color: c.foreground),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
+        spacing: SakuraSpacing.sm,
         children: [
           Semantics(
             hint: errors.map((problem) => problem(l)).join('\n'),
@@ -267,8 +270,8 @@ class _UploadState extends State<PUpload> {
               explicitChildNodes: true,
               child: Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
+                spacing: SakuraSpacing.sm,
+                runSpacing: SakuraSpacing.sm,
                 children: [
                   Text(entry.file.name),
                   entry.status == _UploadStatus.failure

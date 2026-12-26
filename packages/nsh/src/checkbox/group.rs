@@ -1,6 +1,7 @@
 use crate::{ChoiceControl, ChoiceOption};
 use crate::{checkbox, choice::toggle};
 use nsh_core::prelude::*;
+use puniyu_styles::spacing;
 pub fn checkbox_group<T: Clone + PartialEq + 'static>(
     label: impl Into<String>,
     items: impl IntoIterator<Item = ChoiceOption<T>>,
@@ -16,7 +17,7 @@ pub fn checkbox_group<T: Clone + PartialEq + 'static>(
             .label(label)
             .flex_row()
             .flex_wrap()
-            .gap(px(16.));
+            .gap(px(spacing::LG));
         for item in items {
             let key = item.value.clone();
             let change = change.clone();

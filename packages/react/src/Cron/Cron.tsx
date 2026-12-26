@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
 import { cronPresets, describeCron, detectPrecision, editField, modes, optionLabel, preview, toggleValue, type Draft } from './expression'
 import { PButton } from '../Button/Button'
@@ -26,7 +26,9 @@ export function PCron({ value, onValueChange, precision, size = 'md', disabled =
   const detected = detectPrecision(value, previous)
   if (previous !== detected) setPrevious(detected)
   const format = precision ?? detected
-  const { hint, error, fields, editable, summary } = describeCron(value, format, precision === undefined, t)
+  const { hint, error, fields, editable, summary } = useMemo(
+    () => describeCron(value, format, precision === undefined, t), [value, format, precision, t],
+  )
   const locked = disabled || readOnly || composition !== undefined
   const popup = usePopup()
   const panel = useRef<HTMLDivElement>(null)
@@ -37,6 +39,7 @@ export function PCron({ value, onValueChange, precision, size = 'md', disabled =
     else setDraft(undefined)
   }, [popup.open, popup.panel])
   useLayoutEffect(() => { panel.current?.focus() }, [draft?.field])
+  const selected = draft?.mode === 'cron.multiple' ? new Set(draft.selected) : undefined
   const result = draft && preview(value, draft, t)
   function update(patch: Partial<Draft>) {
     if (draft) setDraft({ ...draft, ...patch })
@@ -100,8 +103,8 @@ export function PCron({ value, onValueChange, precision, size = 'md', disabled =
           </label>)}
         </div>}
         {draft.mode === 'cron.multiple' && <div className="p-cron-row" role="group" aria-label={t('cron.multiLabel', { name: t(draft.field.name) })}>
-          {draft.values.map(n => <PButton key={n} size={size} variant={draft.selected.includes(n) ? 'primary' : 'secondary'}
-            aria-pressed={draft.selected.includes(n)} onClick={() => update({ selected: toggleValue(draft.selected, n) })}>
+          {draft.values.map(n => <PButton key={n} size={size} variant={selected?.has(n) ? 'primary' : 'secondary'}
+            aria-pressed={selected?.has(n)} onClick={() => update({ selected: toggleValue(draft.selected, n) })}>
             {optionLabel(draft.field, n, t)}
           </PButton>)}
         </div>}
