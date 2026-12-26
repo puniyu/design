@@ -86,7 +86,7 @@ class _PMenuState<T> extends State<PMenu<T>> with NavigationFocus<T, PMenu<T>> {
                       toggle(value);
                       return;
                     }
-                    widget.onChanged(value);
+                    if (value != widget.value) widget.onChanged(value);
                     if (item.href case final href?) {
                       if (widget.onNavigate != null) {
                         widget.onNavigate!(href);

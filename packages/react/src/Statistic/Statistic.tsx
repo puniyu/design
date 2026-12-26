@@ -8,7 +8,7 @@ export function PStatistic({ label, value, locale, precision, renderValue }: {
   renderValue?: (formatted: string, value: number) => ReactNode
 }) {
   const digits = precision === undefined ? undefined : Math.min(100, Math.max(0, precision || 0))
-  const formatted = new Intl.NumberFormat(locale, {
+  const formatted = new Intl.NumberFormat(locale?.replaceAll('_', '-') || undefined, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(value)

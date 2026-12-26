@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'overlay/notice.dart';
 
@@ -23,13 +24,13 @@ class PNotification extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 12,
+      spacing: SakuraSpacing.md,
       children: [
         Semantics(
           liveRegion: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
+            spacing: SakuraSpacing.xs,
             children: [
               Text(
                 title,

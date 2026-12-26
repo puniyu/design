@@ -18,7 +18,8 @@ const panel = useTemplateRef<HTMLElement>('panel')
 const cancel = useTemplateRef<InstanceType<typeof PButton>>('cancel')
 useFloating(trigger, panel, open)
 
-async function toggle() {
+async function toggle(event: MouseEvent) {
+  if (event.defaultPrevented) return
   open.value = !open.value
   await nextTick()
   cancel.value?.$el.focus({ preventScroll: true })

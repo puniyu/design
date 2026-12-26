@@ -4,6 +4,11 @@ const fn pair(light: u32, dark: u32) -> ColorPair {
     ColorPair { light, dark }
 }
 
+pub const BACKGROUND: ColorPair = pair(0xfafafa, 0x18181b);
+pub const FOREGROUND_MUTED: ColorPair = pair(0x71717a, 0xa1a1aa);
+pub const BRAND_SUBTLE: ColorPair = pair(0xfdf0f5, 0xfdf0f5);
+pub const BRAND_SOFT: ColorPair = pair(0xf6c7d9, 0xf6c7d9);
+pub const LINK: ColorPair = ACCENT_FOREGROUND;
 pub const PRIMARY: ColorPair = pair(0xf2a7c3, 0xf2a7c3);
 pub const PRIMARY_FOREGROUND: ColorPair = pair(0x38232d, 0x38232d);
 pub const PRIMARY_HOVER: ColorPair = pair(0xed97b8, 0xed97b8);

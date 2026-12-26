@@ -28,13 +28,14 @@ class PCollapse<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Sakura.of(context);
+    final expanded = multiple ? value.toSet() : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: items.map((item) {
-        final open = multiple
-            ? value.contains(item.value)
-            : value.isNotEmpty && value.first == item.value;
+        final open =
+            expanded?.contains(item.value) ??
+            (value.isNotEmpty && value.first == item.value);
         return Container(
           key: ValueKey(item.value),
           decoration: BoxDecoration(

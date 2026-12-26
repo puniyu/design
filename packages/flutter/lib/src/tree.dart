@@ -62,10 +62,13 @@ class _TreeState<T extends Object> extends State<PTree<T>> {
     final height = PSize.md.heightOf(context);
     final selected = widget.value ?? selection;
     final opened = widget.expanded ?? branches;
+    final expanded = opened.toSet();
     final rows = <_Row<T>>[];
     void visit(List<PTreeItem<T>> items, int depth, T? parent) {
       for (final (i, item) in items.indexed) {
-        final open = item.children.isEmpty ? null : opened.contains(item.value);
+        final open = item.children.isEmpty
+            ? null
+            : expanded.contains(item.value);
         rows.add((
           item: item,
           depth: depth,
@@ -94,6 +97,7 @@ class _TreeState<T extends Object> extends State<PTree<T>> {
 
     void select(T key) {
       activate(key);
+      if (selected == key) return;
       if (widget.value == null) selection = key;
       widget.onValueChange?.call(key);
     }

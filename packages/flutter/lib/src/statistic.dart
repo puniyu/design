@@ -18,15 +18,9 @@ class PStatistic extends StatelessWidget {
   final Widget Function(String formatted, num value)? renderValue;
 
   String _format(NumberFormat formatter) {
-    final digits = precision?.clamp(0, 100);
-    if (digits == null || !value.isFinite) return formatter.format(value);
-    if (digits <= 15) {
-      formatter
-        ..minimumFractionDigits = digits
-        ..maximumFractionDigits = digits;
-      return formatter.format(value);
-    }
-    final parts = value.toString().replaceFirst('-', '').split('e');
+    if (!value.isFinite) return formatter.format(value);
+    final digits = precision?.clamp(0, 100) ?? 3;
+    final parts = value.toString().replaceFirst(RegExp(r'^-'), '').split('e');
     final mantissa = parts.first.split('.');
     final exponent = parts.length == 2 ? int.parse(parts.last) : 0;
     final scale =
@@ -36,23 +30,60 @@ class PStatistic extends StatelessWidget {
     final scaled = scale >= 0
         ? coefficient * power
         : (coefficient + (power >> 1)) ~/ power;
-    final fraction = (scaled % BigInt.from(10).pow(digits)).toString().padLeft(
-      digits,
-      '0',
-    );
-    final zero = formatter.symbols.ZERO_DIGIT.codeUnitAt(0);
-    final localized = String.fromCharCodes(
-      fraction.codeUnits.map((d) => d - 48 + zero),
-    );
-    final whole = value is int ? value : value.truncateToDouble();
-    return '${formatter.format(whole)}${formatter.symbols.DECIMAL_SEP}$localized';
+    final number = scaled.toString().padLeft(digits + 1, '0');
+    final split = number.length - digits;
+    var fraction = number.substring(split);
+    if (precision == null) fraction = fraction.replaceFirst(RegExp(r'0+$'), '');
+    final symbols = formatter.symbols;
+    final groups = symbols.DECIMAL_PATTERN
+        .split(';')
+        .first
+        .split('.')
+        .first
+        .split(',');
+    final primary = groups.last.length;
+    final secondary = groups.length > 2
+        ? groups[groups.length - 2].length
+        : primary;
+    final skipGroup =
+        split == 4 &&
+        const {
+          'es',
+          'es_ES',
+          'it',
+          'it_IT',
+          'it_CH',
+          'pl',
+          'pl_PL',
+          'pt_PT',
+        }.contains(formatter.locale);
+    final zero = symbols.ZERO_DIGIT.codeUnitAt(0);
+    final result = StringBuffer();
+    if (value.isNegative) result.write(symbols.MINUS_SIGN);
+    for (var i = 0; i < split + fraction.length; i++) {
+      if (i == split) {
+        result.write(symbols.DECIMAL_SEP);
+      } else if (!skipGroup &&
+          i > 0 &&
+          groups.length > 1 &&
+          split - i >= primary &&
+          (split - i - primary) % secondary == 0) {
+        result.write(symbols.GROUP_SEP);
+      }
+      result.writeCharCode(zero + number.codeUnitAt(i) - 48);
+    }
+    return result.toString();
   }
 
   @override
   Widget build(BuildContext context) {
     final c = Sakura.of(context);
     final formatter = NumberFormat.decimalPattern(
-      locale ?? Localizations.maybeLocaleOf(context)?.toString(),
+      Intl.verifiedLocale(
+        locale ?? Localizations.maybeLocaleOf(context)?.toString(),
+        NumberFormat.localeExists,
+        onFailure: (_) => 'en_US',
+      ),
     );
     final formatted = _format(formatter);
     return Column(

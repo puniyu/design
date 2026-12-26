@@ -26,7 +26,7 @@ function clearValidate() {
   message.value = ''
 }
 
-watch([value, () => name, () => error, () => required], () => {
+watch([value, () => name, () => label, () => error, () => required], () => {
   form.invalidate()
   clearValidate()
 }, { deep: true, flush: 'sync' })

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 export function PPagination({ total, pageSize = 10, disabled, label = '分页', value, onValueChange }: {
   total: number
@@ -13,8 +13,13 @@ export function PPagination({ total, pageSize = 10, disabled, label = '分页', 
   const page = Math.min(count, Math.max(1, Math.floor(value) || 1))
   const start = Math.max(1, Math.min(page - 2, count - 4))
   const pages = Array.from({ length: Math.min(5, count) }, (_, index) => start + index)
+  const normalized = useRef<{ value: number; page: number } | null>(null)
   useEffect(() => {
-    if (page !== value) onValueChange(page)
+    if (page === value) normalized.current = null
+    else if (!Object.is(normalized.current?.value, value) || normalized.current?.page !== page) {
+      normalized.current = { value, page }
+      onValueChange(page)
+    }
   }, [page, value, onValueChange])
 
   return (
@@ -22,7 +27,7 @@ export function PPagination({ total, pageSize = 10, disabled, label = '分页', 
       <button type="button" data-size="md" aria-label="上一页" disabled={disabled || page === 1} onClick={() => onValueChange(page - 1)}>‹</button>
       {pages.map(number => (
         <button key={number} type="button" data-size="md" aria-label={`第 ${number} 页，共 ${count} 页`}
-          aria-current={number === page ? 'page' : undefined} disabled={disabled} onClick={() => onValueChange(number)}>
+          aria-current={number === page ? 'page' : undefined} disabled={disabled} onClick={() => { if (number !== value) onValueChange(number) }}>
           {number}
         </button>
       ))}

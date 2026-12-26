@@ -20,6 +20,5 @@ const framework = defineModel<string>('framework', { required: true })
   background: var(--muted);
   border-radius: 12px;
 }
-.tool { min-height: 44px; }
-.tool[aria-pressed='true'] { background: light-dark(#fdf0f5, #332830); }
+.tool { min-height: 44px; padding-inline: 4px; }
 </style>

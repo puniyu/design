@@ -31,7 +31,12 @@ class _ScrollAreaState extends State<PScrollArea> {
   }
 
   KeyEventResult handle(FocusNode node, KeyEvent event) {
-    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final keyboard = HardwareKeyboard.instance;
+    if (event is KeyUpEvent ||
+        keyboard.isAltPressed ||
+        keyboard.isControlPressed ||
+        keyboard.isMetaPressed)
+      return KeyEventResult.ignored;
     final key = event.logicalKey;
     final controller =
         key == LogicalKeyboardKey.arrowLeft ||

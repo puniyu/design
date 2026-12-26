@@ -135,7 +135,7 @@ PButton(
   size: PSize.%%size%%,
   loading: %%loading%%,
   disabled: %%disabled%%,
-  onPressed: () {},
+  onPressed: () => debugPrint('点击'),
   child: const Text(%%text%%),
 )
 </example>
@@ -146,7 +146,7 @@ PButton.icon(
   size: PSize.%%size%%,
   loading: %%loading%%,
   disabled: %%disabled%%,
-  onPressed: () {},
+  onPressed: () => debugPrint('点击'),
   icon: const Icon(Icons.add),
   label: %%text%%,
 )

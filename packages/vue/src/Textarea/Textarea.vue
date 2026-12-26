@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, onUpdated, useTemplateRef } from 'vue'
+import { restoreValue } from '../Input/restoreValue'
 
 const { size = 'md', autosize } = defineProps<{
   autosize?: boolean | { minRows?: number, maxRows?: number }
@@ -7,6 +8,7 @@ const { size = 'md', autosize } = defineProps<{
 }>()
 
 const model = defineModel<string>({ default: '' })
+const restore = restoreValue(model)
 const textarea = useTemplateRef<HTMLTextAreaElement>('textarea')
 
 let observer: ResizeObserver | undefined
@@ -57,5 +59,5 @@ defineExpose({ focus: () => textarea.value?.focus() })
 
 <template>
   <textarea ref="textarea" v-model="model" class="p-textarea" :data-size="size"
-    :data-autosize="autosize ? '' : undefined" @input="resize" />
+    :data-autosize="autosize ? '' : undefined" @input="restore($event).then(resize)" />
 </template>

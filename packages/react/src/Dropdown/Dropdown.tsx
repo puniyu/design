@@ -27,7 +27,7 @@ export function PDropdown({ items, onSelect, onClick, onKeyDown, ...props }: Omi
   }
   useLayoutEffect(() => { if (open) move(initial.current) }, [open])
   function navigate(event: KeyboardEvent) {
-    if (event.defaultPrevented) return
+    if (event.defaultPrevented || event.nativeEvent.isComposing || props.loading || props.disabled) return
     if (event.key === 'Tab' && open) close()
     else if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
       event.preventDefault()

@@ -45,15 +45,19 @@ impl Slider {
 }
 impl IntoElement for Slider {
     fn into_element(self) -> AnyElement {
-        let disabled = computed(move || self.disabled.get());
         let width = signal(0f32);
         let min = self.min;
-        let max = self.max.max(min);
+        let limit = self.max.max(min);
         let value = self.value;
         let step = self.step;
+        let steps = ((limit - min) / step + 1e-10).floor();
+        let max = (min + steps * step).min(limit);
+        let disabled = computed(move || self.disabled.get() || steps == 0.);
+        let snap = move |n: f64| (min + ((n - min) / step).round() * step).clamp(min, max);
+        let current = move || snap(value.get());
         let change = move |n: f64| {
             if !disabled.get() {
-                value.set((min + ((n - min) / step).round() * step).clamp(min, max))
+                value.set(snap(n))
             }
         };
         let drag = move |e: &ResponderEvent| {
@@ -64,8 +68,7 @@ impl IntoElement for Slider {
         };
         let offset = move || {
             px(if max > min {
-                (width.get() - 20.).max(0.)
-                    * ((value.get() - min) / (max - min)).clamp(0., 1.) as f32
+                (width.get() - 20.).max(0.) * ((current() - min) / (max - min)).clamp(0., 1.) as f32
             } else {
                 0.
             })
@@ -84,15 +87,15 @@ impl IntoElement for Slider {
                     .to_vec(),
             )
             .on_accessibility_action(move |action: &str| match action {
-                "increment" => change(value.get() + step),
-                "decrement" => change(value.get() - step),
+                "increment" => change(current() + step),
+                "decrement" => change(current() - step),
                 _ => {}
             })
             .accessibility_value(move || {
                 Some(nsh_core::AccessibilityValue {
                     min: Some(min as f32),
                     max: Some(max as f32),
-                    now: Some(value.get() as f32),
+                    now: Some(current() as f32),
                     ..Default::default()
                 })
             })
@@ -111,10 +114,10 @@ impl IntoElement for Slider {
             .on_responder_grant(drag)
             .on_responder_move(drag)
             .on_key_down(move |e: &KeyEvent| match e.key.as_ref() {
-                "ArrowLeft" | "ArrowDown" => change(value.get() - step),
-                "ArrowRight" | "ArrowUp" => change(value.get() + step),
-                "PageDown" => change(value.get() - 10. * step),
-                "PageUp" => change(value.get() + 10. * step),
+                "ArrowLeft" | "ArrowDown" => change(current() - step),
+                "ArrowRight" | "ArrowUp" => change(current() + step),
+                "PageDown" => change(current() - 10. * step),
+                "PageUp" => change(current() + 10. * step),
                 "Home" => change(min),
                 "End" => change(max),
                 _ => {}

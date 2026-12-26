@@ -66,9 +66,11 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
           .where((row) => widget.selected.contains(row.item.value))
           .map((row) => row.item.label)
           .join('、');
-  List<_Row<T>> get rows {
-    final filter = (widget.input ?? query).toLowerCase();
-    return walk(widget.options)
+  List<_Row<T>> get rows => filteredRows(widget);
+
+  List<_Row<T>> filteredRows(SelectField<T> field) {
+    final filter = (field.input ?? query.trim()).toLowerCase();
+    return walk(field.options)
         .where((row) => row.item.label.toLowerCase().contains(filter))
         .toList();
   }
@@ -92,7 +94,19 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
   @override
   void didUpdateWidget(SelectField<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (autocomplete && oldWidget.input != widget.input) active = -1;
+    if (open &&
+        (oldWidget.options != widget.options ||
+            oldWidget.input != widget.input)) {
+      final choices = rows;
+      final current = active < 0 ? null : choices.elementAtOrNull(active)?.item;
+      if (current == null ||
+          current.disabled ||
+          current.value !=
+              filteredRows(oldWidget).elementAtOrNull(active)?.item.value ||
+          autocomplete && oldWidget.input != widget.input) {
+        active = initialIndex(choices);
+      }
+    }
     if (widget.disabled ||
         oldWidget.searchable != widget.searchable ||
         (widget.onClear == null) != (oldWidget.onClear == null)) {
@@ -138,7 +152,9 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
     setState(() => active = index);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = activeKey.currentContext;
-      if (target != null) Scrollable.ensureVisible(target, alignment: 0.5);
+      if (mounted && open && active == index && target != null) {
+        Scrollable.ensureVisible(target, alignment: 0.5);
+      }
     });
   }
 
@@ -147,19 +163,18 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
     focus.requestFocus();
     portal.show();
     sync();
-    final choices = rows;
+    highlight(initialIndex(rows, last: last));
+  }
+
+  int initialIndex(List<_Row<T>> choices, {bool last = false}) {
+    if (autocomplete) return -1;
     final selected = choices.indexWhere(
       (row) => !row.item.disabled && widget.selected.contains(row.item.value),
     );
-    highlight(
-      autocomplete
-          ? -1
-          : selected >= 0
-          ? selected
-          : last
-          ? choices.lastIndexWhere((row) => !row.item.disabled)
-          : choices.indexWhere((row) => !row.item.disabled),
-    );
+    if (selected >= 0) return selected;
+    return last
+        ? choices.lastIndexWhere((row) => !row.item.disabled)
+        : choices.indexWhere((row) => !row.item.disabled);
   }
 
   void edit(String value) {
@@ -174,7 +189,7 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
     if (!open) {
       portal.show();
     }
-    highlight(autocomplete ? -1 : rows.indexWhere((row) => !row.item.disabled));
+    highlight(initialIndex(rows));
   }
 
   void pick(POption<T> item) {
@@ -317,6 +332,7 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
                       onTap: item.disabled ? null : () => toggle(item),
                       child: Icon(
                         opened ? Icons.expand_more : Icons.chevron_right,
+                        size: widget.size.iconSize,
                         color: color,
                         semanticLabel: opened ? '收起' : '展开',
                       ),
@@ -335,7 +351,8 @@ class _SelectFieldState<T> extends State<SelectField<T>> {
                     ),
                   ),
                 ),
-                if (selected) Icon(Icons.check, size: 18, color: color),
+                if (selected)
+                  Icon(Icons.check, size: widget.size.iconSize, color: color),
               ],
             ),
           ),

@@ -29,7 +29,14 @@ async function move(key: string) {
   target.focus()
 }
 
+function toggle(event: MouseEvent) {
+  if (event.defaultPrevented) return
+  if (open.value) open.value = false
+  else move('Home')
+}
+
 function navigate(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.isComposing || trigger.value?.ariaDisabled === 'true') return
   if (event.key === 'Tab' && open.value) {
     trigger.value?.focus()
     open.value = false
@@ -48,7 +55,7 @@ function select(value: string) {
 
 <template>
   <PButton v-bind="$attrs" :id="`${id}-trigger`" ref="button" aria-haspopup="menu" :aria-expanded="open"
-    :aria-controls="open ? id : undefined" @keydown="navigate" @click="open ? open = false : move('Home')">
+    :aria-controls="open ? id : undefined" @keydown="navigate" @click="toggle">
     <slot />
   </PButton>
   <div v-if="open" :id ref="panel" v-bind="{ popover: 'manual' }" class="p-dropdown" role="menu" :aria-labelledby="`${id}-trigger`"

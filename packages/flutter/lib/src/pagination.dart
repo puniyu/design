@@ -19,7 +19,7 @@ class PPagination extends StatefulWidget {
   final ValueChanged<int> onChanged;
   final bool disabled;
   final String label;
-  int get count => math.max(1, (total / math.max(1, pageSize)).ceil());
+  int get count => total <= 0 ? 1 : 1 + (total - 1) ~/ math.max(1, pageSize);
   int get page => value.clamp(1, count);
   @override
   State<PPagination> createState() => _PPaginationState();
@@ -62,7 +62,9 @@ class _PPaginationState extends State<PPagination> {
       selected: number ? target == page : null,
       onPressed: widget.disabled || target < 1 || target > count
           ? null
-          : () => widget.onChanged(target),
+          : () {
+              if (target != widget.value) widget.onChanged(target);
+            },
       child: Text(text, semanticsLabel: label),
     );
     return Semantics(

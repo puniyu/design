@@ -34,13 +34,13 @@ const setupCode = computed(() => `import { ref } from 'vue'
 
 const landscape = ${tokens.value.landscape}
 const broken = ref(${tokens.value.broken})`)
-const example = computed(() => `<PImage :src="broken ? 'data:,' : landscape" alt="暮色中的山谷"${tokens.value.preview} style="width: ${tokens.value.width}px" />
+const example = computed(() => `<PImage :src="broken ? 'data:,' : landscape" alt="暮色中的山谷"${tokens.value.preview} style="width: ${tokens.value.width}px"><template #fallback>山谷图片暂不可用</template></PImage>
 <PButton variant="secondary" @click="broken = !broken">{{ broken ? '恢复图片' : '模拟加载失败' }}</PButton>`)
 </script>
 
 <template>
   <Playground v-model:values="values" :controls :presets :tokens :example :setup-code="setupCode" :imports="['PButton', 'PImage']">
-    <PImage :src="values.broken ? 'data:,' : landscape" alt="暮色中的山谷" :preview="values.preview" :style="{ width: values.width + 'px' }" />
+    <PImage :src="values.broken ? 'data:,' : landscape" alt="暮色中的山谷" :preview="values.preview" :style="{ width: values.width + 'px' }"><template #fallback>山谷图片暂不可用</template></PImage>
     <PButton variant="secondary" @click="values.broken = !values.broken">{{ values.broken ? '恢复图片' : '模拟加载失败' }}</PButton>
   </Playground>
 </template>
@@ -54,7 +54,7 @@ const landscape = %%landscape%%
 export default function Example() {
   const [broken, setBroken] = useState(%%broken%%)
   return <>
-    <PImage src={broken ? 'data:,' : landscape} alt="暮色中的山谷"%%preview%% style={{ width: %%width%% }} />
+    <PImage src={broken ? 'data:,' : landscape} alt="暮色中的山谷" fallback="山谷图片暂不可用"%%preview%% style={{ width: %%width%% }} />
     <PButton variant="secondary" onClick={() => setBroken(!broken)}>{broken ? '恢复图片' : '模拟加载失败'}</PButton>
   </>
 }
@@ -87,7 +87,7 @@ use puniyu_design::{Variant, button};
     dynamic(move || {
         let src = if broken.get() { "".into() } else { landscape.clone() };
         view().gap(px(12.0))
-            .child(puniyu_design::image(src, "暮色中的山谷").width(%%nsh:width%% as f32).preview(%%nsh:preview%%))
+            .child(puniyu_design::image(src, "暮色中的山谷").fallback("山谷图片暂不可用").width(%%nsh:width%% as f32).preview(%%nsh:preview%%))
             .child(button(if broken.get() { "恢复图片" } else { "模拟加载失败" })
                 .variant(Variant::Secondary).on_press(move || broken.set(!broken.get())))
     })
@@ -104,7 +104,7 @@ Column(
   children: [
     SizedBox(
       width: %%dart:width%%,
-      child: PImage(src: broken ? 'data:,' : landscape, alt: '暮色中的山谷', preview: %%dart:preview%%),
+      child: PImage(src: broken ? 'data:,' : landscape, alt: '暮色中的山谷', fallback: const Text('山谷图片暂不可用'), preview: %%dart:preview%%),
     ),
     PButton(
       variant: PButtonVariant.secondary,

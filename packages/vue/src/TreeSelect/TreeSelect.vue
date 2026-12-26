@@ -41,6 +41,12 @@ watchPostEffect(() => {
   }
 })
 
+function keydown(event: KeyboardEvent) {
+  if (disabled || event.isComposing || !['ArrowDown', 'Enter', ' '].includes(event.key)) return
+  event.preventDefault()
+  open.value = true
+}
+
 function choose(value: Value | undefined) {
   model.value = value
   open.value = false
@@ -55,8 +61,7 @@ defineExpose({ focus: () => trigger.value?.focus() })
     <input ref="trigger" :aria-label="label" v-bind="$attrs" class="p-select p-tree-select" :data-size="size"
       :disabled="disabled" :form="form" :aria-required="required" :value="selected?.label ?? ''" inputmode="none"
       autocomplete="off" role="combobox" aria-haspopup="tree" :aria-expanded="open" :aria-controls="open ? id : undefined"
-      @mousedown="open && $event.preventDefault()" @beforeinput.prevent @click="open = !open" @keydown.down.prevent="open = true" @keydown.enter.prevent="open = true"
-      @keydown.space.prevent="open = true" />
+      @mousedown="open && $event.preventDefault()" @beforeinput.prevent @click="open = !open" @keydown="keydown" />
     <span aria-hidden="true">▾</span>
     <input v-if="name && selected" type="hidden" :name="name" :form="form" :disabled="disabled || selected.disabled" :value="selected.value" />
     <div v-if="open" ref="panel" class="p-select-panel" v-bind="{ popover: 'manual' }"

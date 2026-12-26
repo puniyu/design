@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import 'button.dart';
+import 'overlay/composition.dart';
 import 'toast.dart';
 
 typedef PDialogBuilder = Widget Function(VoidCallback close);
@@ -137,7 +138,7 @@ class _DialogRoute extends PopupRoute<void> {
   String? get barrierLabel => null;
   @override
   Duration get transitionDuration =>
-      reduced ? Duration.zero : const Duration(milliseconds: 240);
+      reduced ? SakuraMotion.instant : SakuraMotion.overlay;
   @override
   Widget buildPage(
     BuildContext context,
@@ -147,15 +148,7 @@ class _DialogRoute extends PopupRoute<void> {
     actions: {
       DismissIntent: CallbackAction<DismissIntent>(
         onInvoke: (_) {
-          final value = primaryFocus?.context
-              ?.findAncestorStateOfType<EditableTextState>()
-              ?.currentTextEditingValue;
-          if (value != null &&
-              value.isComposingRangeValid &&
-              !value.composing.isCollapsed) {
-            return null;
-          }
-          owner.close();
+          if (!isComposing) owner.close();
           return null;
         },
       ),
@@ -209,7 +202,7 @@ class _PanelState extends State<_Panel> {
     final dialog = align == Alignment.center;
     final side = align.x != 0;
     final progress = widget.animation.drive(
-      CurveTween(curve: Curves.fastOutSlowIn),
+      CurveTween(curve: SakuraMotion.overlayCurve),
     );
     final panel = Container(
       width: dialog
@@ -218,11 +211,15 @@ class _PanelState extends State<_Panel> {
           ? 420
           : double.infinity,
       height: side ? double.infinity : null,
-      padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 768 ? 16 : 24),
+      padding: EdgeInsets.all(
+        MediaQuery.sizeOf(context).width < 768
+            ? SakuraSpacing.lg
+            : SakuraSpacing.xl,
+      ),
       decoration: BoxDecoration(
         color: c.surfaceRaised,
         border: Border.all(color: c.border),
-        borderRadius: BorderRadius.circular(dialog ? 12 : 0),
+        borderRadius: BorderRadius.circular(dialog ? SakuraRadius.lg : 0),
         boxShadow: const [
           BoxShadow(
             color: Color(0x29000000),
@@ -236,7 +233,7 @@ class _PanelState extends State<_Panel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            spacing: 12,
+            spacing: SakuraSpacing.md,
             children: [
               Expanded(
                 child: Semantics(
@@ -260,7 +257,7 @@ class _PanelState extends State<_Panel> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: SakuraSpacing.lg),
           Flexible(
             fit: side ? FlexFit.tight : FlexFit.loose,
             child: SingleChildScrollView(
@@ -274,7 +271,7 @@ class _PanelState extends State<_Panel> {
             ),
           ),
           if (d.footer != null) ...[
-            const SizedBox(height: 24),
+            const SizedBox(height: SakuraSpacing.xl),
             Focus(
               focusNode: actions,
               child: Align(
@@ -308,7 +305,7 @@ class _PanelState extends State<_Panel> {
               child: Padding(
                 padding:
                     MediaQuery.viewInsetsOf(context) +
-                    EdgeInsets.all(dialog ? 16 : 0),
+                    EdgeInsets.all(dialog ? SakuraSpacing.lg : 0),
                 child: Align(
                   alignment: align,
                   child: dialog

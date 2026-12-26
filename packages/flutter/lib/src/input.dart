@@ -69,8 +69,8 @@ class _InputState extends State<PInput> implements PFieldControl {
 
   @override
   void reset() {
-    _replace(_initial);
-    widget.onChanged?.call(value);
+    if (widget.value == null) _replace(_initial);
+    widget.onChanged?.call(_initial);
   }
 
   double? get _number {
@@ -211,6 +211,10 @@ class _InputState extends State<PInput> implements PFieldControl {
                   ? (steps + 1e-10).floor() + 1
                   : (steps - 1e-10).ceil() - 1) *
               config.step;
+      if (config.max case final max? when n > max) {
+        final last = ((max - base) / config.step + 1e-10).floor();
+        n = base + last * config.step;
+      }
       n = double.parse(n.toStringAsPrecision(14));
     }
     n = n!

@@ -66,7 +66,7 @@ function onKeydown(event: KeyboardEvent) {
   const element = dialog.value
   if (!element || event.defaultPrevented || event.isComposing) return
   if (!(event.target instanceof Element) || event.target.closest('dialog') !== element) return
-  if (event.key === 'Escape' && beforeClose) {
+  if (event.key === 'Escape') {
     event.preventDefault()
     close()
     return

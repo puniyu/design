@@ -18,8 +18,8 @@ const side = ref<keyof typeof sides>('right')
     @click="side = direction; open = true">{{ label }}</PButton>
   <PDrawer v-model="open" title="文章详情" :side>
     <template #body>这篇文章已保存为草稿，仅自己可见。</template>
-    <template #footer>
-      <PButton autofocus @click="open = false">知道了</PButton>
+    <template #footer="{ close }">
+      <PButton autofocus @click="close">知道了</PButton>
     </template>
   </PDrawer>
 </template>

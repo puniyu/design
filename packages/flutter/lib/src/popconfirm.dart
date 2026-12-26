@@ -35,7 +35,7 @@ class PPopconfirm extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
-        spacing: 16,
+        spacing: SakuraSpacing.lg,
         children: [
           Semantics(
             header: true,
@@ -46,7 +46,7 @@ class PPopconfirm extends StatelessWidget {
           ),
           Wrap(
             alignment: WrapAlignment.end,
-            spacing: 8,
+            spacing: SakuraSpacing.sm,
             runSpacing: 8,
             children: [
               PButton(

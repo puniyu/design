@@ -127,7 +127,11 @@ impl IntoElement for Button {
             })
             .child(
                 text(self.label)
-                    .text_size(px(font::LABEL_SIZE))
+                    .text_size(px(if icon {
+                        self.size.icon()
+                    } else {
+                        font::LABEL_SIZE
+                    }))
                     .font_weight(FontWeight::MEDIUM)
                     .line_height(nsh_core::LineHeight::Multiple(font::LABEL_LINE_HEIGHT))
                     .text_center()

@@ -33,8 +33,9 @@ mixin NavigationFocus<T, W extends StatefulWidget> on State<W> {
     bool vertical = false,
     void Function(T, bool)? branch,
   }) {
+    final available = enabled.toSet();
     _nodes.removeWhere((value, n) {
-      if (enabled.contains(value)) return false;
+      if (available.contains(value)) return false;
       n.dispose();
       return true;
     });

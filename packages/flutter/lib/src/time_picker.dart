@@ -80,8 +80,15 @@ class PTimePicker extends StatelessWidget {
                         label: label,
                       ),
                     );
-                    if (result != null && context.mounted && result != value)
-                      onChanged!(result);
+                    if (result == null || !context.mounted) return;
+                    final current = context.widget as PTimePicker;
+                    if (current.disabled ||
+                        current.value != value ||
+                        current.min != min ||
+                        current.max != max ||
+                        current.step != step)
+                      return;
+                    if (result != value) current.onChanged?.call(result);
                   },
             child: Wrap(
               spacing: 12,

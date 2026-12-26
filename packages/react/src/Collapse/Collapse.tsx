@@ -18,12 +18,13 @@ export function PCollapse<T extends CollapseItem>({ items, multiple, value, onVa
   const id = useId()
   const [expanded, setExpanded] = useState<T['value'][]>([])
   const keys = value ?? expanded
+  const opened = multiple ? new Set(keys) : undefined
   return (
     <div className="p-collapse">
       {items.map(item => {
         const key = item.value
         const header = id + '-' + typeof key + '-' + encodeURIComponent(key)
-        const open = multiple ? keys.includes(key) : keys[0] === key
+        const open = opened ? opened.has(key) : keys[0] === key
         function toggle() {
           const next = multiple ? open ? keys.filter(entry => entry !== key) : [...keys, key] : open ? [] : [key]
           if (value === undefined) setExpanded(next)

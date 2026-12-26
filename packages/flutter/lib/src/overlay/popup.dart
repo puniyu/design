@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:puniyu_styles/puniyu_styles.dart';
 
 import '../button.dart';
+import 'composition.dart';
 
 class Popup extends StatefulWidget {
   const Popup({
@@ -104,6 +105,7 @@ class _PopupState extends State<Popup> {
     if (e is KeyDownEvent &&
         e.logicalKey == LogicalKeyboardKey.escape &&
         open &&
+        !isComposing &&
         (ModalRoute.of(context)?.isCurrent ?? true)) {
       hide();
       return KeyEventResult.handled;
@@ -147,6 +149,7 @@ class _PopupState extends State<Popup> {
     if (e is KeyUpEvent || widget.disabled) return KeyEventResult.ignored;
     final key = e.logicalKey;
     if (open && key == LogicalKeyboardKey.escape) {
+      if (isComposing) return KeyEventResult.ignored;
       if (tip) {
         hide();
       } else {
@@ -234,13 +237,15 @@ class _PopupState extends State<Popup> {
             info.childPaintTransform,
             Offset.zero & info.childSize,
           );
-          final bounds = (MediaQuery.viewPaddingOf(context) + EdgeInsets.all(8))
-              .deflateRect(Offset.zero & info.overlaySize);
+          final bounds =
+              (MediaQuery.viewPaddingOf(context) +
+                      const EdgeInsets.all(SakuraSpacing.sm))
+                  .deflateRect(Offset.zero & info.overlaySize);
           final bottom = math.min(
             bounds.bottom,
             info.overlaySize.height -
                 MediaQuery.viewInsetsOf(context).bottom -
-                8,
+                SakuraSpacing.sm,
           );
           final below = bottom - anchor.bottom - 6;
           final above = anchor.top - bounds.top - 6;
@@ -266,15 +271,11 @@ class _PopupState extends State<Popup> {
                 DecoratedBox(
                   decoration: BoxDecoration(
                     color: c.surfaceRaised,
-                    borderRadius: BorderRadius.circular(tip ? 8 : 12),
+                    borderRadius: BorderRadius.circular(
+                      tip ? SakuraRadius.md : SakuraRadius.lg,
+                    ),
                     border: Border.all(color: c.border),
-                    boxShadow: const [
-                      BoxShadow(
-                        offset: Offset(0, 4),
-                        blurRadius: 12,
-                        color: Color(0x1f000000),
-                      ),
-                    ],
+                    boxShadow: const [SakuraShadow.md],
                   ),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
@@ -283,13 +284,13 @@ class _PopupState extends State<Popup> {
                     ),
                     child: SingleChildScrollView(
                       padding: widget.menu
-                          ? const EdgeInsets.all(4)
+                          ? const EdgeInsets.all(SakuraSpacing.xs)
                           : tip
                           ? const EdgeInsets.symmetric(
                               vertical: 6,
                               horizontal: 10,
                             )
-                          : const EdgeInsets.all(16),
+                          : const EdgeInsets.all(SakuraSpacing.lg),
                       child: DefaultTextStyle(
                         style: Sakura.textStyle(
                           context,

@@ -9,7 +9,7 @@ const { label, value, locale, precision } = defineProps<{
 }>()
 const formatted = computed(() => {
   const digits = precision === undefined ? undefined : Math.min(100, Math.max(0, precision || 0))
-  return new Intl.NumberFormat(locale, {
+  return new Intl.NumberFormat(locale?.replaceAll('_', '-') || undefined, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(value)

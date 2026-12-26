@@ -42,14 +42,18 @@ function MenuList<T extends Value>({ items, value, onValueChange }: MenuProps<T>
       {items.map(item => {
         const branch = !!item.children?.length
         const open = branch && !item.disabled && expanded.has(item.value)
+        function activate() {
+          if (branch) toggle(item.value)
+          else if (item.value !== value) onValueChange(item.value)
+        }
         const current = !branch && value === item.value ? 'page' : undefined
         return (
           <li key={typeof item.value + '-' + item.value}>
             {item.href && !item.disabled && !branch ? (
-              <a href={item.href} aria-current={current} onClick={() => onValueChange(item.value)}>{item.label}</a>
+              <a href={item.href} aria-current={current} onClick={activate}>{item.label}</a>
             ) : (
               <button type="button" disabled={item.disabled} aria-current={current} aria-expanded={branch ? open : undefined}
-                onClick={() => branch ? toggle(item.value) : onValueChange(item.value)}>{item.label}</button>
+                onClick={activate}>{item.label}</button>
             )}
             {open && item.children && <MenuList items={item.children} value={value} onValueChange={onValueChange} />}
           </li>

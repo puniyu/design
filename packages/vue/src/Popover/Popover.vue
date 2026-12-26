@@ -13,6 +13,7 @@ const panel = useTemplateRef<HTMLElement>('panel')
 useFloating(trigger, panel, open)
 
 async function toggle(event: MouseEvent) {
+  if (event.defaultPrevented) return
   open.value = !open.value
   if (!open.value || event.detail !== 0) return
   await nextTick()

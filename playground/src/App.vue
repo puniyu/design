@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted, provide, ref, watchEffect } from 'vue'
+import { computed, onUnmounted, provide, ref, shallowRef, watch, watchEffect } from 'vue'
 import Playground from '@/components/Playground/index.vue'
 import Header from '@/components/Layout/Header.vue'
 import Sidebar from '@/components/Layout/Sidebar.vue'
@@ -21,9 +21,25 @@ function switchFramework(value: string) {
 
 const hash = ref(location.hash)
 const page = computed(() => pages.find(item => item.hash === hash.value) ?? pages[0]!)
-const examples = computed(() => page.value.examples)
-const frameworks = computed(() => ['vue', ...Object.keys(examples.value)])
-const framework = computed(() => frameworks.value.includes(requested.value) ? requested.value : 'vue')
+const content = shallowRef<Awaited<ReturnType<typeof page.value.load>>>()
+const failed = ref(false)
+watch(page, async (current, _, onCleanup) => {
+  let active = true
+  onCleanup(() => { active = false })
+  content.value = undefined
+  failed.value = false
+  try {
+    const result = await current.load()
+    if (active) content.value = result
+  } catch (error) {
+    if (!active) return
+    console.error(error)
+    failed.value = true
+  }
+}, { immediate: true })
+const examples = computed(() => content.value?.default.examples ?? {})
+const frameworks = ['vue', 'react', 'nsh', 'flutter']
+const framework = computed(() => frameworks.includes(requested.value) ? requested.value : 'vue')
 provide(examplesKey, examples)
 provide(frameworkKey, framework)
 provide(componentNameKey, computed(() => 'P' + page.value.name))
@@ -31,6 +47,10 @@ provide(componentNameKey, computed(() => 'P' + page.value.name))
 watchEffect(() => {
   document.title = page.value.name + ' ' + page.value.title + ' · Puniyu Design'
 })
+
+function reload() {
+  location.reload()
+}
 
 function navigate() {
   requested.value = readFramework()
@@ -50,9 +70,11 @@ onUnmounted(() => {
     <Sidebar :pages="pages" :page="page" :frameworks :framework @update:framework="switchFramework" />
     <main :key="page.hash">
       <h1>{{ page.name }} <span>{{ page.title }}</span></h1>
-      <component v-if="page.custom" :is="page.demo" />
-      <Playground v-else v-bind="page.snippets">
-        <component :is="page.demo" />
+      <p v-if="failed" role="alert">示例加载失败，<a href="" @click.prevent="reload">重新加载</a></p>
+      <p v-else-if="!content" role="status">正在加载示例…</p>
+      <component v-else-if="page.custom" :is="content.default" />
+      <Playground v-else v-bind="content.snippets">
+        <component :is="content.default" />
       </Playground>
     </main>
   </div>

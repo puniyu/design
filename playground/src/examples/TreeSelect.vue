@@ -10,7 +10,7 @@ import { PButton, PTreeSelect } from '@puniyu/design/vue'
 import Playground from '@/components/Playground/index.vue'
 
 const items = [
-  { label: '设计', value: 'design', children: [{ label: '图标', value: 'icons' }, { label: '颜色', value: 'colors' }] },
+  { label: '设计', value: 'design', children: [{ label: '图标', value: 'icons', disabled: true }, { label: '颜色', value: 'colors' }] },
   { label: '开发', value: 'dev', children: [{ label: '组件', value: 'components' }] },
 ]
 const presets = ['未选择', '颜色', '组件', '禁用'] as const
@@ -75,7 +75,7 @@ Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     label: '目录',
     items: const [
       POption(value: 'design', label: '设计', children: [
-        POption(value: 'icons', label: '图标'),
+        POption(value: 'icons', label: '图标', disabled: true),
         POption(value: 'colors', label: '颜色'),
       ]),
       POption(value: 'dev', label: '开发', children: [
@@ -99,7 +99,7 @@ use puniyu_design::{tree_select, ChoiceOption, Size};
     let value = signal((initial != undefined).then_some(initial));
     let items = [
         ChoiceOption::new("design", "设计").children([
-            ChoiceOption::new("icons", "图标"),
+            ChoiceOption::new("icons", "图标").disabled(true),
             ChoiceOption::new("colors", "颜色"),
         ]),
         ChoiceOption::new("dev", "开发").children([ChoiceOption::new("components", "组件")]),

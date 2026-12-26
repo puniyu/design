@@ -24,10 +24,21 @@ class PUpload extends StatefulWidget {
   State<PUpload> createState() => _UploadState();
 }
 
+enum _UploadStatus {
+  pending('待上传'),
+  uploading('上传中'),
+  success('上传成功'),
+  failure('上传失败'),
+  cancelled('已取消');
+
+  const _UploadStatus(this.label);
+  final String label;
+}
+
 class _Entry {
   _Entry(this.file);
   final XFile file;
-  String status = '待上传';
+  _UploadStatus status = _UploadStatus.pending;
   Completer<void>? active;
   final action = FocusNode(), dismiss = FocusNode();
   void dispose() {
@@ -80,6 +91,19 @@ class _UploadState extends State<PUpload> {
   final entries = <_Entry>[];
   List<String> errors = [];
   bool selecting = false;
+  int _revision = 0;
+
+  @override
+  void didUpdateWidget(PUpload oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.disabled != oldWidget.disabled ||
+        widget.multiple != oldWidget.multiple ||
+        widget.accept != oldWidget.accept ||
+        widget.maxSize != oldWidget.maxSize) {
+      _revision++;
+    }
+  }
+
   @override
   void dispose() {
     choose.dispose();
@@ -90,28 +114,32 @@ class _UploadState extends State<PUpload> {
   }
 
   Future<void> _select() async {
-    if (selecting || widget.disabled) return;
+    if (!mounted || selecting || widget.disabled) return;
     setState(() => selecting = true);
     final problems = <String>[];
-    final added = <_Entry>[];
+    final revision = _revision;
+    final added = <XFile>[];
     try {
       final files = widget.multiple
           ? await openFiles()
           : [if (await openFile() case final file?) file];
-      if (!mounted || widget.disabled || files.isEmpty) return;
-      final rules = (widget.accept ?? '')
+      if (!mounted || revision != _revision || files.isEmpty) return;
+      final accept = widget.accept ?? '';
+      final rules = accept
           .toLowerCase()
           .split(',')
           .map((s) => s.trim())
           .where((s) => s.isNotEmpty)
           .toList();
+      final limit = widget.maxSize;
+      final multiple = widget.multiple;
       for (final file in files) {
+        if (!mounted || revision != _revision) return;
         if (!_accepts(file, rules)) {
-          problems.add('${file.name} 格式不支持，请选择 ${widget.accept}');
+          problems.add('${file.name} 格式不支持，请选择 $accept');
           continue;
         }
         try {
-          final limit = widget.maxSize;
           if (limit != null && await file.length() > limit) {
             problems.add('${file.name} 过大，请选择不超过 $limit 字节的文件');
             continue;
@@ -120,20 +148,15 @@ class _UploadState extends State<PUpload> {
           problems.add('${file.name} 无法读取，请重新选择');
           continue;
         }
-        added.add(_Entry(file));
-        if (!widget.multiple) break;
+        added.add(file);
+        if (!multiple) break;
       }
     } catch (_) {
       problems.add('无法选择文件，请重试');
     } finally {
       if (mounted) setState(() => selecting = false);
     }
-    if (!mounted || widget.disabled) {
-      for (final entry in added) {
-        entry.dispose();
-      }
-      return;
-    }
+    if (!mounted || revision != _revision) return;
     setState(() {
       errors = problems;
       if (!widget.multiple && added.isNotEmpty) {
@@ -142,17 +165,21 @@ class _UploadState extends State<PUpload> {
         }
         entries.clear();
       }
-      entries.addAll(added);
+      entries.addAll(added.map(_Entry.new));
     });
   }
 
   Future<void> _upload(_Entry entry) async {
-    if (widget.disabled || entry.active != null || entry.status == '上传成功')
+    if (!mounted ||
+        !entries.contains(entry) ||
+        widget.disabled ||
+        entry.active != null ||
+        entry.status == _UploadStatus.success)
       return;
     final token = Completer<void>();
     setState(() {
       entry.active = token;
-      entry.status = '上传中';
+      entry.status = _UploadStatus.uploading;
     });
     var success = true;
     try {
@@ -160,28 +187,28 @@ class _UploadState extends State<PUpload> {
     } catch (_) {
       success = false;
     }
-    if (!mounted || token.isCompleted) return;
+    if (!mounted || token.isCompleted || entry.active != token) return;
     if (success && entry.action.hasFocus) entry.dismiss.requestFocus();
     setState(() {
-      entry.status = success ? '上传成功' : '上传失败';
+      entry.status = success ? _UploadStatus.success : _UploadStatus.failure;
       entry.active = null;
     });
   }
 
   void _dismiss(_Entry entry) {
-    if (widget.disabled) return;
+    if (!mounted || widget.disabled || !entries.contains(entry)) return;
     setState(() {
       if (entry.active != null) {
         entry.active!.complete();
         entry.active = null;
-        entry.status = '已取消';
+        entry.status = _UploadStatus.cancelled;
       } else {
         entries.remove(entry);
         entry.dispose();
       }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) choose.requestFocus();
+      if (mounted && !widget.disabled) choose.requestFocus();
     });
   }
 
@@ -245,13 +272,13 @@ class _UploadState extends State<PUpload> {
                 runSpacing: 8,
                 children: [
                   Text(entry.file.name),
-                  entry.status == '上传失败'
-                      ? error(entry.status)
+                  entry.status == _UploadStatus.failure
+                      ? error(entry.status.label)
                       : Text(
-                          entry.status,
+                          entry.status.label,
                           style: TextStyle(color: c.foregroundSecondary),
                         ),
-                  if (entry.status != '上传成功')
+                  if (entry.status != _UploadStatus.success)
                     Semantics(
                       label: entry.file.name,
                       child: PButton(
@@ -260,7 +287,9 @@ class _UploadState extends State<PUpload> {
                         disabled: widget.disabled,
                         loading: entry.active != null,
                         onPressed: () => _upload(entry),
-                        child: Text(entry.status == '上传失败' ? '重试' : '上传'),
+                        child: Text(
+                          entry.status == _UploadStatus.failure ? '重试' : '上传',
+                        ),
                       ),
                     ),
                   Semantics(

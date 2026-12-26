@@ -99,18 +99,14 @@ class _TimedNoticeState extends State<TimedNotice> {
         },
         child: Container(
           constraints: BoxConstraints(maxWidth: widget.toast ? 420 : 360),
-          padding: EdgeInsets.all(widget.toast ? 6 : 16),
+          padding: EdgeInsets.all(widget.toast ? 6 : SakuraSpacing.lg),
           decoration: BoxDecoration(
             color: widget.background ?? c.surfaceRaised,
-            borderRadius: BorderRadius.circular(widget.toast ? 8 : 12),
+            borderRadius: BorderRadius.circular(
+              widget.toast ? SakuraRadius.md : SakuraRadius.lg,
+            ),
             border: Border.all(color: c.border),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x1f000000),
-                blurRadius: 12,
-                offset: Offset(0, 4),
-              ),
-            ],
+            boxShadow: const [SakuraShadow.md],
           ),
           child: DefaultTextStyle(
             style: Sakura.textStyle(
@@ -121,7 +117,7 @@ class _TimedNoticeState extends State<TimedNotice> {
             child: Row(
               mainAxisSize: widget.toast ? MainAxisSize.min : MainAxisSize.max,
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
+              spacing: SakuraSpacing.sm,
               children: [
                 Flexible(
                   fit: widget.toast ? FlexFit.loose : FlexFit.tight,

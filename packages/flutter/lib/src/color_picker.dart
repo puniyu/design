@@ -55,8 +55,10 @@ class PColorPicker extends StatelessWidget {
                       builder: (context) =>
                           _ColorDialog(value: display, label: label),
                     );
-                    if (result != null && context.mounted && result != value)
-                      onChanged!(result);
+                    if (result == null || !context.mounted) return;
+                    final current = context.widget as PColorPicker;
+                    if (current.disabled || current.value != value) return;
+                    if (result != display) current.onChanged?.call(result);
                   },
             child: Opacity(
               opacity: disabled ? .5 : 1,

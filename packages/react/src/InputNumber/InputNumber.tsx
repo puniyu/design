@@ -7,7 +7,9 @@ export function PInputNumber({ size = 'md', className, value, defaultValue, onCh
     if (field.validity.rangeUnderflow) field.value = field.min
     else if (field.validity.rangeOverflow) field.value = field.max
     else return
-    onValueChange?.(field.valueAsNumber)
+    const next = field.valueAsNumber
+    if (value !== undefined) field.value = String(value ?? '')
+    onValueChange?.(next)
   }
   return <input {...props} type="number" className={classes('p-input-number', className)} data-size={size}
     value={value === null ? '' : value} defaultValue={defaultValue ?? undefined}

@@ -50,8 +50,11 @@ class _TableState<T> extends State<PTable<T>> {
         .firstOrNull;
     final rows = widget.rows.indexed.toList();
     if (column != null) {
+      final values = column.compare == null
+          ? widget.rows.map(column.value).toList()
+          : null;
       rows.sort((a, b) {
-        final x = column.value(a.$2), y = column.value(b.$2);
+        final x = values?[a.$1], y = values?[b.$1];
         final result =
             column.compare?.call(a.$2, b.$2) ??
             (x is num && y is num

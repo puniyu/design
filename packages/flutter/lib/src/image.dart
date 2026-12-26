@@ -62,7 +62,8 @@ class _PImageState extends State<PImage> {
     if (route != null || source == null) return;
     final image = source!;
     final alt = widget.alt;
-    final dialog = DialogRoute<void>(
+    late final DialogRoute<void> dialog;
+    dialog = DialogRoute<void>(
       context: context,
       barrierColor: Sakura.of(context).overlay,
       builder: (context) {
@@ -112,7 +113,11 @@ class _PImageState extends State<PImage> {
                     fit: BoxFit.contain,
                     semanticLabel: alt,
                     errorBuilder: (_, _, _) {
-                      if (mounted && source == image) close();
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (!mounted || route != dialog) return;
+                        setState(() => source = null);
+                        close();
+                      });
                       return const SizedBox.shrink();
                     },
                   ),

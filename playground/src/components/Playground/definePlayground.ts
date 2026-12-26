@@ -110,13 +110,3 @@ import { ${imports.join(', ')} } from '@puniyu/design/vue'${setupCode ? '\n\n' +
   ${example.replaceAll('\n', '\n  ')}
 </template>`
 }
-
-export function extractSource(raw: string): { example: string, source: string } {
-  let source = raw.replaceAll('\r\n', '\n').trim()
-  const metadata = /^<script(?![^>]*\bsetup\b)[^>]*>[\s\S]*?^<\/script>\s*/m
-  source = source.replace(metadata, '').replace(/^<example\b[^>]*>[\s\S]*?^<\/example>\s*/gm, '').trim()
-  const start = source.indexOf('<template>') + '<template>'.length
-  const end = source.lastIndexOf('</template>')
-  const example = source.slice(start, end).replace(/^  /gm, '').trim()
-  return { example, source }
-}

@@ -104,8 +104,9 @@ impl<T: Clone + PartialEq + 'static> IntoElement for Tree<T> {
             });
         }
         let data = rows.clone();
+        let opened = computed(move || Rc::new(expanded.get()));
         let visible = computed(move || {
-            let list = expanded.get();
+            let list = opened.get();
             let mut shown = Vec::with_capacity(data.len());
             for row in data.iter() {
                 shown.push(row.parent.is_none_or(|p| {
@@ -114,7 +115,7 @@ impl<T: Clone + PartialEq + 'static> IntoElement for Tree<T> {
                         && list.contains(&data[p].item.value)
                 }))
             }
-            shown
+            Rc::new(shown)
         });
         let mut root = view()
             .p(px(4.))
@@ -137,7 +138,7 @@ impl<T: Clone + PartialEq + 'static> IntoElement for Tree<T> {
                     let selected = computed(move || (!menu || !branch) && value.get() == v);
                     let v = row.item.value.clone();
                     let open = computed(move || {
-                        branch && (!menu || !disabled) && expanded.get().contains(&v)
+                        branch && (!menu || !disabled) && opened.get().contains(&v)
                     });
                     let v = row.item.value.clone();
                     let href = row.href.clone();

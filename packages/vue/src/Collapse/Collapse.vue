@@ -1,16 +1,17 @@
 <script setup lang="ts" generic="T extends { value: string | number; label: string; disabled?: boolean; content?: string }">
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 
 const { items, multiple } = defineProps<{ items: readonly T[]; multiple?: boolean }>()
 const model = defineModel<T['value'][]>({ default: () => [] })
 const id = useId()
+const opened = computed(() => multiple ? new Set(model.value) : undefined)
 
 function headerId(value: T['value']) {
   return `${id}-${typeof value}-${encodeURIComponent(value)}`
 }
 
 function open(value: T['value']) {
-  return multiple ? model.value.includes(value) : model.value[0] === value
+  return opened.value ? opened.value.has(value) : model.value[0] === value
 }
 
 function toggle(value: T['value']) {

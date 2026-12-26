@@ -64,7 +64,8 @@ class _PToastState extends State<PToast> {
     if (queue.length == 1) portal.show();
   }
 
-  void dismiss() {
+  void dismiss(Key key) {
+    if (!mounted || queue.isEmpty || queue.first.key != key) return;
     setState(queue.removeFirst);
     if (queue.isEmpty) portal.hide();
   }
@@ -102,14 +103,14 @@ class _PToastState extends State<PToast> {
         ),
       };
       return Positioned(
-        top: MediaQuery.paddingOf(context).top + 16,
-        left: 16,
-        right: 16,
+        top: MediaQuery.paddingOf(context).top + SakuraSpacing.lg,
+        left: SakuraSpacing.lg,
+        right: SakuraSpacing.lg,
         child: Center(
           child: TimedNotice(
             key: n.key,
             duration: n.duration,
-            close: dismiss,
+            close: () => dismiss(n.key),
             label: '关闭提示',
             background: bg,
             toast: true,
@@ -120,7 +121,7 @@ class _PToastState extends State<PToast> {
                 padding: const EdgeInsets.all(6),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: 8,
+                  spacing: SakuraSpacing.sm,
                   children: [
                     Icon(icon, color: fg, size: 20),
                     Flexible(

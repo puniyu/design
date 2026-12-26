@@ -9,11 +9,28 @@
   --p-icon-sm: 16px;
   --p-icon-md: 20px;
   --p-icon-lg: 24px;
+  --p-brand-subtle: #fdf0f5;
+  --p-brand-soft: #f6c7d9;
+  --p-spacing-xs: 4px;
+  --p-spacing-sm: 8px;
+  --p-spacing-md: 12px;
+  --p-spacing-lg: 16px;
+  --p-spacing-xl: 24px;
+  --p-spacing-2xl: 32px;
+  --p-spacing-3xl: 40px;
+  --p-spacing-4xl: 48px;
+  --p-spacing-5xl: 64px;
+  --p-spacing-6xl: 96px;
+  --p-radius-xs: 4px;
+  --p-radius-sm: 6px;
   --p-radius-md: 8px;
   --p-radius-lg: 12px;
+  --p-radius-xl: 16px;
   --p-shadow-md: 0 4px 12px rgb(0 0 0 / 12%);
   --p-shadow-lg: 0 12px 32px rgb(0 0 0 / 18%);
+  --p-transition-instant: 0ms linear;
   --p-transition-fast: 120ms cubic-bezier(0.2, 0, 0, 1);
+  --p-transition-normal: 180ms cubic-bezier(0.4, 0, 0.2, 1);
   --p-transition-overlay: 240ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -35,6 +52,9 @@
 
 :where(:root, [data-theme='light']) {
   --p-color-scheme: light;
+  --p-background: #fafafa;
+  --p-foreground-muted: #71717a;
+  --p-link: var(--p-accent-foreground);
   --p-surface: #fff;
   --p-surface-raised: #fff;
   --p-surface-muted: #f4f4f5;
@@ -63,6 +83,9 @@
 
 @mixin dark {
   --p-color-scheme: dark;
+  --p-background: #18181b;
+  --p-foreground-muted: #a1a1aa;
+  --p-link: var(--p-accent-foreground);
   --p-surface: #222225;
   --p-surface-raised: #29292d;
   --p-surface-muted: #27272a;

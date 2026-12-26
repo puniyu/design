@@ -48,7 +48,10 @@ impl<T: Clone + PartialEq + 'static> Picker<T> {
         let pick: Change<usize> = Rc::new(move |i| {
             if !disabled.get() && !options[i].disabled {
                 (self.pick)(options[i].value.clone());
-                if mode != Mode::Multiple {
+                if mode == Mode::Multiple {
+                    query.set(String::new());
+                    active.set(Some(i))
+                } else {
                     close()
                 }
                 if !searchable || mode == Mode::Multiple {

@@ -94,7 +94,12 @@ class _SplitterState extends State<PSplitter> {
             focusNode: focus,
             onFocusChange: (v) => setState(() => focused = v),
             onKeyEvent: (node, event) {
-              if (event is KeyUpEvent) return KeyEventResult.ignored;
+              final keyboard = HardwareKeyboard.instance;
+              if (event is KeyUpEvent ||
+                  keyboard.isAltPressed ||
+                  keyboard.isControlPressed ||
+                  keyboard.isMetaPressed)
+                return KeyEventResult.ignored;
               final key = event.logicalKey;
               if (key == LogicalKeyboardKey.home) {
                 update(lower);

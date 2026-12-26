@@ -73,17 +73,40 @@ impl Statistic {
         } else {
             frac
         };
-        let (group, decimal) = match self.locale.split('-').next().unwrap_or("") {
-            "de" | "it" | "pt" | "nl" => ('.', ','),
-            "fr" => ('\u{202f}', ','),
+        let locale = self.locale.replace('_', "-").to_ascii_lowercase();
+        let (language, region) = locale.split_once('-').unwrap_or((&locale, ""));
+        let (group, decimal) = match (language, region) {
+            ("de" | "it" | "en", "ch") => ('\'', '.'),
+            ("de", "at")
+            | ("fr", "ca")
+            | ("pt", "pt")
+            | ("ru" | "pl" | "cs" | "fi" | "sv" | "uk" | "nb", _) => ('\u{a0}', ','),
+            ("es", "mx" | "us" | "pe") => (',', '.'),
+            ("de" | "it" | "pt" | "nl" | "es" | "da" | "tr" | "id" | "vi", _) => ('.', ','),
+            ("fr", _) => ('\u{202f}', ','),
             _ => (',', '.'),
         };
+        let stride = if region == "in" || language == "hi" {
+            2
+        } else {
+            3
+        };
+        let skip_group = whole.len() == 4
+            && matches!(
+                locale.as_str(),
+                "it" | "it-it" | "it-ch" | "es" | "es-es" | "pt-pt" | "pl" | "pl-pl"
+            );
         let mut out = String::new();
         if self.value.is_sign_negative() {
-            out.push('-');
+            out.push(if matches!(language, "sv" | "fi" | "nb") {
+                '−'
+            } else {
+                '-'
+            });
         }
         for (i, ch) in whole.chars().enumerate() {
-            if i > 0 && (whole.len() - i) % 3 == 0 {
+            let remaining = whole.len() - i;
+            if !skip_group && i > 0 && remaining >= 3 && (remaining - 3).is_multiple_of(stride) {
                 out.push(group);
             }
             out.push(ch);

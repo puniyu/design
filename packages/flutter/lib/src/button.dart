@@ -40,12 +40,51 @@ class PButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final off = disabled || onPressed == null;
+    final busy = loading && !off;
+    final button = TextButton(
+      clipBehavior: Clip.none,
+      focusNode: focusNode,
+      onPressed: off
+          ? null
+          : busy
+          ? () {}
+          : onPressed,
+      style: _style(context, off: off, busy: busy),
+      child: _label == null ? child : ExcludeSemantics(child: child),
+    );
+    return MergeSemantics(
+      child: Semantics(
+        label: _label,
+        liveRegion: busy,
+        value: busy
+            ? switch (Localizations.localeOf(context).languageCode) {
+                'zh' => '加载中',
+                'ja' => '読み込み中',
+                _ => 'Loading',
+              }
+            : null,
+        child: MouseRegion(
+          cursor: off
+              ? SystemMouseCursors.forbidden
+              : busy
+              ? SystemMouseCursors.progress
+              : SystemMouseCursors.click,
+          child: AbsorbPointer(absorbing: off || busy, child: button),
+        ),
+      ),
+    );
+  }
+
+  ButtonStyle _style(
+    BuildContext context, {
+    required bool off,
+    required bool busy,
+  }) {
     final c = Sakura.of(context);
     final reduced = MediaQuery.disableAnimationsOf(context);
     final height = size.heightOf(context);
     final icon = _label != null;
-    final off = disabled || onPressed == null;
-    final busy = loading && !off;
     final fg = off
         ? c.disabledForeground
         : switch (variant) {
@@ -79,149 +118,94 @@ class PButton extends StatelessWidget {
       return BorderSide.none;
     }
 
-    return Semantics(
-      label: _label,
-      enabled: !off && !busy,
-      liveRegion: busy,
-      value: busy
-          ? (Localizations.localeOf(context).languageCode == 'zh'
-                ? '加载中'
-                : 'Loading')
-          : null,
-      child: TextButton(
-        focusNode: focusNode,
-        onPressed: off
-            ? null
-            : busy
-            ? () {}
-            : onPressed,
-        style: ButtonStyle(
-          visualDensity: VisualDensity.standard,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          minimumSize: WidgetStatePropertyAll(
-            Size(icon || PSize.isTouch(context) ? height : 0, height),
-          ),
-          padding: WidgetStatePropertyAll(
-            EdgeInsets.symmetric(
-              horizontal: icon
-                  ? 0
-                  : size == PSize.sm
-                  ? 12
-                  : 16,
-            ),
-          ),
-          textStyle: WidgetStatePropertyAll(
-            Sakura.textStyle(context, size: 14, height: 1.4),
-          ),
-          iconSize: WidgetStatePropertyAll(size.iconSize),
-          iconColor: WidgetStatePropertyAll(fg),
-          foregroundColor: WidgetStatePropertyAll(fg),
-          backgroundColor: WidgetStateProperty.resolveWith(background),
-          side: WidgetStateProperty.resolveWith(border),
-          shape: const WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: Sakura.radius),
-          ),
-          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-          splashFactory: NoSplash.splashFactory,
-          mouseCursor: WidgetStatePropertyAll(
-            off
-                ? SystemMouseCursors.forbidden
-                : busy
-                ? SystemMouseCursors.progress
-                : SystemMouseCursors.click,
-          ),
-          animationDuration: reduced ? Duration.zero : Sakura.fast,
-          backgroundBuilder: (context, states, content) => Stack(
-            clipBehavior: Clip.none,
-            children: [
-              content!,
-              if (states.contains(WidgetState.focused))
-                Positioned.fill(
-                  left: -4,
-                  right: -4,
-                  top: -4,
-                  bottom: -4,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: c.focus, width: 2),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
+    return ButtonStyle(
+      visualDensity: VisualDensity.standard,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      minimumSize: WidgetStatePropertyAll(
+        Size(icon || PSize.isTouch(context) ? height : 0, height),
+      ),
+      padding: WidgetStatePropertyAll(
+        EdgeInsets.symmetric(
+          horizontal: icon
+              ? 0
+              : size == PSize.sm
+              ? 12
+              : 16,
+        ),
+      ),
+      textStyle: WidgetStatePropertyAll(
+        Sakura.textStyle(context, size: 14, height: 1.4),
+      ),
+      iconSize: WidgetStatePropertyAll(size.iconSize),
+      iconColor: WidgetStatePropertyAll(fg),
+      foregroundColor: WidgetStatePropertyAll(fg),
+      backgroundColor: WidgetStateProperty.resolveWith(background),
+      side: WidgetStateProperty.resolveWith(border),
+      shape: const WidgetStatePropertyAll(
+        RoundedRectangleBorder(borderRadius: Sakura.radius),
+      ),
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      splashFactory: NoSplash.splashFactory,
+      animationDuration: reduced ? Duration.zero : Sakura.fast,
+      backgroundBuilder: (context, states, content) => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          content!,
+          if (states.contains(WidgetState.focused))
+            Positioned.fill(
+              left: -4,
+              right: -4,
+              top: -4,
+              bottom: -4,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: c.focus, width: 2),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-              if (busy)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 2,
-                  child: _Progress(color: fg, reduced: reduced),
-                ),
-            ],
-          ),
-        ),
-        child: icon ? ExcludeSemantics(child: child) : child,
+              ),
+            ),
+          if (busy)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 2,
+              child: _Progress(color: fg, reduced: reduced),
+            ),
+        ],
       ),
     );
   }
 }
 
-class _Progress extends StatefulWidget {
+class _Progress extends StatelessWidget {
   const _Progress({required this.color, required this.reduced});
   final Color color;
   final bool reduced;
-  @override
-  State<_Progress> createState() => _ProgressState();
-}
-
-class _ProgressState extends State<_Progress>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 800),
-  );
-  @override
-  void initState() {
-    super.initState();
-    if (!widget.reduced) controller.repeat(reverse: true);
-  }
-
-  @override
-  void didUpdateWidget(_Progress oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.reduced != widget.reduced) {
-      if (widget.reduced) {
-        controller.stop();
-      } else {
-        controller.repeat(reverse: true);
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final bar = Container(
       height: 2,
       decoration: BoxDecoration(
-        color: widget.color,
+        color: color,
         borderRadius: BorderRadius.circular(2),
       ),
     );
     return FractionallySizedBox(
       widthFactor: .3,
-      child: widget.reduced
+      child: reduced
           ? bar
-          : SlideTransition(
-              position: Tween(
+          : RepeatingAnimationBuilder<Offset>(
+              animatable: Tween(
                 begin: const Offset(-.8, 0),
                 end: const Offset(.8, 0),
-              ).chain(CurveTween(curve: Curves.easeInOut)).animate(controller),
+              ),
+              duration: const Duration(milliseconds: 800),
+              curve: Curves.easeInOut,
+              repeatMode: RepeatMode.reverse,
+              builder: (context, offset, child) =>
+                  FractionalTranslation(translation: offset, child: child),
               child: bar,
             ),
     );

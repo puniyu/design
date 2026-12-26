@@ -9,13 +9,13 @@ import { ref } from 'vue'
 import { PPagination } from '@puniyu/design/vue'
 
 const page = ref(3)
-const total = ref(86)
+const total = ref<number | string>(86)
 </script>
 
 <template>
   <div class="sample">
-    <label>文章总数 <input v-model.number="total" type="number" min="0" max="999" /></label>
-    <PPagination v-model="page" :total :page-size="10" />
+    <label>文章总数 <input v-model="total" type="number" min="0" max="999" /></label>
+    <PPagination v-model="page" :total="Number(total)" :page-size="10" />
     <output>第 {{ page }} 页</output>
   </div>
 </template>

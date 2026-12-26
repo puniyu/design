@@ -50,6 +50,7 @@ export function PTree<T extends Value>({ items, label = '树形列表', value, o
   }
   function select(key: T) {
     setFocus(key)
+    if (key === selected) return
     if (value === undefined) setSelection(key)
     onValueChange?.(key)
   }

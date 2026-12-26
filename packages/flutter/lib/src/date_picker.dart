@@ -72,10 +72,15 @@ class PDatePicker extends StatelessWidget {
                       initialDate: initial,
                       helpText: label,
                     );
-                    if (result != null &&
-                        context.mounted &&
-                        _format(result) != value)
-                      onChanged!(_format(result));
+                    if (result == null || !context.mounted) return;
+                    final current = context.widget as PDatePicker;
+                    if (current.disabled ||
+                        current.value != value ||
+                        current.min != min ||
+                        current.max != max)
+                      return;
+                    if (_format(result) != value)
+                      current.onChanged?.call(_format(result));
                   },
             child: Wrap(
               spacing: 12,

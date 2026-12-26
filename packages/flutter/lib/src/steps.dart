@@ -24,6 +24,10 @@ class _PStepsState<T> extends State<PSteps<T>>
     with NavigationFocus<T, PSteps<T>> {
   @override
   Widget build(BuildContext context) {
+    void select(T value) {
+      if (value != widget.value) widget.onChanged(value);
+    }
+
     final enabled = [
       for (final item in widget.items)
         if (!item.disabled) item.value,
@@ -34,7 +38,7 @@ class _PStepsState<T> extends State<PSteps<T>>
     return keyboard(
       enabled: enabled,
       vertical: true,
-      select: widget.onChanged,
+      select: select,
       child: Semantics(
         container: true,
         label: widget.label,
@@ -48,9 +52,7 @@ class _PStepsState<T> extends State<PSteps<T>>
                 NavigationButton(
                   key: ValueKey(item.value),
                   focusNode: item.disabled ? null : node(item.value),
-                  onPressed: item.disabled
-                      ? null
-                      : () => widget.onChanged(item.value),
+                  onPressed: item.disabled ? null : () => select(item.value),
                   selected: index == current,
                   finished: index < current,
                   secondary: true,

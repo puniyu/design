@@ -14,6 +14,7 @@ pub(super) struct State {
     pub expanded: Signal<Vec<usize>>,
     pub visible: Memo<Vec<usize>>,
     pub initial: Memo<Option<usize>>,
+    selected_index: Memo<Option<usize>>,
     enabled: Memo<Vec<usize>>,
     disabled: Memo<bool>,
 }
@@ -32,11 +33,10 @@ impl State {
         let options = rows.clone();
         let visible = computed(move || {
             let filter = if let Some(edit) = edit {
-                edit.get()
+                edit.get().to_lowercase()
             } else {
-                query.get()
-            }
-            .to_lowercase();
+                query.get().trim().to_lowercase()
+            };
 
             visible_rows(&options, &filter, &expanded.get())
         });
@@ -49,16 +49,20 @@ impl State {
                 .collect::<Vec<_>>()
         });
         let options = rows.clone();
-        let initial = computed(move || {
-            if auto {
-                return None;
-            }
+        let selected_index = computed(move || {
             let values = selected.get();
             let list = enabled.get();
             list.iter()
                 .find(|&&i| values.contains(&options[i].value))
-                .or(list.first())
                 .copied()
+        });
+        let initial = computed(move || {
+            if auto {
+                return None;
+            }
+            selected_index
+                .get()
+                .or_else(|| enabled.get().first().copied())
         });
 
         let state = Self {
@@ -68,6 +72,7 @@ impl State {
             expanded,
             visible,
             initial,
+            selected_index,
             enabled,
             disabled,
         };
@@ -123,7 +128,13 @@ impl State {
             "ArrowDown" | "ArrowUp" | "Home" | "End" => {
                 let was_open = open.get();
                 self.show();
-                if list.is_empty() || (!was_open && !auto) {
+                if list.is_empty() {
+                    return;
+                }
+                if !was_open && !auto {
+                    if key == "ArrowUp" && !tree && self.selected_index.get().is_none() {
+                        active.set(list.last().copied());
+                    }
                     return;
                 }
                 let index = active.get().and_then(|a| list.iter().position(|i| *i == a));
@@ -131,6 +142,8 @@ impl State {
                 let next = match key {
                     "Home" => 0,
                     "End" => n - 1,
+                    "ArrowUp" if tree && index == Some(0) => return,
+                    "ArrowDown" if tree && index == Some(n - 1) => return,
                     "ArrowUp" => index.map_or(n - 1, |i| (i + n - 1) % n),
                     _ => index.map_or(0, |i| (i + 1) % n),
                 };

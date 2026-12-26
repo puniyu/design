@@ -82,9 +82,15 @@ impl IntoElement for InputNumber {
             .on_submit(commit);
         stepper(field, blocked, move |d| {
             if !blocked() {
-                value.set(Some(
-                    (value.get().unwrap_or_default() + self.step * d as f64).clamp(min, max),
-                ));
+                let base = if min == f64::MIN { 0. } else { min };
+                let steps = (value.get().unwrap_or_default() - base) / self.step;
+                let index = if d > 0 {
+                    (steps + 1e-10).floor() + 1.
+                } else {
+                    (steps - 1e-10).ceil() - 1.
+                };
+                let last = ((max - base) / self.step + 1e-10).floor();
+                value.set(Some((base + index.min(last) * self.step).clamp(min, max)));
                 draft.set(display())
             }
         })

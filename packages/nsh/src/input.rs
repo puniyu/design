@@ -241,7 +241,17 @@ pub(crate) fn stepper(
         .items_center()
         .gap(px(6.))
         .child(minus)
-        .child(view().flex_1().min_w(px(0.)).child(field))
+        .child(
+            view()
+                .flex_1()
+                .min_w(px(0.))
+                .on_key_down(move |e: &KeyEvent| match e.key.as_ref() {
+                    "ArrowUp" if !blocked() => step(1),
+                    "ArrowDown" if !blocked() => step(-1),
+                    _ => {}
+                })
+                .child(field),
+        )
         .child(plus)
         .into_element()
 }

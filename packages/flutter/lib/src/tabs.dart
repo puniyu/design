@@ -26,6 +26,10 @@ class PTabs<T> extends StatefulWidget {
 class _PTabsState<T> extends State<PTabs<T>> with NavigationFocus<T, PTabs<T>> {
   @override
   Widget build(BuildContext context) {
+    void select(T value) {
+      if (value != widget.value) widget.onChanged(value);
+    }
+
     final enabled = [
       for (final item in widget.items)
         if (!item.disabled) item.value,
@@ -40,7 +44,7 @@ class _PTabsState<T> extends State<PTabs<T>> with NavigationFocus<T, PTabs<T>> {
       children: [
         keyboard(
           enabled: enabled,
-          select: widget.onChanged,
+          select: select,
           child: Container(
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: c.border)),
@@ -67,7 +71,7 @@ class _PTabsState<T> extends State<PTabs<T>> with NavigationFocus<T, PTabs<T>> {
                         selected: !item.disabled && item.value == active,
                         onPressed: item.disabled
                             ? null
-                            : () => widget.onChanged(item.value),
+                            : () => select(item.value),
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(item.label),
                       ),
@@ -78,11 +82,9 @@ class _PTabsState<T> extends State<PTabs<T>> with NavigationFocus<T, PTabs<T>> {
           ),
         ),
         for (final item in widget.items)
-          Visibility(
-            key: ValueKey(item.value),
-            maintainState: true,
-            visible: !item.disabled && item.value == active,
-            child: Padding(
+          if (!item.disabled && item.value == active)
+            Padding(
+              key: ValueKey(item.value),
               padding: const EdgeInsets.only(top: 12),
               child: Semantics(
                 container: true,
@@ -91,7 +93,6 @@ class _PTabsState<T> extends State<PTabs<T>> with NavigationFocus<T, PTabs<T>> {
                 child: Focus(child: widget.panelBuilder(item)),
               ),
             ),
-          ),
       ],
     );
   }
